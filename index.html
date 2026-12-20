@@ -1,0 +1,374 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zıp Zıp Çarpım</title><meta name="claude:search" content="Çocuklar için ritmik sayma ve çarpım tablosu oyunu. Tavşanla yüzlük tabloda zıplama, balon patlatma, tatlı dükkânında tepsi siparişi hazırlama, çıkartma albümü ve çiçek bahçesi var. Pastel renkli, sevimli hayvan karakterli bir eğitim uygulaması."><meta name="theme-color" content="#f4eefe"><meta name="description" content="Ritmik sayma ve çarpım tablosunu oyunla öğreten, internetsiz çalışan çocuk uygulaması.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{--bg1:#fff4f7;--bg2:#f4f0ff;--ink:#4a3a63;--soft:#8a7fa3;--pink:#ff7aa2;--blue:#6fa8ff;--green:#5cc28a;--yellow:#ffc24b;--purple:#a77bf0;--orange:#ff9f5a;--card:#ffffff;--line:#eee8f7;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"Nunito","Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 12px 92px;position:relative}
+.top{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:var(--r);padding:10px 14px;box-shadow:0 4px 14px #a07cd01a}
+.top h1{font-size:20px;margin:0;flex:1;font-weight:900;letter-spacing:.2px}
+.pill{background:#fff6df;color:#d98a00;border-radius:99px;padding:6px 12px;font-weight:900;font-size:16px;white-space:nowrap}
+.iconbtn{background:#f3effb;border-radius:14px;width:40px;height:40px;font-size:20px;display:grid;place-items:center}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:0 4px 14px #a07cd014}
+.muted{color:var(--soft)}
+.big{font-size:34px;font-weight:900}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.btn{background:var(--purple);color:#fff;border-radius:18px;padding:14px 18px;font-weight:900;font-size:19px;box-shadow:0 4px 0 #0000001f;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0000001f}
+.btn.ghost{background:#f3effb;color:var(--ink)}
+.btn.green{background:var(--green)}.btn.pink{background:var(--pink)}.btn.blue{background:var(--blue)}.btn.orange{background:var(--orange)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.choice{background:#f3effb;border-radius:18px;padding:16px 0;font-size:30px;font-weight:900;box-shadow:0 4px 0 #d9cff0}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 #d9cff0}
+.choice.ok{background:var(--green);color:#fff;box-shadow:0 4px 0 #3e9b69}
+.choice.no{background:#ffe3ea;color:#d4597d;animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #ffd36a00}50%{box-shadow:0 0 14px 3px #ffd36acc}}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:calc(100% - 24px);max-width:496px;background:#fff;border-radius:26px;display:flex;padding:6px;box-shadow:0 6px 22px #7a5cb02a;z-index:20}
+.nav button{flex:1;background:none;border-radius:20px;padding:6px 0 4px;font-size:12px;font-weight:800;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav button span{font-size:24px;line-height:1.1}
+.nav button.on{background:var(--navc,#a77bf0);color:#fff}
+/* home */
+.hero{display:flex;gap:12px;align-items:center}
+.mascot{font-size:64px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px #0001)}
+.bubble{background:#fff;border-radius:20px;padding:12px 14px;font-weight:800;font-size:17px;position:relative;flex:1;box-shadow:0 4px 14px #a07cd014}
+.bubble:before{content:"";position:absolute;left:-9px;top:22px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{border-radius:24px;padding:16px 12px;color:#fff;text-align:left;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 0 #0000001a;position:relative;overflow:hidden}
+.tile b{font-size:21px;font-weight:900}.tile small{font-size:13px;opacity:.95;font-weight:700}
+.tile .e{font-size:40px;position:absolute;right:10px;top:8px}
+.prog{height:12px;background:#f0eaf8;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));border-radius:9px;transition:width .5s}
+/* grid 100 */
+.g100{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px;position:relative}
+.g100 button{aspect-ratio:1;border-radius:9px;background:#fff;font-weight:900;font-size:14px;color:#6e6288;box-shadow:0 1px 0 #e6def3;padding:0;position:relative}
+.g100 button.hit{background:var(--purple);color:#fff;animation:pop .35s}
+.g100 button.hint{background:#fff4d6;color:#c58a00}
+.g100 button.no{animation:shake .4s;background:#ffe3ea}
+.bunny{position:absolute;font-size:24px;transition:left .45s cubic-bezier(.3,1.6,.5,1),top .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:3;transform:translate(-50%,-80%);filter:drop-shadow(0 2px 2px #0003)}
+.bunny.hop{animation:hop .45s}
+@keyframes hop{50%{transform:translate(-50%,-150%) scale(1.15)}}
+.seg{display:flex;background:#f3effb;border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 0;border-radius:12px;background:none;font-weight:900;font-size:16px;color:var(--soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px #0001}
+.nums{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.nums button{padding:10px 0;border-radius:12px;background:#f3effb;font-weight:900;font-size:18px;position:relative}
+.nums button.on{background:var(--purple);color:#fff}
+.nums button .dot{position:absolute;top:-4px;right:-3px;font-size:12px}
+.bridge{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{min-width:36px;padding:6px 8px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;text-align:center;animation:pop .3s}
+/* shop */
+.customer{display:flex;gap:10px;align-items:center}
+.customer .face{font-size:52px;animation:bob 2.6s ease-in-out infinite}
+.customer.happy .face{animation:wiggle .5s 3}
+.trays{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.tray{border:3px solid var(--c);border-radius:20px;padding:10px 54px 10px 10px;background:#fffdfb;position:relative;animation:pop .35s;min-height:62px}
+.tray .lbl{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--c);color:#fff;border-radius:14px;min-width:38px;padding:6px 0;text-align:center;font-weight:900;font-size:22px}
+.tray .items{display:flex;flex-wrap:wrap;gap:1px;font-size:22px;line-height:1.2}
+.tray .items span{animation:pop .3s both}
+.tray .cover{position:absolute;inset:0;border-radius:17px;background:repeating-linear-gradient(45deg,#f6d6c4,#f6d6c4 10px,#f2c9b4 10px,#f2c9b4 20px);display:grid;place-items:center;font-weight:900;color:#a5694c;font-size:15px}
+.sumline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:900;font-size:22px;margin-top:10px}
+/* album */
+.alb{display:grid;grid-template-columns:22px repeat(10,1fr);gap:3px;font-size:11px}
+.alb .h{display:grid;place-items:center;font-weight:900;color:var(--soft)}
+.alb button{aspect-ratio:1;border-radius:8px;background:#eeebf7;font-size:17px;padding:0;display:grid;place-items:center;position:relative}
+.alb button.l1{background:#f7f2ff;opacity:.75}.alb button.l1 em{filter:grayscale(.7);opacity:.6}
+.alb button.l2{background:#e9ddff}
+.alb button.l3{background:linear-gradient(135deg,#fff3c4,#ffd36a);animation:glow 3s infinite}
+.alb em{font-style:normal}
+.dots{display:grid;gap:4px;justify-content:center;margin:8px auto}
+.dots i{width:16px;height:16px;border-radius:50%;display:block;animation:pop .25s both}
+.qbig{font-size:46px;font-weight:900;text-align:center;margin:4px 0}
+.say{font-size:18px;text-align:center;font-weight:800;color:var(--purple)}
+.hintbox{background:#fff7e3;border-radius:16px;padding:10px 12px;font-weight:800;color:#a8700a;margin-top:10px;animation:pop .3s}
+/* garden */
+.meadow{background:linear-gradient(180deg,#bff0c9,#8fdba6);border-radius:24px;min-height:170px;position:relative;overflow:hidden;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bed{background:#a7754e;border-radius:12px;padding:4px;display:grid;gap:0;box-shadow:inset 0 0 0 3px #8c5f3c;animation:pop .4s}
+.bed i{font-style:normal;font-size:12px;line-height:1;width:13px;text-align:center}
+.decor{position:absolute;font-size:30px;pointer-events:none;animation:bob 3s ease-in-out infinite}
+.soil{max-width:330px;margin:0 auto;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:#8c5f3c;padding:6px;border-radius:16px}
+.soil button{aspect-ratio:1;border-radius:7px;background:#b98a60;font-size:18px;padding:0;display:grid;place-items:center}
+.soil button.f{background:#c9a173}
+.shopitems{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.shopitems button{background:#f3effb;border-radius:16px;padding:8px 0;font-size:28px;display:flex;flex-direction:column;align-items:center}
+.shopitems button small{font-size:12px;font-weight:900;color:#d98a00}
+.shopitems button.own{background:#e6f7ec}
+/* balloons */
+.sky{position:relative;height:430px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#bfe3ff,#eaf6ff);margin-top:10px}
+.balloon{position:absolute;bottom:-90px;width:64px;height:78px;border-radius:50% 50% 46% 46%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:22px;animation:rise linear forwards;box-shadow:inset -8px -8px 0 #0000001a}
+.balloon:after{content:"";position:absolute;bottom:-22px;left:50%;width:2px;height:22px;background:#0003}
+.balloon.popd{animation:popb .25s forwards!important}
+.balloon.boing{animation-play-state:paused;filter:saturate(.6)}
+@keyframes rise{to{transform:translateY(-560px)}}
+@keyframes popb{to{transform:scale(1.6);opacity:0}}
+/* overlay */
+.ov{position:fixed;inset:0;background:#3b2a5a66;display:grid;place-items:center;z-index:50;padding:20px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.ov .card{max-width:420px;width:100%;text-align:center;animation:pop .3s}
+input[type=text]{font:inherit;font-size:20px;font-weight:800;padding:12px 14px;border-radius:16px;border:3px solid var(--line);width:100%;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--purple)}
+.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.avatars button{font-size:40px;background:#f3effb;border-radius:18px;padding:8px 0}
+.avatars button.on{background:#e6dcff;box-shadow:0 0 0 3px var(--purple)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#fff;border-radius:18px;padding:10px 16px;font-weight:900;box-shadow:0 6px 20px #0002;z-index:60;animation:pop .3s;max-width:90%;text-align:center}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
+.switch:last-child{border:0}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+.stars-fly{position:fixed;font-size:26px;z-index:65;pointer-events:none;transition:all .8s cubic-bezier(.5,-0.4,.7,1)}
+.choice:disabled{opacity:1}
+</style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script>"use strict";
+// ---------- durum ----------
+const KEY="zipzip.v1";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const DEF={name:"",avatar:"🐰",stars:0,sound:true,mola:true,facts:{},sayma:{},garden:[],decor:[],orders:0,treats:1,solvedToday:0,day:"",firstRun:true};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"));
+if(S.day!==today()){S.day=today();S.solvedToday=0}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=(s,r=document)=>r.querySelector(s);
+const h=(html)=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SAYI=["sıfır","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz","on"];
+const ACC={1:"birer",2:"ikişer",3:"üçer",4:"dörder",5:"beşer",6:"altışar",7:"yedişer",8:"sekizer",9:"dokuzar",10:"onar"};
+const cap=s=>s.replace(/^i/,"İ").replace(/^./,c=>c.toLocaleUpperCase('tr'));
+const tane=(a,b)=>`${SAYI[a]} tane ${SAYI[b]}`;
+const COLS=["#ff7aa2","#6fa8ff","#5cc28a","#ffb13d","#a77bf0","#ff8f6b","#3fc1c9","#f06ec8","#8bc34a","#7c8cff"];
+const lockCh=b=>b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
+// ---------- ses ----------
+let AC=null;
+function tone(f,t=0,d=.12,type="sine",v=.18){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const n=AC.currentTime+t;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
+const SFX={
+ ok(){[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,"triangle"))},
+ no(){tone(220,0,.18,"sine",.12);tone(196,.1,.2,"sine",.1)},
+ hop(){tone(440,0,.08,"square",.06);tone(700,.05,.1,"square",.05)},
+ pop(){tone(900,0,.06,"square",.08);tone(1300,.03,.05,"triangle",.06)},
+ coin(){tone(988,0,.08,"square",.07);tone(1319,.07,.18,"square",.07)},
+ win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.09,.18,"triangle",.16))},
+ tap(){tone(600,0,.04,"triangle",.06)}
+};
+// ---------- efekt ----------
+const fx=document.getElementById("fx"),cx=fx.getContext("2d");let parts=[];
+function resizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}
+addEventListener("resize",resizeFx);resizeFx();
+function confetti(n=90){for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-60,60),y:innerHeight*0.35,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,c:pick(COLS),s:rnd(5,10),r:Math.random()*6,life:120});if(parts.length===n)requestAnimationFrame(tick)}
+function tick(){cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life-->0);for(const p of parts){p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}if(parts.length)requestAnimationFrame(tick);else cx.clearRect(0,0,innerWidth,innerHeight)}
+function toast(t,ms=1800){const e=h(`<div class="toast">${t}</div>`);document.body.appendChild(e);setTimeout(()=>e.remove(),ms)}
+function addStars(n,from){S.stars+=n;save();SFX.coin();const pill=$("#starpill");if(pill)pill.textContent="⭐ "+S.stars;
+ if(from){const r=from.getBoundingClientRect();const e=h(`<div class="stars-fly">⭐</div>`);e.style.left=r.left+r.width/2+"px";e.style.top=r.top+"px";document.body.appendChild(e);requestAnimationFrame(()=>{e.style.left=(innerWidth-60)+"px";e.style.top="20px";e.style.opacity=".3"});setTimeout(()=>e.remove(),850)}}
+const PRAISE=["Harika!","Süpersin!","Tam isabet!","Bravo!","Çok güzel!","İşte bu!","Muhteşem!","Aferin sana!"];
+const SOFT=["Bir daha bak, az kaldı.","Olsun, birlikte bulalım.","Yaklaştın! İpucuna bakalım.","Sorun yok, tekrar dene."];
+// ---------- çarpım bilgisi ----------
+const RANK={1:0,2:0,5:0,10:0,3:1,4:1,6:2,9:2,7:3,8:3};
+const fkey=(a,b)=>Math.min(a,b)+"x"+Math.max(a,b);
+const STICK=["🦄","🌈","🐱","🐶","🦋","🌸","🍓","🎀","⭐","🐼","🦊","🐸","🐬","🌻","🍭","🧁","🐝","🐞","🍉","🎈","🦁","🐯","🐨","🐵","🦉","🐙","🐳","🦜","🌙","☀️","🍒","🍩","🍪","🎨","🎵","🪁","🐣","🐢","🦔","🐿️","🍀","🌷","🍄","🌟","💎","👑","🎠","🏰","🚲","🛼","🎁","🧸","🪅","🌺","🦩"];
+const stickerOf=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);let i=0;for(let x=1;x<=10;x++)for(let y=x;y<=10;y++){if(x===lo&&y===hi)return STICK[i%STICK.length];i++}return "⭐"};
+function fact(a,b){return S.facts[fkey(a,b)]||{lvl:0,last:"",miss:0}}
+function stage(){for(let st=0;st<=3;st++){const pool=allPairs().filter(p=>RANK[p[0]]<=st&&RANK[p[1]]<=st);const got=pool.filter(p=>fact(...p).lvl>=1).length;if(got/pool.length<0.8)return st}return 3}
+function allPairs(){const r=[];for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)r.push([a,b]);return r}
+function record(a,b,firstTry){const k=fkey(a,b);const f=Object.assign({lvl:0,last:"",miss:0},S.facts[k]);
+ if(firstTry){if(f.last!==today()&&f.lvl<3){f.lvl++;f.last=today();if(f.lvl===1)toast(`Yeni çıkartma: ${stickerOf(a,b)} ${a}×${b}`);if(f.lvl===3)toast(`${stickerOf(a,b)} ${a}×${b} parladı! ✨`)}else if(f.lvl===0){f.lvl=1;f.last=today()}}
+ else f.miss++;
+ S.facts[k]=f;S.solvedToday++;save()}
+// a×b = "a tane b" -> b'yi a kere topla
+function hint(a,b){const p=a*b;
+ if(a===1)return `Bir tane ${b}, yani sadece ${b}.`;
+ if(b===1)return `${SAYI[a]} tane bir: ${a}.`;
+ if(a===2)return `İki tane ${b}: ${b} + ${b} = ${p}`;
+ if(a===10)return `On tane ${b}: ${b}'in sonuna bir 0 koy → ${p}`;
+ if(a===5)return `On tane ${b} = ${10*b}. Beş tane bunun yarısı → ${p}`;
+ if(a===3)return `İki tane ${b} = ${2*b}, bir ${b} daha → ${p}`;
+ if(a===4)return `İki tane ${b} = ${2*b}. Dört tane bunun iki katı → ${p}`;
+ if(a===6)return `Beş tane ${b} = ${5*b}, bir ${b} daha → ${p}`;
+ if(a===7)return `Beş tane ${b} = ${5*b}, iki ${b} daha (${2*b}) → ${p}`;
+ if(a===8)return `Dört tane ${b} = ${4*b}, bunun iki katı → ${p}`;
+ if(a===9)return `On tane ${b} = ${10*b}, bir ${b} eksik → ${p}`;
+ return `${b}'i ${a} kere topla → ${p}`}
+function distractors(a,b){const p=a*b,s=new Set();const c=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,p+1,p-1,p+10,p-10,a+b,+String(p).split("").reverse().join("")];
+ shuffle(c);for(const x of c){if(x>0&&x!==p&&x<=100)s.add(x);if(s.size>=2)break}
+ while(s.size<2)s.add(p+rnd(2,6));return shuffle([p,...s])}
+// soru seçimi: tekrar zamanı gelen + karışık (benzerler yan yana gelmez)
+function pickFacts(n){const st=stage();let pool=allPairs().filter(p=>RANK[p[0]]<=st&&RANK[p[1]]<=st&&!(p[0]===1&&fact(...p).lvl>=1));
+ const due=pool.filter(p=>{const f=fact(...p);return f.lvl<3&&f.last!==today()});
+ const w=p=>{const f=fact(...p);return (p[0]===1?0.15:1)*(f.lvl===0?3:1)+f.miss*0.5+(RANK[p[0]]+RANK[p[1]]===2*st?1:0)};
+ const src=due.length>=n?due:pool;const out=[];let tries=0;
+ while(out.length<n&&tries<400){tries++;const tot=src.reduce((s,p)=>s+w(p),0);let r=Math.random()*tot,ch=src[0];for(const p of src){r-=w(p);if(r<=0){ch=p;break}}
+  const last=out[out.length-1];if(out.some(o=>o[0]===ch[0]&&o[1]===ch[1])&&tries<300)continue;
+  if(last&&(last[0]===ch[0]||last[1]===ch[1]||Math.abs(last[0]*last[1]-ch[0]*ch[1])<=2)&&tries<300)continue;out.push(ch)}
+ return out.map(p=>Math.random()<.5?[p[0],p[1]]:[p[1],p[0]])}
+// ---------- mola ----------
+let active=0,snooze=0,lastT=Date.now();
+setInterval(()=>{const n=Date.now();if(!document.hidden)active+=n-lastT;lastT=n;if(S.mola&&!$(".ov")&&active>15*60e3+snooze){molaShow()}},5000);
+function molaShow(){const o=h(`<div class="ov"><div class="card"><div style="font-size:64px">${S.avatar}☕</div><h2>Bugünlük harika gittin!</h2><p class="muted" style="font-weight:800">${S.solvedToday} soru çözdün, ⭐ ${S.stars} yıldızın var. Gözlerini biraz dinlendirelim mi?</p><div class="row" style="margin-top:12px"><button class="btn green wide" id="m1">Mola veriyorum</button></div><button class="btn ghost wide" id="m2" style="margin-top:10px">5 dakika daha</button></div></div>`);
+ document.body.appendChild(o);o.querySelector("#m1").onclick=()=>{o.querySelector(".card").innerHTML=`<div style="font-size:64px">🌙${S.avatar}</div><h2>Görüşürüz${S.name?", "+esc(S.name):""}!</h2><p class="muted" style="font-weight:800">Çıkartmaların ve bahçen seni bekliyor.</p><button class="btn ghost wide" id="m3">Yine de devam et</button>`;o.querySelector("#m3").onclick=()=>{o.remove();snooze=active-15*60e3+5*60e3}};
+ o.querySelector("#m2").onclick=()=>{o.remove();snooze=active-15*60e3+5*60e3}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---------- yönlendirme ----------
+const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"]];
+let cur="home";
+function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();go(id)};n.appendChild(b)}}
+function go(id){cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden})[id](v)}
+function hdr(title,color){return `<div class="top"><h1 style="color:${color}">${title}</h1><span class="pill" id="starpill">⭐ ${S.stars}</span><button class="iconbtn" data-set>⚙️</button></div>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings()});
+// ---------- EV ----------
+function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(p=>fact(...p).lvl>=1).length;
+ const msgs=[`Merhaba${S.name?" "+esc(S.name):""}! Bugün ne yapalım?`,`Kurabiyeler fırında, müşteriler kapıda!`,`Bahçene yeni çiçekler dikmeye ne dersin?`,`Albümünde ${55-got} çıkartma seni bekliyor.`,`Ritmik saymayla ısınalım mı? Zıp zıp!`];
+ v.append(h(`<div>${hdr("Zıp Zıp Çarpım","#a77bf0")}
+ <div class="card hero"><div class="mascot">${S.avatar}</div><div class="bubble">${pick(msgs)}</div></div>
+ <div class="tiles">
+  <button class="tile" style="background:linear-gradient(135deg,#b48cf5,#8f6de8)" data-go="say"><span class="e">🐰</span><b>Sayma</b><small>Zıpla, say, balon patlat</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#ff8db0,#ff6a96)" data-go="shop"><span class="e">🧁</span><b>Dükkân</b><small>Siparişleri hazırla</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#7f8cff,#5d6be8)" data-go="album"><span class="e">📒</span><b>Albüm</b><small>${got} / 55 çıkartma</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#5ccf8a,#36ad6a)" data-go="garden"><span class="e">🌷</span><b>Bahçe</b><small>${S.garden.length} tarh çiçek</small></button>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between;font-weight:900"><span>Bugün çözdüğün</span><span>${S.solvedToday} soru</span></div><div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,S.solvedToday*5)}%"></i></div>
+ <div class="muted" style="margin-top:8px;font-weight:700;font-size:14px">Şu an çalıştığın tablolar: ${["1, 2, 5, 10","3, 4","6, 9","7, 8"].slice(0,st+1).join(" · ")}</div></div></div>`));
+ v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{SFX.tap();go(b.dataset.go)})}
+// ---------- SAYMA ----------
+let sayN=2,sayDir="f",sayMode="zipla";
+function say(v){v.append(h(`<div>${hdr("Ritmik Sayma","#8f6de8")}
+ <div class="card"><div class="seg" id="mode"><button data-m="zipla">🐰 Zıpla</button><button data-m="balon">🎈 Balon</button></div>
+ <div class="muted" style="font-weight:800;margin:10px 0 6px">Kaçar sayalım?</div><div class="nums" id="nums"></div>
+ <div id="dirbox"><div class="seg" id="dir" style="margin-top:10px"><button data-d="f">İleri ➜</button><button data-d="b">⬅ Geri</button></div></div></div>
+ <div id="game"></div></div>`));
+ const nums=$("#nums",v);for(let n=2;n<=10;n++){const d=S.sayma[n]||{};const b=h(`<button class="${n===sayN?"on":""}">${n}${d.f&&d.b?'<span class="dot">⭐</span>':d.f||d.b?'<span class="dot">✨</span>':""}</button>`);b.onclick=()=>{sayN=n;SFX.tap();go("say")};nums.appendChild(b)}
+ $("#mode",v).querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.m===sayMode);b.onclick=()=>{sayMode=b.dataset.m;go("say")}});
+ $("#dir",v).querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.d===sayDir);b.onclick=()=>{sayDir=b.dataset.d;go("say")}});
+ if(sayMode==="balon"){$("#dirbox",v).style.display="none";balloons($("#game",v))}else zipla($("#game",v))}
+function zipla(g){const n=sayN,fwd=sayDir==="f";const max=Math.floor(100/n)*n;const seq=[];if(fwd)for(let x=n;x<=max;x+=n)seq.push(x);else for(let x=max-n;x>=0;x-=n)seq.push(x);
+ let pos=fwd?0:max,step=0,miss=false,lock=false;
+ g.append(h(`<div class="card"><div class="muted center" style="font-weight:800" id="ask"></div><div class="g100" id="g"></div>
+ <div class="choices" id="ch"></div><div id="hb"></div></div>`));
+ g.append(h(`<div class="card"><div style="font-weight:900;color:#8f6de8">Çarpmaya köprü</div><div class="bridge" id="br"></div><div class="center" style="font-weight:900;font-size:19px" id="bt"></div></div>`));
+ const grid=$("#g",g);const cells={};
+ for(let i=1;i<=100;i++){const b=h(`<button>${i}</button>`);cells[i]=b;b.onclick=()=>answer(i,b);grid.appendChild(b)}
+ const bun=h(`<div class="bunny">${S.avatar}</div>`);grid.appendChild(bun);
+ if(!fwd){for(let x=n;x<=max;x+=n)cells[x].classList.add("hit")}
+ function place(x){requestAnimationFrame(()=>{if(x===0){bun.style.left="-6px";bun.style.top=(cells[1].offsetTop+cells[1].offsetHeight*0.9)+"px";return}const c=cells[x];bun.style.left=(c.offsetLeft+c.offsetWidth/2)+"px";bun.style.top=(c.offsetTop+c.offsetHeight*0.12)+"px"})}
+ place(pos);
+ function bridge(){const k=fwd?step:(max-pos)/n;const br=$("#br",g);br.innerHTML="";const cnt=fwd?step:pos/n;
+  for(let i=0;i<Math.min(cnt,10);i++)br.appendChild(h(`<span class="chip" style="background:${COLS[i%10]};animation-delay:${i*0.03}s">${n}</span>`));
+  $("#bt",g).innerHTML=cnt?`${cnt} tane ${n} = <span style="color:#8f6de8">${cnt} × ${n} = ${cnt*n}</span><div class="muted" style="font-size:15px">${SAYI[cnt]||cnt} tane ${SAYI[n]}</div>`:`<span class="muted">0'dan başlıyoruz</span>`}
+ function ask(){const nx=seq[step];$("#ask",g).innerHTML=fwd?`${S.avatar} ${cap(ACC[n])} zıplıyor: <b>${pos}</b>'dan sonra hangi sayı?`.replace("0'dan","0'dan"):`${S.avatar} ${cap(ACC[n])} geri: <b>${pos}</b>'dan önce hangi sayı?`;
+  const c=$("#ch",g);c.innerHTML="";const opts=shuffle([nx,...shuffle([nx+1,nx-1,fwd?nx+n:nx-n,nx+2].filter(x=>x>=0&&x<=100&&x!==nx)).slice(0,2)]);
+  for(const o of opts){const b=h(`<button class="choice">${o}</button>`);b.onclick=()=>answer(o,b);c.appendChild(b)}
+  bridge();miss=false;lock=false;$("#hb",g).innerHTML=""}
+ function answer(x,btn){if(lock)return;const nx=seq[step];if(x===nx){lock=true;SFX.hop();btn.classList.add("ok");pos=nx;step++;if(fwd){if(cells[nx])cells[nx].classList.add("hit")}else{if(cells[nx+n])cells[nx+n].classList.remove("hit")}
+   bun.classList.remove("hop");void bun.offsetWidth;bun.classList.add("hop");place(pos);if(!miss)S.solvedToday++;
+   if(step>=seq.length){setTimeout(done,450)}else setTimeout(ask,380)}
+  else{SFX.no();btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),450);miss=true;
+   const t=fwd?`${pos} + ${n} = ? Tavşanla ${n} kare ileri say.`:`${pos} − ${n} = ? ${n} kare geri say.`;$("#hb",g).innerHTML=`<div class="hintbox">💡 ${t}</div>`;
+   const s=fwd?1:-1;for(let i=1;i<=n;i++){const c=cells[pos+s*i];if(c){setTimeout(()=>c.classList.add("hint"),i*90);setTimeout(()=>c.classList.remove("hint"),1600+i*90)}}}}
+ function done(){bridge();SFX.win();confetti();const d=S.sayma[n]||{};const first=!d[sayDir];d[sayDir]=1;S.sayma[n]=d;save();addStars(first?5:2,$("#bt",g));
+  $("#ask",g).innerHTML=`<b style="color:#3fb26d">${fwd?"100'e kadar":"0'a kadar"} ${ACC[n]} saydın! 🎉</b>`;$("#ch",g).innerHTML="";
+  const b=h(`<button class="btn green wide" style="margin-top:10px">${fwd?"Şimdi geri sayalım ⬅":"Sıradaki sayı ➜"}</button>`);b.onclick=()=>{if(fwd)sayDir="b";else{sayDir="f";sayN=sayN>=10?2:sayN+1}go("say")};$("#ch",g).replaceWith(b)}
+ ask()}
+function balloons(g){const n=sayN;let popped=0,goal=8,alive=true;
+ g.append(h(`<div class="card"><div class="center" style="font-weight:900">${cap(ACC[n])} sayarken söylediğimiz sayıları patlat! <span id="bc">0/${goal}</span></div><div class="sky" id="sky"></div></div>`));
+ const sky=$("#sky",g);
+ function spawn(){if(!alive||!document.body.contains(sky))return;const mult=Math.random()<.55;let x;if(mult)x=n*rnd(1,Math.min(10,Math.floor(100/n)));else{do{x=rnd(2,Math.min(100,n*10))}while(x%n===0)}
+  const b=h(`<button class="balloon" style="left:${rnd(2,76)}%;background:${pick(COLS)};animation-duration:${rnd(70,100)/10}s">${x}</button>`);
+  b.onclick=()=>{if(b.classList.contains("popd"))return;if(x%n===0){SFX.pop();b.classList.add("popd");popped++;$("#bc",g).textContent=popped+"/"+goal;toast(`${x} = ${SAYI[x/n]||x/n} tane ${SAYI[n]} 🎈`,1100);setTimeout(()=>b.remove(),260);if(popped>=goal)finish()}else{SFX.no();b.classList.add("boing");b.style.animationPlayState="paused";setTimeout(()=>{b.style.animationPlayState="running";b.classList.remove("boing")},500)}};
+  b.addEventListener("animationend",()=>b.remove());sky.appendChild(b);setTimeout(spawn,rnd(700,1200))}
+ function finish(){alive=false;SFX.win();confetti();addStars(3,sky);S.solvedToday+=goal;save();sky.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;font-size:22px">🎉<br>${goal} balon patladı!<br><button class="btn" id="again" style="margin-top:12px">Bir daha</button></div>`;$("#again",sky).onclick=()=>go("say")}
+ spawn()}
+// ---------- DÜKKÂN ----------
+const CUST=[["🐻","Ayıcık Pofuduk"],["🦊","Tilki Fındık"],["🐼","Panda Pamuk"],["🐱","Kedi Minnoş"],["🦔","Kirpi Diken"],["🐸","Kurbağa Vırak"],["🦉","Baykuş Bilge"],["🐘","Fil Fıstık"],["🐧","Penguen Paytak"],["🐨","Koala Uykucu"]];
+const TREATS=[["🍪","kurabiye"],["🧁","kek"],["🍩","halka tatlı"],["🍓","çilek"],["🍬","şeker"],["🥐","poğaça"],["🍫","çikolata"],["🍭","lolipop"]];
+let order=null;
+function newOrder(){const st=stage();const pool=allPairs().filter(p=>RANK[p[0]]<=st&&RANK[p[1]]<=st&&p[0]>1&&p[1]>1);let [a,b]=pick(pool);if(Math.random()<.5)[a,b]=[b,a];
+ const kinds=S.orders<3?["kavram"]:["kavram","kapali","kapali","ters"];const t=pick(TREATS.slice(0,Math.min(TREATS.length,S.treats)));
+ order={a,b,c:pick(CUST),t,kind:pick(kinds),trays:0,missed:false,stage:0}}
+function shop(v){if(!order)newOrder();const o=order;const [face,nm]=o.c,[te,tn]=o.t;
+ v.append(h(`<div>${hdr("Tatlı Dükkânı","#ff5d8f")}<div class="card customer" id="cust"><div class="face">${face}</div><div><div class="muted" style="font-weight:800">${nm} sipariş verdi:</div><div style="font-weight:900;font-size:20px" id="otext"></div></div></div>
+ <div class="trays" id="trays"></div><div class="card" id="panel"></div>
+ <div class="muted center" style="font-weight:800;margin-top:10px;font-size:14px">Hazırlanan sipariş: ${S.orders} · Vitrinde ${S.treats}/${TREATS.length} tatlı</div></div>`));
+ const trays=$("#trays",v),panel=$("#panel",v);
+ const ot=$("#otext",v);
+ if(o.kind==="ters")ot.innerHTML=`Toplam <b>${o.a*o.b}</b> ${tn} istiyorum, her tepside <b>${o.b}</b> olsun.`;else ot.innerHTML=`<b>${o.a}</b> tepsi, her tepside <b>${o.b}</b> ${tn} ${te}`;
+ function drawTray(i,covered){const col=COLS[i%10];const t=h(`<div class="tray" style="--c:${col}"><div class="items">${Array.from({length:o.b},(_,k)=>`<span style="animation-delay:${k*0.05}s">${te}</span>`).join("")}</div><div class="lbl">${o.b}</div>${covered?`<div class="cover">Fırından yeni çıktı 🔥</div>`:""}</div>`);trays.appendChild(t);return t}
+ function sumline(){const parts=[];for(let i=0;i<o.trays;i++)parts.push(`<span class="chip" style="background:${COLS[i%10]}">${o.b}</span>`);return parts.join("<span>+</span>")+(o.trays?` <span>=</span> <span>${o.trays*o.b}</span>`:"")}
+ if(o.kind==="kapali"){for(let i=0;i<o.a;i++)drawTray(i,true);o.trays=o.a;
+  panel.innerHTML=`<div class="center" style="font-weight:800">Tepsiler kapalı! ${cap(SAYI[o.a])} tane ${SAYI[o.b]} kaç eder?</div><div class="qbig">${o.a} × ${o.b} = ?</div><div class="choices" id="ch"></div><div id="hb"></div>`;askProduct()}
+ else{panel.innerHTML=`<div class="sumline" id="sl"></div><div class="row" style="margin-top:12px"><button class="btn pink wide" id="add">+ Tepsi ekle</button><button class="btn ghost" id="rem">−</button></div><button class="btn green wide" id="ready" style="margin-top:10px">Sipariş hazır!</button><div id="hb"></div>`;
+  for(let i=0;i<o.trays;i++)drawTray(i);$("#sl",v).innerHTML=sumline()||'<span class="muted">Tepsileri ekle, birlikte sayalım</span>';
+  $("#add",v).onclick=()=>{if(o.trays>=10)return;drawTray(o.trays);o.trays++;SFX.pop();$("#sl",v).innerHTML=sumline()};
+  $("#rem",v).onclick=()=>{if(!o.trays)return;trays.lastChild.remove();o.trays--;SFX.tap();$("#sl",v).innerHTML=sumline()||'<span class="muted">Tepsileri ekle</span>'};
+  $("#ready",v).onclick=()=>{const want=o.a;if(o.trays!==want){SFX.no();o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 ${o.kind==="ters"?`${o.b}'er say: ${o.trays*o.b} oldu, ${o.trays*o.b<o.a*o.b?"daha":"fazla, biraz geri al"}. ${o.a*o.b} istiyor.`:`${nm} ${o.a} tepsi istedi, şimdi ${o.trays} tepsi var.`}</div>`;return}
+   SFX.ok();if(o.kind==="ters"){panel.innerHTML=`<div class="sumline">${sumline()}</div><div class="center" style="font-weight:800;margin-top:8px">${o.a*o.b} ${tn} = ${SAYI[o.a]} tane ${SAYI[o.b]}. Hangi çarpma?</div><div class="choices" id="ch"></div><div id="hb"></div>`;askExpr()}
+   else{panel.innerHTML=`<div class="sumline">${sumline()}</div><div class="center" style="font-weight:800;margin-top:8px">Bu sipariş hangi çarpma?</div><div class="choices" id="ch"></div><div id="hb"></div>`;askExpr()}}}
+ function askExpr(){const c=$("#ch",v);const opts=shuffle([`${o.a} × ${o.b}`,`${o.b} × ${o.b===o.a?o.a+1:o.b}`,`${o.a} + ${o.b}`]);
+  for(const x of opts){const b=h(`<button class="choice" style="font-size:24px">${x}</button>`);b.onclick=()=>{if(x===`${o.a} × ${o.b}`){lockCh(b);b.classList.add("ok");SFX.ok();setTimeout(()=>{panel.innerHTML=`<div class="sumline">${sumline()}</div><div class="qbig" style="font-size:38px">${o.a} × ${o.b} = ${o.a*o.b}</div><div class="say">${SAYI[o.a]} tane ${SAYI[o.b]}</div>`;finishOrder()},400)}else{SFX.no();b.classList.add("no");o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 Kaç tane tepsi var? Her tepside kaç ${tn} var? "${SAYI[o.a]} tane ${SAYI[o.b]}" diye oku.</div>`}};c.appendChild(b)}}
+ function askProduct(){const c=$("#ch",v);for(const x of distractors(o.a,o.b)){const b=h(`<button class="choice">${x}</button>`);b.onclick=()=>{if(x===o.a*o.b){lockCh(b);b.classList.add("ok");SFX.ok();trays.querySelectorAll(".cover").forEach((cv,i)=>setTimeout(()=>cv.remove(),i*120));setTimeout(()=>{panel.innerHTML=`<div class="qbig" style="font-size:38px">${o.a} × ${o.b} = ${o.a*o.b}</div><div class="say">${SAYI[o.a]} tane ${SAYI[o.b]}</div>`;finishOrder()},500)}else{SFX.no();b.classList.add("no");o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 ${hint(o.a,o.b)}</div>`}};c.appendChild(b)}}
+ function finishOrder(){record(o.a,o.b,!o.missed);S.orders++;let unlock="";if(S.orders%5===0&&S.treats<TREATS.length){S.treats++;unlock=`Vitrine yeni tatlı geldi: ${TREATS[S.treats-1][0]}`}save();
+  $("#cust",v).classList.add("happy");$("#otext",v).innerHTML=`${pick(["Çok teşekkürler! 😋","Mmm, bayıldım!","Tam istediğim gibi!","Afiyetle yiyeceğim!"])}`;confetti(50);addStars(o.missed?2:3,$("#cust",v));
+  const b=h(`<button class="btn pink wide" style="margin-top:12px">Sıradaki müşteri 🔔</button>`);b.onclick=()=>{order=null;go("shop")};panel.appendChild(b);if(unlock)setTimeout(()=>toast(unlock,2500),700);order=null}
+}
+// ---------- ALBÜM ----------
+let quiz=null;
+function album(v){v.append(h(`<div>${hdr("Çıkartma Albümü","#5d6be8")}<div id="qz"></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><b>Albümüm</b><span class="muted" style="font-weight:800" id="cnt"></span></div><div class="muted" style="font-size:13px;font-weight:700;margin:4px 0 8px">7×8 ile 8×7 aynı çıkartma: çarpanların yeri değişse de sonuç değişmez. Çıkartma 3 ayrı günde doğru bilince parlar ✨</div><div class="alb" id="alb"></div></div></div>`));
+ const alb=$("#alb",v);alb.appendChild(h(`<div class="h">×</div>`));for(let b=1;b<=10;b++)alb.appendChild(h(`<div class="h">${b}</div>`));let got=0,shiny=0;
+ for(let a=1;a<=10;a++){alb.appendChild(h(`<div class="h">${a}</div>`));for(let b=1;b<=10;b++){const f=fact(a,b);const c=h(`<button class="l${f.lvl}">${f.lvl?`<em>${stickerOf(a,b)}</em>`:""}</button>`);c.onclick=()=>showFact(a,b);alb.appendChild(c)}}
+ for(const p of allPairs()){const f=fact(...p);if(f.lvl)got++;if(f.lvl===3)shiny++}$("#cnt",v).textContent=`${got}/55 · ✨${shiny}`;
+ quizCard($("#qz",v))}
+function dotsHTML(a,b){let s=`<div class="dots" style="grid-template-columns:repeat(${b},16px)">`;for(let i=0;i<a;i++)for(let j=0;j<b;j++)s+=`<i style="background:${COLS[i%10]};animation-delay:${(i*b+j)*0.012}s"></i>`;return s+"</div>"}
+function showFact(a,b){const f=fact(a,b);SFX.tap();const o=h(`<div class="ov"><div class="card"><div style="font-size:56px">${f.lvl?stickerOf(a,b):"❔"}</div><div class="qbig" style="font-size:36px">${a} × ${b} = ${f.lvl?a*b:"?"}</div><div class="say">${tane(a,b)}</div>${dotsHTML(a,b)}<div class="muted" style="font-weight:800">${f.lvl===3?"Parlak çıkartma! ✨":f.lvl?`${3-f.lvl} gün daha doğru bilirsen parlar`:"Günün turunda karşına çıkınca açılır"}</div><button class="btn wide" style="margin-top:12px">Tamam</button></div></div>`);o.querySelector("button").onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
+function quizCard(box){if(!quiz||quiz.i>=quiz.qs.length&&quiz.doneShown){box.innerHTML=`<div class="card center"><div style="font-size:44px">📒✨</div><div style="font-weight:900;font-size:20px">Günün turu</div><div class="muted" style="font-weight:700;margin:4px 0 10px">8 soru, karışık. Acele yok, istediğin kadar düşün.</div><button class="btn wide" id="st">Başla</button></div>`;$("#st",box).onclick=()=>{quiz={qs:pickFacts(8),i:0,ok:0};quizCard(box)};return}
+ if(quiz.i>=quiz.qs.length){quiz.doneShown=true;SFX.win();confetti();addStars(quiz.ok,box);box.innerHTML=`<div class="card center"><div style="font-size:48px">🏆</div><div style="font-weight:900;font-size:22px">Tur bitti!</div><div class="muted" style="font-weight:800">${quiz.ok} soruyu ilk denemede bildin. ⭐ +${quiz.ok}</div><button class="btn wide" id="st" style="margin-top:10px">Yeni tur</button></div>`;$("#st",box).onclick=()=>{quiz={qs:pickFacts(8),i:0,ok:0};go("album")};return}
+ const [a,b]=quiz.qs[quiz.i];let first=true;
+ box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="color:#5d6be8">Günün turu</b><span class="muted" style="font-weight:800">${quiz.i+1} / ${quiz.qs.length}</span></div><div class="prog" style="margin:8px 0"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div><div class="qbig">${a} × ${b} = ?</div><div class="say">${tane(a,b)}</div><div id="vis"></div><div class="choices" id="ch"></div><div id="hb"></div><button class="btn ghost wide" id="show" style="margin-top:10px">👀 Göster</button></div>`;
+ $("#show",box).onclick=()=>{$("#vis",box).innerHTML=dotsHTML(a,b)+`<div class="center muted" style="font-weight:800">${a} sıra, her sırada ${b}</div>`;$("#show",box).remove()};
+ for(const x of distractors(a,b)){const btn=h(`<button class="choice">${x}</button>`);btn.onclick=()=>{if(x===a*b){lockCh(btn);btn.classList.add("ok");SFX.ok();record(a,b,first);if(first)quiz.ok++;toast(pick(PRAISE),900);quiz.i++;setTimeout(()=>go("album"),650)}else{SFX.no();btn.classList.add("no");first=false;$("#hb",box).innerHTML=`<div class="hintbox">💡 ${hint(a,b)}</div>`}};$("#ch",box).appendChild(btn)}}
+// ---------- BAHÇE ----------
+const FLOW=["🌷","🌻","🌼","🌸","🌹","🪻","🌺"];
+const DECOR=[["🦋",5],["🐞",5],["🍄",8],["🐝",8],["🐌",10],["🐿️",12],["🌳",15],["🪺",15],["⛲",25],["🏡",30],["🌈",35],["🦄",40]];
+let task=null,pickRC=null;
+function newBed(){const st=stage();const pool=allPairs().filter(p=>RANK[p[0]]<=st&&RANK[p[1]]<=st&&p[0]>1&&p[1]>1);let [a,b]=pick(pool);if(Math.random()<.5)[a,b]=[b,a];task={a,b,f:pick(FLOW),step:"dik",missed:false};pickRC=null}
+function garden(v){v.append(h(`<div>${hdr("Çarpım Bahçesi","#2f9e5c")}<div class="card" id="gp"></div><div class="row" style="justify-content:space-between;margin:14px 4px 6px"><b>Bahçem</b><span class="muted" style="font-weight:800">${S.garden.length} tarh</span></div><div class="meadow" id="md"></div><div class="card"><b>Bahçe süsleri</b><div class="muted" style="font-size:13px;font-weight:700;margin:2px 0 8px">Yıldızlarınla bahçeni süsle</div><div class="shopitems" id="si"></div></div></div>`));
+ const md=$("#md",v);if(!S.garden.length)md.innerHTML=`<div class="muted" style="font-weight:800;padding:20px;text-align:center;width:100%;color:#2f7a48">Bahçen boş. İlk tarhını dik! 🌱</div>`;
+ for(const g of S.garden.slice(-24)){const bd=h(`<div class="bed" style="grid-template-columns:repeat(${g.b},13px)" title="${g.a}×${g.b}">${`<i>${g.f}</i>`.repeat(g.a*g.b)}</div>`);md.appendChild(bd)}
+ S.decor.forEach((d,i)=>{const e=h(`<div class="decor" style="left:${d.x}%;top:${d.y}%;animation-delay:${i*0.3}s">${d.e}</div>`);md.appendChild(e)});
+ const si=$("#si",v);for(const [e,c] of DECOR){const own=S.decor.filter(d=>d.e===e).length;const b=h(`<button class="${own?"own":""}">${e}<small>⭐${c}</small></button>`);b.onclick=()=>{if(S.stars<c){SFX.no();toast(`${c} yıldız lazım, sende ${S.stars} var. Sipariş hazırlayıp kazanabilirsin!`,2200);return}S.stars-=c;S.decor.push({e,x:rnd(4,84),y:rnd(8,78)});save();SFX.coin();confetti(30);go("garden")};si.appendChild(b)}
+ const gp=$("#gp",v);if(!task)newBed();plantUI(gp)}
+function plantUI(gp){const t=task;
+ if(t.step==="dik"){gp.innerHTML=`<div style="font-weight:900;font-size:19px">${t.f} <b>${t.a}</b> sıra dik, her sırada <b>${t.b}</b> çiçek olsun</div><div class="muted" style="font-weight:700;font-size:14px;margin:2px 0 8px">Tarhın son köşesine dokun, çiçekler yerleşsin</div><div class="soil" id="soil"></div><div id="info" class="center" style="font-weight:900;margin-top:8px;min-height:24px"></div><button class="btn green wide" id="ok" style="margin-top:8px" disabled>Dik! 🌱</button><div id="hb"></div>`;
+  const soil=$("#soil",gp);const cells=[];for(let r=1;r<=10;r++)for(let c=1;c<=10;c++){const b=h(`<button></button>`);b.onclick=()=>{pickRC=[r,c];SFX.pop();paint()};cells.push([r,c,b]);soil.appendChild(b)}
+  function paint(){for(const [r,c,b] of cells){const on=pickRC&&r<=pickRC[0]&&c<=pickRC[1];b.classList.toggle("f",on);b.textContent=on?t.f:""}if(pickRC){$("#info",gp).innerHTML=`${pickRC[0]} sıra × her sırada ${pickRC[1]}`;$("#ok",gp).disabled=false}}
+  paint();$("#ok",gp).onclick=()=>{if(pickRC[0]===t.a&&pickRC[1]===t.b){SFX.ok();t.step="say";plantUI(gp)}else{SFX.no();t.missed=true;const m=[];if(pickRC[0]!==t.a)m.push(`${t.a} sıra olmalı, şimdi ${pickRC[0]} sıra var`);if(pickRC[1]!==t.b)m.push(`her sırada ${t.b} çiçek olmalı, şimdi ${pickRC[1]} var`);$("#hb",gp).innerHTML=`<div class="hintbox">💡 ${m.join("; ")}.</div>`}}}
+ else if(t.step==="say"){gp.innerHTML=`<div class="center" style="font-weight:900">${cap(tane(t.a,t.b))}. Kaç çiçek diktin?</div><div class="bed" style="grid-template-columns:repeat(${t.b},24px);margin:10px auto;width:max-content">${Array.from({length:t.a},(_,i)=>`<i style="font-size:20px;width:24px">${t.f}</i>`.repeat(t.b)).join("")}</div><div class="sumline">${Array.from({length:t.a},(_,i)=>`<span class="chip" style="background:${COLS[i%10]}">${t.b}</span>`).join("<span>+</span>")}</div><div class="choices" id="ch"></div><div id="hb"></div>`;
+  for(const x of distractors(t.a,t.b)){const b=h(`<button class="choice">${x}</button>`);b.onclick=()=>{if(x===t.a*t.b){lockCh(b);b.classList.add("ok");SFX.ok();record(t.a,t.b,!t.missed);S.garden.push({a:t.a,b:t.b,f:t.f});save();t.step="cevir";setTimeout(()=>go("garden"),450)}else{SFX.no();b.classList.add("no");t.missed=true;$("#hb",gp).innerHTML=`<div class="hintbox">💡 ${hint(t.a,t.b)}</div>`}};$("#ch",gp).appendChild(b)}}
+ else{gp.innerHTML=`<div class="center"><div class="qbig" style="font-size:36px">${t.a} × ${t.b} = ${t.a*t.b}</div><div class="say">${tane(t.a,t.b)}</div><div id="rot" class="bed" style="grid-template-columns:repeat(${t.b},20px);margin:12px auto;width:max-content">${`<i style="font-size:16px;width:20px">${t.f}</i>`.repeat(t.a*t.b)}</div><button class="btn ghost" id="cv">🔄 Tarhı çevir</button><div id="cvt" style="font-weight:900;margin-top:8px;min-height:24px"></div><button class="btn green wide" id="nx" style="margin-top:8px">Yeni tarh 🌱</button></div>`;
+  confetti(60);addStars(t.missed?2:3,gp);
+  $("#cv",gp).onclick=()=>{const r=$("#rot",gp);r.dataset.c=r.dataset.c?"":"1";r.style.gridTemplateColumns=`repeat(${r.dataset.c?t.a:t.b},20px)`;r.style.animation="none";void r.offsetWidth;r.style.animation="pop .4s";SFX.hop();$("#cvt",gp).innerHTML=r.dataset.c?`Çevirince ${t.b} sıra, her sırada ${t.a}: ${t.b} × ${t.a} = ${t.a*t.b}. Yine aynı!`:""};
+  $("#nx",gp).onclick=()=>{task=null;go("garden")}}}
+// ---------- AYARLAR / İLK AÇILIŞ ----------
+const AVS=["🐰","🐱","🐼","🦊","🐶","🦄","🐨","🐧"];
+function settings(first){let av=S.avatar;const o=h(`<div class="ov"><div class="card" style="text-align:left;max-height:90vh;overflow:auto">
+ <h2 style="margin:0 0 6px;text-align:center">${first?"Hoş geldin! 👋":"Ayarlar"}</h2>
+ <div style="font-weight:800;margin-top:8px">Adın ne? <span class="muted">(istersen boş bırak)</span></div><input type="text" id="nm" maxlength="16" value="${esc(S.name)}" placeholder="Adın">
+ <div style="font-weight:800;margin-top:12px">Zıp zıp arkadaşını seç</div><div class="avatars" id="avs"></div>
+ ${first?"":`<div style="margin-top:12px"><div class="switch">🔊 Sesler <button class="btn ${S.sound?"green":"ghost"}" id="snd" style="padding:8px 14px;font-size:15px">${S.sound?"Açık":"Kapalı"}</button></div>
+ <div class="switch">☕ 15 dakikada mola hatırlat <button class="btn ${S.mola?"green":"ghost"}" id="mol" style="padding:8px 14px;font-size:15px">${S.mola?"Açık":"Kapalı"}</button></div></div>
+ <details style="margin-top:10px"><summary style="font-weight:900">Büyükler için</summary><div class="muted" style="font-weight:700;font-size:14px;margin-top:6px">${parentReport()}</div><button class="btn ghost wide" id="rst" style="margin-top:10px;font-size:15px">İlerlemeyi sıfırla</button></details>`}
+ <button class="btn wide" id="sv" style="margin-top:14px">${first?"Başlayalım!":"Kaydet"}</button></div></div>`);
+ const avs=o.querySelector("#avs");for(const a of AVS){const b=h(`<button class="${a===av?"on":""}">${a}</button>`);b.onclick=()=>{av=a;SFX.tap();avs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};avs.appendChild(b)}
+ const tg=(id,k)=>{const b=o.querySelector(id);if(!b)return;b.onclick=()=>{S[k]=!S[k];b.textContent=S[k]?"Açık":"Kapalı";b.className="btn "+(S[k]?"green":"ghost");b.style.cssText="padding:8px 14px;font-size:15px";save()}};tg("#snd","sound");tg("#mol","mola");
+ const rst=o.querySelector("#rst");if(rst){let n=0;rst.onclick=()=>{n++;if(n===1){rst.textContent="Emin misin? Tüm çıkartmalar ve bahçe silinir. Tekrar bas.";rst.style.background="#ffe3ea"}else{localStorage.removeItem(KEY);location.reload()}}}
+ o.querySelector("#sv").onclick=()=>{S.name=o.querySelector("#nm").value.trim().slice(0,16);S.avatar=av;S.firstRun=false;save();o.remove();go(cur)};
+ document.body.appendChild(o)}
+function parentReport(){const rows=[];for(let n=1;n<=10;n++){let s=0;for(let m=1;m<=10;m++)s+=fact(n,m).lvl;rows.push(`${n}'ler: ${"●".repeat(Math.round(s/10))}${"○".repeat(3-Math.round(s/10))}`)}
+ const hard=allPairs().map(p=>[p,fact(...p).miss]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0].join("×"));
+ return `Tablolar (●●● = parlak):<br>${rows.join("<br>")}<br><br>En çok zorlandıkları: ${hard.length?hard.join(", "):"henüz yok"}<br>Ritmik sayma: ${Object.keys(S.sayma).length?Object.entries(S.sayma).map(([n,d])=>n+(d.f?"↑":"")+(d.b?"↓":"")).join(" "):"henüz yok"}<br>Uygulama internetsiz çalışır, hiçbir bilgi telefondan çıkmaz.`}
+// ---------- başlat ----------
+nav();go("home");if(S.firstRun)settings(true);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
