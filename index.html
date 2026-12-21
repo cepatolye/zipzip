@@ -124,6 +124,11 @@ input[type=text]:focus{border-color:var(--purple)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .stars-fly{position:fixed;font-size:26px;z-index:65;pointer-events:none;transition:all .8s cubic-bezier(.5,-0.4,.7,1)}
 .choice:disabled{opacity:1}
+.pad .choice{padding:12px 0;font-size:26px}
+.pad .disp{grid-column:1/-1;background:#fff;border:3px dashed #cbbcf0;box-shadow:none;min-height:62px;font-size:36px;letter-spacing:2px}
+.pad .disp.bos{color:#b9aedb}
+.pad .tamam{background:var(--green);color:#fff;box-shadow:0 4px 0 #3e9b69}
+.pad .sil{background:#ffe9d6;box-shadow:0 4px 0 #f0cfae}
 </style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script>"use strict";
 // ---------- durum ----------
 const KEY="zipzip.v1";
@@ -143,6 +148,16 @@ const cap=s=>s.replace(/^i/,"İ").replace(/^./,c=>c.toLocaleUpperCase('tr'));
 const tane=(a,b)=>`${SAYI[a]} tane ${SAYI[b]}`;
 const COLS=["#ff7aa2","#6fa8ff","#5cc28a","#ffb13d","#a77bf0","#ff8f6b","#3fc1c9","#f06ec8","#8bc34a","#7c8cff"];
 const lockCh=b=>b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
+// cevabı çocuk kendi yazar: ekranda rakam tuşları, ⌫ sil, ✓ tamam
+function numPad(c,cb){c.innerHTML="";c.classList.add("pad");let v="";
+ const disp=h(`<button class="choice disp bos" disabled>?</button>`);c.appendChild(disp);
+ const show=()=>{disp.textContent=v||"?";disp.classList.toggle("bos",!v);ok.disabled=!v};
+ const key=(t,cls,f)=>{const b=h(`<button class="choice ${cls}">${t}</button>`);b.onclick=f;c.appendChild(b);return b};
+ for(const d of [1,2,3,4,5,6,7,8,9])key(d,"",()=>{if(v.length<3){v=(v==="0"?"":v)+d;show()}});
+ key("⌫","sil",()=>{v=v.slice(0,-1);show()});
+ key(0,"",()=>{if(v&&v.length<3){v+="0";show()}else if(!v){v="0";show()}});
+ const ok=key("✓","tamam",()=>{if(!v)return;cb(+v,disp);setTimeout(()=>{if(disp.classList.contains("no")){disp.classList.remove("no");v="";show()}},400)});
+ show()}
 // ---------- ses ----------
 let AC=null;
 function tone(f,t=0,d=.12,type="sine",v=.18){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const n=AC.currentTime+t;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
@@ -258,8 +273,7 @@ function zipla(g){const n=sayN,fwd=sayDir==="f";const max=Math.floor(100/n)*n;co
   for(let i=0;i<Math.min(cnt,10);i++)br.appendChild(h(`<span class="chip" style="background:${COLS[i%10]};animation-delay:${i*0.03}s">${n}</span>`));
   $("#bt",g).innerHTML=cnt?`${cnt} tane ${n} = <span style="color:#8f6de8">${cnt} × ${n} = ${cnt*n}</span><div class="muted" style="font-size:15px">${SAYI[cnt]||cnt} tane ${SAYI[n]}</div>`:`<span class="muted">0'dan başlıyoruz</span>`}
  function ask(){const nx=seq[step];$("#ask",g).innerHTML=fwd?`${S.avatar} ${cap(ACC[n])} zıplıyor: <b>${pos}</b>'dan sonra hangi sayı?`.replace("0'dan","0'dan"):`${S.avatar} ${cap(ACC[n])} geri: <b>${pos}</b>'dan önce hangi sayı?`;
-  const c=$("#ch",g);c.innerHTML="";const opts=shuffle([nx,...shuffle([nx+1,nx-1,fwd?nx+n:nx-n,nx+2].filter(x=>x>=0&&x<=100&&x!==nx)).slice(0,2)]);
-  for(const o of opts){const b=h(`<button class="choice">${o}</button>`);b.onclick=()=>answer(o,b);c.appendChild(b)}
+  numPad($("#ch",g),answer);
   bridge();miss=false;lock=false;$("#hb",g).innerHTML=""}
  function answer(x,btn){if(lock)return;const nx=seq[step];if(x===nx){lock=true;SFX.hop();btn.classList.add("ok");pos=nx;step++;if(fwd){if(cells[nx])cells[nx].classList.add("hit")}else{if(cells[nx+n])cells[nx+n].classList.remove("hit")}
    bun.classList.remove("hop");void bun.offsetWidth;bun.classList.add("hop");place(pos);if(!miss)S.solvedToday++;
@@ -307,7 +321,7 @@ function shop(v){if(!order)newOrder();const o=order;const [face,nm]=o.c,[te,tn]=
    else{panel.innerHTML=`<div class="sumline">${sumline()}</div><div class="center" style="font-weight:800;margin-top:8px">Bu sipariş hangi çarpma?</div><div class="choices" id="ch"></div><div id="hb"></div>`;askExpr()}}}
  function askExpr(){const c=$("#ch",v);const opts=shuffle([`${o.a} × ${o.b}`,`${o.b} × ${o.b===o.a?o.a+1:o.b}`,`${o.a} + ${o.b}`]);
   for(const x of opts){const b=h(`<button class="choice" style="font-size:24px">${x}</button>`);b.onclick=()=>{if(x===`${o.a} × ${o.b}`){lockCh(b);b.classList.add("ok");SFX.ok();setTimeout(()=>{panel.innerHTML=`<div class="sumline">${sumline()}</div><div class="qbig" style="font-size:38px">${o.a} × ${o.b} = ${o.a*o.b}</div><div class="say">${SAYI[o.a]} tane ${SAYI[o.b]}</div>`;finishOrder()},400)}else{SFX.no();b.classList.add("no");o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 Kaç tane tepsi var? Her tepside kaç ${tn} var? "${SAYI[o.a]} tane ${SAYI[o.b]}" diye oku.</div>`}};c.appendChild(b)}}
- function askProduct(){const c=$("#ch",v);for(const x of distractors(o.a,o.b)){const b=h(`<button class="choice">${x}</button>`);b.onclick=()=>{if(x===o.a*o.b){lockCh(b);b.classList.add("ok");SFX.ok();trays.querySelectorAll(".cover").forEach((cv,i)=>setTimeout(()=>cv.remove(),i*120));setTimeout(()=>{panel.innerHTML=`<div class="qbig" style="font-size:38px">${o.a} × ${o.b} = ${o.a*o.b}</div><div class="say">${SAYI[o.a]} tane ${SAYI[o.b]}</div>`;finishOrder()},500)}else{SFX.no();b.classList.add("no");o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 ${hint(o.a,o.b)}</div>`}};c.appendChild(b)}}
+ function askProduct(){const c=$("#ch",v);numPad(c,(x,b)=>{if(x===o.a*o.b){lockCh(b);b.classList.add("ok");SFX.ok();trays.querySelectorAll(".cover").forEach((cv,i)=>setTimeout(()=>cv.remove(),i*120));setTimeout(()=>{panel.innerHTML=`<div class="qbig" style="font-size:38px">${o.a} × ${o.b} = ${o.a*o.b}</div><div class="say">${SAYI[o.a]} tane ${SAYI[o.b]}</div>`;finishOrder()},500)}else{SFX.no();b.classList.add("no");o.missed=true;$("#hb",v).innerHTML=`<div class="hintbox">💡 ${hint(o.a,o.b)}</div>`}})}
  function finishOrder(){record(o.a,o.b,!o.missed);S.orders++;let unlock="";if(S.orders%5===0&&S.treats<TREATS.length){S.treats++;unlock=`Vitrine yeni tatlı geldi: ${TREATS[S.treats-1][0]}`}save();
   $("#cust",v).classList.add("happy");$("#otext",v).innerHTML=`${pick(["Çok teşekkürler! 😋","Mmm, bayıldım!","Tam istediğim gibi!","Afiyetle yiyeceğim!"])}`;confetti(50);addStars(o.missed?2:3,$("#cust",v));
   const b=h(`<button class="btn pink wide" style="margin-top:12px">Sıradaki müşteri 🔔</button>`);b.onclick=()=>{order=null;go("shop")};panel.appendChild(b);if(unlock)setTimeout(()=>toast(unlock,2500),700);order=null}
@@ -327,7 +341,7 @@ function quizCard(box){if(!quiz||quiz.i>=quiz.qs.length&&quiz.doneShown){box.inn
  const [a,b]=quiz.qs[quiz.i];let first=true;
  box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="color:#5d6be8">Günün turu</b><span class="muted" style="font-weight:800">${quiz.i+1} / ${quiz.qs.length}</span></div><div class="prog" style="margin:8px 0"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div><div class="qbig">${a} × ${b} = ?</div><div class="say">${tane(a,b)}</div><div id="vis"></div><div class="choices" id="ch"></div><div id="hb"></div><button class="btn ghost wide" id="show" style="margin-top:10px">👀 Göster</button></div>`;
  $("#show",box).onclick=()=>{$("#vis",box).innerHTML=dotsHTML(a,b)+`<div class="center muted" style="font-weight:800">${a} sıra, her sırada ${b}</div>`;$("#show",box).remove()};
- for(const x of distractors(a,b)){const btn=h(`<button class="choice">${x}</button>`);btn.onclick=()=>{if(x===a*b){lockCh(btn);btn.classList.add("ok");SFX.ok();record(a,b,first);if(first)quiz.ok++;toast(pick(PRAISE),900);quiz.i++;setTimeout(()=>go("album"),650)}else{SFX.no();btn.classList.add("no");first=false;$("#hb",box).innerHTML=`<div class="hintbox">💡 ${hint(a,b)}</div>`}};$("#ch",box).appendChild(btn)}}
+ numPad($("#ch",box),(x,btn)=>{if(x===a*b){lockCh(btn);btn.classList.add("ok");SFX.ok();record(a,b,first);if(first)quiz.ok++;toast(pick(PRAISE),900);quiz.i++;setTimeout(()=>go("album"),650)}else{SFX.no();btn.classList.add("no");first=false;$("#hb",box).innerHTML=`<div class="hintbox">💡 ${hint(a,b)}</div>`}})}
 // ---------- BAHÇE ----------
 const FLOW=["🌷","🌻","🌼","🌸","🌹","🪻","🌺"];
 const DECOR=[["🦋",5],["🐞",5],["🍄",8],["🐝",8],["🐌",10],["🐿️",12],["🌳",15],["🪺",15],["⛲",25],["🏡",30],["🌈",35],["🦄",40]];
@@ -345,7 +359,7 @@ function plantUI(gp){const t=task;
   function paint(){for(const [r,c,b] of cells){const on=pickRC&&r<=pickRC[0]&&c<=pickRC[1];b.classList.toggle("f",on);b.textContent=on?t.f:""}if(pickRC){$("#info",gp).innerHTML=`${pickRC[0]} sıra × her sırada ${pickRC[1]}`;$("#ok",gp).disabled=false}}
   paint();$("#ok",gp).onclick=()=>{if(pickRC[0]===t.a&&pickRC[1]===t.b){SFX.ok();t.step="say";plantUI(gp)}else{SFX.no();t.missed=true;const m=[];if(pickRC[0]!==t.a)m.push(`${t.a} sıra olmalı, şimdi ${pickRC[0]} sıra var`);if(pickRC[1]!==t.b)m.push(`her sırada ${t.b} çiçek olmalı, şimdi ${pickRC[1]} var`);$("#hb",gp).innerHTML=`<div class="hintbox">💡 ${m.join("; ")}.</div>`}}}
  else if(t.step==="say"){gp.innerHTML=`<div class="center" style="font-weight:900">${cap(tane(t.a,t.b))}. Kaç çiçek diktin?</div><div class="bed" style="grid-template-columns:repeat(${t.b},24px);margin:10px auto;width:max-content">${Array.from({length:t.a},(_,i)=>`<i style="font-size:20px;width:24px">${t.f}</i>`.repeat(t.b)).join("")}</div><div class="sumline">${Array.from({length:t.a},(_,i)=>`<span class="chip" style="background:${COLS[i%10]}">${t.b}</span>`).join("<span>+</span>")}</div><div class="choices" id="ch"></div><div id="hb"></div>`;
-  for(const x of distractors(t.a,t.b)){const b=h(`<button class="choice">${x}</button>`);b.onclick=()=>{if(x===t.a*t.b){lockCh(b);b.classList.add("ok");SFX.ok();record(t.a,t.b,!t.missed);S.garden.push({a:t.a,b:t.b,f:t.f});save();t.step="cevir";setTimeout(()=>go("garden"),450)}else{SFX.no();b.classList.add("no");t.missed=true;$("#hb",gp).innerHTML=`<div class="hintbox">💡 ${hint(t.a,t.b)}</div>`}};$("#ch",gp).appendChild(b)}}
+  numPad($("#ch",gp),(x,b)=>{if(x===t.a*t.b){lockCh(b);b.classList.add("ok");SFX.ok();record(t.a,t.b,!t.missed);S.garden.push({a:t.a,b:t.b,f:t.f});save();t.step="cevir";setTimeout(()=>go("garden"),450)}else{SFX.no();b.classList.add("no");t.missed=true;$("#hb",gp).innerHTML=`<div class="hintbox">💡 ${hint(t.a,t.b)}</div>`}})}
  else{gp.innerHTML=`<div class="center"><div class="qbig" style="font-size:36px">${t.a} × ${t.b} = ${t.a*t.b}</div><div class="say">${tane(t.a,t.b)}</div><div id="rot" class="bed" style="grid-template-columns:repeat(${t.b},20px);margin:12px auto;width:max-content">${`<i style="font-size:16px;width:20px">${t.f}</i>`.repeat(t.a*t.b)}</div><button class="btn ghost" id="cv">🔄 Tarhı çevir</button><div id="cvt" style="font-weight:900;margin-top:8px;min-height:24px"></div><button class="btn green wide" id="nx" style="margin-top:8px">Yeni tarh 🌱</button></div>`;
   confetti(60);addStars(t.missed?2:3,gp);
   $("#cv",gp).onclick=()=>{const r=$("#rot",gp);r.dataset.c=r.dataset.c?"":"1";r.style.gridTemplateColumns=`repeat(${r.dataset.c?t.a:t.b},20px)`;r.style.animation="none";void r.offsetWidth;r.style.animation="pop .4s";SFX.hop();$("#cvt",gp).innerHTML=r.dataset.c?`Çevirince ${t.b} sıra, her sırada ${t.a}: ${t.b} × ${t.a} = ${t.a*t.b}. Yine aynı!`:""};
