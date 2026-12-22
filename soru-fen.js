@@ -1,0 +1,191 @@
+"use strict";
+// Fen Bilimleri pekiştirme soruları. Her durakta 2 kolay (1), 2 düşündüren (2), 1 yazmalı soru.
+// Seçmeli: [soru,[doğru,yanlış...],neden,düzey,tablo?]   Yazmalı: {y:soru,c:örnek cevap,ol:[cevapta aranacaklar]}
+const SORU_FEN={
+"f1.1":[
+["Dağlar, ovalar ve deniz tabanı Dünya'nın hangi bölümündedir?",["Yer kabuğunda","Hava katmanında","Dünya'nın merkezinde"],"Yer kabuğu Dünya'nın en dışındaki sert katmandır. Dağlar da deniz tabanı da oradadır.",1],
+["Hangisi kayaç <b>değildir</b>?",["Fırında pişmiş tuğla","Dağdaki büyük kaya","Deredeki yuvarlak çakıl taşı"],"Tuğlayı insanlar kilden yapıp pişirir. Kayaçlar ise doğada kendiliğinden oluşur.",1],
+["Kayanın çatlağına su doluyor. Su kışın donunca çatlak biraz büyüyor. Bu her kış olursa kayaya ne olur?",["Zamanla parçalara ayrılır","Her kış biraz daha sertleşir","Zamanla eriyip suya dönüşür","Soğukta olduğu gibi kalır"],"Çatlak her kış biraz daha açılır. Kaya sonunda parçalanır.",2],
+["Ece toprağa büyüteçle baktı. Minik taşlar ve çürümüş yaprak parçaları gördü. Ece ne sonuç çıkarır?",["Toprak, kayaç ve canlı kalıntısı içerir","Toprak yalnızca çürümüş yapraklardan oluşur","Taşlar toprağın içinde büyüyerek çoğalır","Toprağı insanlar taşları kırarak yapmıştır"],"Ece'nin gördüğü iki şey de toprağı oluşturur: ufalanmış kayaç ve canlı kalıntıları.",2],
+{y:"Kocaman bir kaya nasıl toprağa dönüşür? İki ya da üç cümleyle anlat.",c:"Rüzgâr, su, sıcak ve soğuk kayayı çok uzun zamanda parçalar. Küçük parçalara bitki ve hayvan kalıntıları karışır. Böylece toprak oluşur.",ol:["Kayayı neyin parçaladığını yazdım","Çok uzun zaman sürdüğünü yazdım","Canlı kalıntılarının karıştığını yazdım"]}],
+"f1.2":[
+["Hangisi bir madendir?",["Bor","Pamuk","Tahta"],"Bor kayaçlardan çıkarılır. Pamuk ve tahta bitkilerden elde edilir.",1],
+["Bir ürünü yapmak için kullanılan işlenmemiş maddeye ne denir?",["Ham madde","Atık madde","Hazır ürün"],"Bakır, kablo için ham maddedir. Kablo ise üründür.",1],
+["Hangi sıralama doğrudur?",["Kayaç → bakır → kablo","Kablo → bakır → kayaç","Bakır → kablo → kayaç","Kayaç → kablo → bakır"],"Önce kayaçtan bakır elde edilir. Bakır fabrikada işlenir, kablo olur.",2],
+["Tabloya bak. Hangi maden yakıt olarak kullanılıyor?",["Linyit","Mermer","Altın","Bakır"],"Linyit bir kömür türüdür, yakılınca ısı verir.",2,[["Maden","Kullanıldığı yer"],["Mermer","Merdiven, tezgâh"],["Linyit","Santral, soba"],["Altın","Takı"],["Bakır","Kablo, tencere"]]],
+{y:"\"Madenler bitmez, istediğimiz kadar kullanabiliriz.\" Bu düşünceye katılıyor musun? Nedenini yaz.",c:"Katılmıyorum. Madenler çok uzun zamanda oluşur, çıkarınca yerine yenisi hemen gelmez. Bu yüzden dikkatli kullanmalı, eski metalleri yeniden değerlendirmeliyiz.",ol:["Katılıp katılmadığımı söyledim","Madenlerin yerine hemen yenisinin gelmediğini yazdım","Bir öneri ekledim"]}],
+"f1.3":[
+["Fosillerin çoğunda canlının hangi bölümü korunur?",["Kemik ve kabuk gibi sert bölümler","Göz ve deri gibi yumuşak bölümler","Kan ve su gibi sıvı bölümler"],"Yumuşak yerler çabuk çürür. Sert yerler daha uzun süre kalır ve taşlaşabilir.",1],
+["Hangisi fosil olabilir?",["Taşın içindeki yaprak izi","Dalından yeni kopan taze yaprak","Vazodaki plastik yaprak"],"Fosil çok eski canlıların taşlaşmış kalıntısı ya da izidir.",1],
+["Bugün çöl olan bir yerde balık fosilleri bulundu. En uygun açıklama hangisidir?",["Burası çok eskiden suyla kaplıydı","Balıklar eskiden kumda yaşardı","Fosilleri rüzgâr denizden buraya taşıdı","Çölde bugün de balıklar yaşıyor"],"Balık suda yaşar. Fosili buradaysa burası eskiden su altında olmalı.",2],
+["Ölen iki hayvandan birinin üstü hemen çamurla örtüldü. Öteki açıkta kaldı. Hangisinin fosil olma olasılığı daha yüksektir?",["Çamurla örtülenin","Açıkta kalanın","İkisinin eşittir","İkisi de fosil olamaz"],"Açıkta kalan çürür ya da başka hayvanlarca yenir. Örtülen korunur.",2],
+{y:"Bir balığın fosile dönüşmesini sırasıyla anlat.",c:"Balık ölür ve dibe çöker. Üstü çamur ve kumla örtülür. Yumuşak yerleri çürür, kılçıkları kalır. Çok uzun zamanda üstüne katmanlar birikir ve taşlaşır.",ol:["Çamur ya da kumla örtüldüğünü yazdım","Yumuşak yerlerin çürüdüğünü yazdım","Çok uzun zamanda taşlaştığını yazdım"]}],
+"f1.4":[
+["Dünya kendi çevresindeki bir dönüşünü yaklaşık ne kadar sürede tamamlar?",["24 saatte","12 saatte","365 günde"],"Bir tam dönüş yaklaşık 24 saat, yani bir gün sürer.",1],
+["Hangisi dönme hareketine örnektir?",["Vantilatör pervanesinin hareketi","Ağacın çevresinde koşan çocuğun hareketi","Düz yolda yürüyen kişinin hareketi"],"Pervane kendi çevresinde döner. Ağacın çevresinde koşmak ise dolanmaya benzer.",1],
+["Dünya, Güneş'in çevresini bir kez dolanana kadar kendi çevresinde yaklaşık kaç kez döner?",["365","24","1","12"],"Bir dolanma yaklaşık 365 gün sürer. Her günde bir dönüş vardır.",2],
+["Efe bir sandalyenin çevresinde yürüyor. Yürürken kendi çevresinde de dönüyor. Sandalye Güneş ise Efe neyi canlandırıyor?",["Hem dönen hem dolanan Dünya'yı","Yalnızca dönen Dünya'yı","Yalnızca dolanan Dünya'yı","Dünya'nın çevresinde dolanan Güneş'i"],"Dünya da Efe gibi iki hareketi aynı anda yapar.",2],
+{y:"Dünya'nın dönme ve dolanma hareketleri arasındaki farkı yaz. Sürelerini de ekle.",c:"Dönme, Dünya'nın kendi çevresindeki hareketidir ve yaklaşık 24 saat sürer. Dolanma, Dünya'nın Güneş'in çevresindeki hareketidir ve yaklaşık 365 gün sürer.",ol:["Dönmenin kendi çevresinde olduğunu yazdım","Dolanmanın Güneş'in çevresinde olduğunu yazdım","İki süreyi de yazdım"]}],
+"f1.5":[
+["Dünya'nın Güneş gören yarısında ne yaşanır?",["Gündüz","Gece","Kış"],"Güneş ışığı alan yarı aydınlıktır, orada gündüz yaşanır.",1],
+["Güneş sabahları hangi yönde görünür?",["Doğuda","Batıda","Kuzeyde"],"Güneş sabah doğu yönünde doğar, akşam batı yönünde batar.",1],
+["Dünya kendi çevresinde hiç dönmeseydi ne olurdu?",["Gece ve gündüz her gün yer değiştirmezdi","Dünya'nın her yeri aynı anda aydınlık olurdu","Güneş ışık vermeyi bırakırdı","Bir gün yine 24 saat sürerdi"],"Gece ile gündüzün her gün yer değiştirmesi dönme hareketinin sonucudur.",2],
+["Sabah okul bahçesindeki direğin gölgesi bir yandaydı. Öğleden sonra öteki yana geçti. Bunun asıl nedeni nedir?",["Dünya'nın kendi çevresinde dönmesi","Direğin yavaşça yer değiştirmesi","Güneş'in Dünya'nın çevresinde dolanması","Bulutların gölgeyi itmesi"],"Dünya döndükçe Güneş'i gökyüzünde başka yerde görürüz. Gölge de yer değiştirir.",2],
+{y:"Arkadaşın \"Gece oluyor, çünkü Güneş sönüyor.\" dedi. Ona doğrusunu anlat.",c:"Güneş sönmez, hep ışık verir. Dünya kendi çevresinde döner. Bizim olduğumuz yer Güneş'i görmeyen tarafa geçince gece olur.",ol:["Güneş'in sönmediğini yazdım","Dünya'nın döndüğünü yazdım","Gecenin Güneş görmeyen tarafta olduğunu yazdım"]}],
+"f2.1":[
+["Hangisinde protein çoktur?",["Mercimek","Şeker","Portakal"],"Mercimek bir baklagildir. Baklagiller proteinden zengindir.",1],
+["Hangisi karbonhidrat bakımından zengindir, bize bol enerji verir?",["Patates","Yumurta","Salatalık"],"Patateste karbonhidrat çoktur. Yumurta protein bakımından, salatalık su bakımından zengindir.",1],
+["Tabloya bak. Yarası iyileşen Ali'ye en çok hangi besin yardım eder?",["Balık","Pilav","Zeytinyağı","Üzüm"],"Protein yaraların onarılmasına yardım eder. Tabloda proteini çok olan balıktır.",2,[["Besin","En çok içerdiği"],["Pilav","Karbonhidrat"],["Balık","Protein"],["Zeytinyağı","Yağ"],["Üzüm","Karbonhidrat ve su"]]],
+["Bir çocuk günlerce yalnızca ekmek ve makarna yedi. En çok hangisinden eksik kalır?",["Vitamin","Karbonhidrat","Enerji","Nişasta"],"Ekmek ve makarna karbonhidrat verir. Vitamin için sebze ve meyve de gerekir.",2],
+{y:"Okul takımında koşacaksın. Kahvaltına hangi iki besini koyarsın? Her birinin ne işe yaradığını yaz.",c:"Ekmek koyarım, çünkü karbonhidrat enerji verir. Yumurta koyarım, çünkü protein kaslarımın gelişmesine ve onarılmasına yardım eder.",ol:["İki besin yazdım","Her birinin ne işe yaradığını yazdım"]}],
+"f2.2":[
+["Hangisinin büyük bölümü sudur?",["Karpuz","Ceviz","Bisküvi"],"Karpuzu kesince suyu akar. Ceviz ve bisküvide su çok daha azdır.",1],
+["Kemiklerin ve dişlerin sağlamlığı için hangi mineral önemlidir?",["Kalsiyum","Demir","Karbonhidrat"],"Kalsiyum en çok süt, yoğurt ve peynirde bulunur. Demir de bir mineraldir ama kemik ve dişleri asıl güçlendiren kalsiyumdur.",1],
+["Can 100 gram taze elma dilimini kuruttu. Tartınca 20 gram geldi. Azalan 80 gram en çok neydi?",["Su","Vitamin","Hava","Şeker"],"Kuruturken besinin suyu buharlaşır. Bu yüzden elma hafifler.",2],
+["Taze bir ekmek dilimi 50 gram geldi. İki gün açıkta bekledi, 40 gram geldi. Bu ne gösterir?",["Ekmeğin suyunun azaldığını","Ekmeğe havadan su girdiğini","Ekmekte hiç su olmadığını","Ekmeğin bozulup zehirlendiğini"],"Ekmekteki su yavaş yavaş havaya karıştı. Demek ki ekmekte su vardı.",2],
+{y:"Elif \"Kuru ekmekte su olmaz.\" diyor. Elif'e nasıl karşılık verirsin? Bir kanıt göster.",c:"Bütün besinlerde su vardır, kiminde çok kiminde azdır. Taze ekmek bekleyince sertleşir ve hafifler, çünkü içindeki su azalır. Demek ki ekmekte su var.",ol:["Bütün besinlerde su olduğunu yazdım","Bir kanıt ya da örnek verdim"]}],
+"f2.3":[
+["Paketli bir süt alırken hangisine bakmalıyız?",["Son tüketim tarihine","Kutunun rengine","Reklamındaki oyuncağa"],"Tarihi geçmiş süt bizi hasta edebilir.",1],
+["Hangisini yememeliyiz?",["Kutusu şişmiş konserveyi","Yıkanmış elmayı","Buzdolabındaki taze yoğurdu"],"Kutunun şişmesi içindeki besinin bozulmuş olabileceğini gösterir.",1],
+["Tabloya bak. Bugün 10 Mayıs. Hangi ürünü almamalısın?",["Yoğurt","Peynir","Süt","Hiçbirini"],"Yoğurdun tarihi 8 Mayıs, yani iki gün geçmiş.",2,[["Ürün","Son tüketim tarihi"],["Süt","15 Mayıs"],["Yoğurt","8 Mayıs"],["Peynir","2 Haziran"]]],
+["Aynı ekmeğin bir dilimi buzlukta, bir dilimi nemli ve sıcak bir yerde bekledi. Bir hafta sonra yalnız sıcaktaki küflendi. Ne sonuç çıkar?",["Soğuk, bozulmayı yavaşlatır","Soğuk, küfün hızlı büyümesini sağlar","Ekmek hiçbir yerde bozulmaz","Ekmek nemli yerde daha taze kalır"],"İki dilim aynı ekmektendi. Farkı yaratan, bekledikleri yerdi.",2],
+{y:"Marketten alışveriş yapacaksın. Sağlıklı besin seçmek için dikkat edeceğin üç şeyi yaz.",c:"Son tüketim tarihine bakarım. Paketi yırtık ya da şişmiş ürünü almam. Mevsiminde olan taze sebze ve meyveyi seçerim, evde bol suyla yıkarım.",ol:["Tarihe bakmayı yazdım","Pakete bakmayı yazdım","Tazelik ya da temizlikle ilgili bir şey yazdım"]}],
+"f2.4":[
+["Hangi öğün daha dengelidir?",["Tavuk, bulgur, salata ve ayran","Pilav, makarna, ekmek ve su böreği","Çikolata, cips, kola ve kek"],"İlk öğünde dört besin grubundan da yiyecek var.",1],
+["Yoğurt hangi besin grubundadır?",["Süt ürünleri","Ekmek ve tahıl","Sebze ve meyve"],"Yoğurt, peynir ve ayran sütten yapılır.",1],
+["Selin'in öğle yemeği: köfte, ekmek ve ayran. Dengeli olması için ne eklemeli?",["Salata","Bir dilim ekmek daha","Bir köfte daha","Bir bardak süt daha"],"Et, tahıl ve süt ürünü var. Eksik olan sebze ve meyve grubu.",2],
+["Ayşe et yemiyor. Etten aldığımız proteini en çok hangisinden alabilir?",["Nohut","Elma","Pirinç","Marul"],"Nohut bir baklagildir ve proteini çoktur.",2],
+{y:"Kendin için dengeli bir akşam yemeği hazırla. Neden dengeli olduğunu da yaz.",c:"Mercimek yemeği, bulgur pilavı, salata ve yoğurt. Baklagil, tahıl, sebze ve süt ürünü var. Dört besin grubu da tamam, yanında su içerim.",ol:["Dört besin grubundan yiyecek yazdım","Neden dengeli olduğunu açıkladım"]}],
+"f2.5":[
+["Sigara dumanı en çok hangi organa zarar verir?",["Akciğere","Mideye","Karaciğere"],"Duman nefesle akciğere girer. Karaciğeri en çok yıpratan ise alkoldür.",1],
+["Sigarayı bırakmak isteyen bir büyük hangi numarayı arayabilir?",["ALO 171","ALO 112","ALO 183"],"171, sigarayı bırakma danışma hattıdır. 112 ise acil durumlar içindir.",1],
+["Bir aile evde sigara içmeyi bıraktı. Bundan kimler yararlanır?",["Evde yaşayan herkes","Yalnızca sigara içen kişi","Yalnızca evdeki çocuklar","Yalnızca eve gelen konuklar"],"Duman herkese zarar verir. Duman kalkınca herkes temiz hava solur.",2],
+["Okulda \"Dumansız Hava\" afişi hazırlayacaksın. Hangi cümle hem doğru hem naziktir?",["Temiz hava hepimizin hakkı!","Sigara içenler kötü insanlardır!","Duman yalnız içeni etkiler!","Sigara içmek büyümenin işaretidir!"],"Afişte doğru bilgi verir, kimseyi kırmayız.",2],
+{y:"Yakınındaki birinin sigarayı azaltması için ona bir not yaz. Notun nazik olsun, bir neden içersin.",c:"Canım amcacığım, seninle uzun yıllar top oynamak istiyorum. Sigara akciğerine ve kalbine zarar veriyor. İstersen 171'den yardım alabilirsin. Seni seviyorum.",ol:["Nazik bir dil kullandım","Sigaranın bir zararını yazdım"]}],
+"f3.1":[
+["Hangisi çekme kuvvetidir?",["Dolap kapağını kendine doğru açmak","Topa ayağınla vurmak","Market arabasını arkasından sürmek"],"Çekerken cismi kendimize doğru getiririz.",1],
+["Oyun hamurunu bastırınca ne değişir?",["Şekli","Ağırlığı","Rengi"],"Kuvvet cismin şeklini değiştirir. Hamurun miktarı aynı kalır.",1],
+["Tenis oyuncusu gelen topa raketle vurdu. Top geri gitti. Kuvvet topta neyi değiştirdi?",["Hareketinin yönünü","Yapıldığı maddeyi","Rengini ve kokusunu","Kütlesini"],"Top önce oyuncuya geliyordu, vuruştan sonra ters yöne gitti.",2],
+["Tabloya bak. Aynı araba itildi. Hangi sonuç çıkar?",["Kuvvet arttıkça araba daha uzağa gider","Kuvvet arttıkça araba daha yakında durur","Arabanın gittiği yol kuvvete bağlı değildir","Hafif itilen araba hiç hareket etmez"],"İtme güçlendikçe gidilen yol da uzamış.",2,[["İtme","Gittiği yol"],["Hafif","40 cm"],["Orta","90 cm"],["Güçlü","150 cm"]]],
+{y:"Bir futbol maçını düşün. Kuvvetin topa yaptığı üç farklı etkiyi örnekle yaz.",c:"Oyuncu duran topa vurunca top harekete geçer. Kaleci topu tutunca top durur. Savunmacı topa kafayla vurunca topun yönü değişir.",ol:["Topa ne olduğunu yazdım: hızlandı, durdu, yönü değişti gibi","Üç farklı etki yazdım","Her etki için maçtan örnek verdim"]}],
+"f3.2":[
+["Mıknatısın kutupları hangi harflerle gösterilir?",["N ve S","A ve B","K ve G"],"N ve S iki kutbun adıdır.",1],
+["Hangi iki kutup birbirini çeker?",["N ile S","N ile N","S ile S"],"Farklı kutuplar çeker, aynı kutuplar iter.",1],
+["Masadaki mıknatısın N ucuna başka bir mıknatısın bir ucunu yaklaştırdın. Mıknatıs kaçtı. Yaklaştırdığın uç hangisidir?",["N","S","İkisi de olabilir","Mıknatısın ortası"],"Kaçtıysa itme vardır. Aynı kutuplar birbirini iter.",2],
+["Tabloya bak. Mıknatısın üç yerine ataş yaklaştırıldı. Tablo ne anlatır?",["Çekme gücü uçlarda daha fazladır","Çekme gücü ortada daha fazladır","Mıknatısın her yeri eşit çeker","Mıknatıs ataşları hiç çekmez"],"Uçlara 9 ve 8, ortaya yalnız 1 ataş yapışmış.",2,[["Yer","Yapışan ataş"],["N ucu","9"],["Orta","1"],["S ucu","8"]]],
+{y:"Elinde kutupları yazmayan bir mıknatıs ve kutupları yazan başka bir mıknatıs var. Yazısız olanın N ucunu nasıl bulursun?",c:"Yazılı mıknatısın N ucunu yazısız mıknatısın bir ucuna yaklaştırırım. İtiyorsa o uç da N'dir. Çekiyorsa o uç S'dir, N öteki uçtur.",ol:["İki mıknatısı yaklaştırdığımı yazdım","İterse ne, çekerse ne anlayacağımı yazdım"]}],
+"f3.3":[
+["Hangi cisim mıknatısa yapışır?",["Çengelli iğne","Gümüş yüzük","Bakır tencere"],"Çengelli iğne çeliktendir, çelikte demir vardır. Mıknatıs gümüşü ve bakırı çekmez.",1],
+["Hangisi metal olduğu hâlde mıknatısa yapışmaz?",["Alüminyum folyo","Teneke konserve kutusu","Çelik çekiç"],"Mıknatıs her metali çekmez. Alüminyumu çekmez, tenekede ve çelikte ise demir vardır.",1],
+["Tabloya bak. X cismi hangisi olabilir?",["Toplu iğne","Plastik düğme","Bakır tel","Altın yüzük"],"X hem metal hem de mıknatısa yapışıyor. Toplu iğnede demir vardır.",2,[["Cisim","Metal mi?","Yapışıyor mu?"],["X","Evet","Evet"],["Y","Evet","Hayır"],["Z","Hayır","Hayır"]]],
+["Su dolu cam bardağın dibine bir ataş düştü. Elini ıslatmadan ataşı nasıl çıkarırsın?",["Mıknatısı dışarıdan yukarı kaydırırım","Bardağın yanına plastik cetvel tutarım","Bardağı bakır telle sararım","Bardağa alüminyum folyo yapıştırırım"],"Mıknatıs camın ve suyun arkasından da ataşı çeker. Mıknatısı bardağın dışında yukarı kaydırınca ataş da yükselir.",2],
+{y:"\"Mıknatıs bütün metalleri çeker.\" Bu cümlenin yanlış olduğunu göstermek için nasıl bir deney yaparsın?",c:"Demir çivi, bakır tel ve alüminyum folyo alırım. Mıknatısı hepsine yaklaştırırım. Yalnız çivi yapışır. Bakır ve alüminyum da metaldir ama yapışmaz.",ol:["Birden çok metal seçtim","Ne yapacağımı yazdım","Nasıl bir sonuç beklediğimi yazdım"]}],
+"f3.4":[
+["Buzdolabı kapağının sıkıca kapanmasını ne sağlar?",["Kapağın kenarındaki mıknatıs","Kapağın arkasındaki ağır raflar","Kapağın altındaki küçük tekerlek"],"Kapak lastiğinin içinde mıknatıs vardır.",1],
+["Hangisinde mıknatıs kullanılır?",["Pusulada","Cam bardakta","Tahta cetvelde"],"Pusulanın iğnesi bir mıknatıstır.",1],
+["Hurdalıkta vinç demir parçaları kaldırıyor, plastikler yerde kalıyor. Vincin ucunda ne vardır?",["Güçlü bir mıknatıs","Büyük bir elek","Kalın halattan bir ağ","Bakırdan bir kepçe"],"Mıknatıs demiri çeker, plastiği çekmez.",2],
+["Terzi, yere saçılan iğneleri toplayan bir araç tasarlayacak. Hangi fikir işe yarar?",["Ucunda mıknatıs olan bir çubuk","Ucunda yumuşak sünger olan bir çubuk","Ucunda pamuk olan bir çubuk","Ucunda bakır tel olan bir çubuk"],"İğnede demir vardır, mıknatısa yapışır.",2],
+{y:"Mıknatısla çalışan yeni bir ürün düşün. Hangi sorunu çözüyor, nasıl çalışıyor? Anlat.",c:"Makasım hep kayboluyor. Masanın kenarına mıknatıslı bir şerit koyarım. Makasta demir olduğu için şeride yapışır ve yerinde durur.",ol:["Çözdüğü sorunu yazdım","Mıknatısın ne işe yaradığını yazdım"]}],
+"f4.1":[
+["Hangisi suyu emer?",["Havlu","Naylon poşet","Cam bardak"],"Havlu kumaştır, suyu içine çeker.",1],
+["Hangisi suda yüzer?",["Mantar tıpa","Demir anahtar","Cam misket"],"Mantar tıpa suyun üstünde kalır. Anahtar ve misket batar.",1],
+["Yağmurluk su emmemeli ve kolayca bükülmeli. Tabloya bak. Hangi kumaş uygundur?",["C kumaşı","A kumaşı","B kumaşı","A ya da B kumaşı"],"C kumaşı suyu emmez ve kolay bükülür. A suyu emer, B ise serttir.",2,[["Kumaş","Suyu emer mi?","Kolay bükülür mü?"],["A","Evet","Evet"],["B","Hayır","Hayır"],["C","Hayır","Evet"]]],
+["Demir talaşı, kum ve tahta talaşı üç kapta. Kapların üstünde yazı yok. Demir talaşını en kolay nasıl bulursun?",["Kaplara mıknatıs yaklaştırırım","Her kaptan biraz tadarım","Kapları sallayıp seslerini dinlerim","Kapların kapağını açıp koklarım"],"Demir mıknatısla çekilir. Bilmediğimiz maddeyi tatmayız, koklamayız.",2],
+{y:"Bir limonu hiç görmemiş birine anlat. En az üç duyunu kullan.",c:"Rengi sarıdır, kabuğu pürüzlüdür. Kokusu ferahtır. Tadı ekşidir. Sıkınca suyu akar.",ol:["En az üç duyumu kullandım","Limonun özelliklerini yazdım"]}],
+"f4.2":[
+["Kütleyi ölçmek için ne kullanırız?",["Terazi","Dereceli kap","Termometre"],"Terazi kütleyi, dereceli kap sıvının hacmini ölçer.",1],
+["2 kilogram kaç gramdır?",["2000","200","20"],"1 kilogram 1000 gramdır. 2 kilogram 2000 gram eder.",1],
+["Tabloya bak. Hangi taşın hacmi en büyüktür?",["C taşı","A taşı","B taşı","Üçü eşittir"],"A: 20, B: 10, C: 35 mL yer kaplar. Son ölçümden ilk ölçümü çıkardık.",2,[["Taş","Önce","Taş atınca"],["A","50 mL","70 mL"],["B","60 mL","70 mL"],["C","40 mL","75 mL"]]],
+["Terazinin bir kefesinde kalemlik var. Öteki kefede 100, 50 ve 20 gramlık kütleler var. Terazi dengede. Kalemlik kaç gramdır?",["170","150","120","100"],"100 + 50 + 20 = 170. Denge varsa iki kefe eşittir.",2],
+{y:"Taş madde midir, gölge madde midir? Nedenlerini yaz.",c:"Taş maddedir. Terazide tartabilirim, yani kütlesi vardır. Suya atınca su yükselir, yani yer kaplar. Gölgeyi tartamam, yer de kaplamaz. Bu yüzden madde değildir.",ol:["Taş için kütleyi ya da hacmi yazdım","Gölgenin neden madde olmadığını yazdım"]}],
+"f4.3":[
+["Üçü de mutfakta. Hangisi sıvıdır?",["Zeytinyağı","Tuz","Un"],"Zeytinyağı akar ve kabının şeklini alır. Tuz ve un dökülür ama her tanesi katıdır.",1],
+["Hangisinin belirli bir şekli vardır?",["Taş","Süt","Hava"],"Taş katıdır. Hangi kaba koysan şekli değişmez.",1],
+["Bir madde akıyor, bardağın şeklini alıyor ama uçup odaya yayılmıyor. Bu madde hangisi olabilir?",["Süt","Kum","Hava","Buz"],"Akıyor ve kabının şeklini alıyor, yayılmıyor. Bu bir sıvıdır.",2],
+["Zeynep \"Un kabın şeklini alıyor, demek ki sıvıdır.\" dedi. Zeynep neyi gözden kaçırdı?",["Unun her tanesi küçük bir katıdır","Un aslında bir gazdır","Un yalnız ıslanınca katı olur","Katılar da sıvılar gibi buharlaşır"],"Un tanecikleri tek tek şekillerini korur. Dökülmek sıvı olmak değildir.",2],
+{y:"Suyun üç hâlini yaz. Her birini nerede gördüğünü ya da fark ettiğini ekle.",c:"Buz katıdır, buzlukta görürüm. Su sıvıdır, musluktan akar. Su buharı gazdır, gözle görünmez. Islak çamaşır kuruyunca suyun buhar olup havaya karıştığını anlarım.",ol:["Katı, sıvı ve gazı yazdım","Üçü için de örnek verdim"]}],
+"f4.4":[
+["Sıcak çorbanın içine metal kaşık koyduk. Kaşığa ne olur?",["Isı alır, ısınır","Isı verir, soğur","Sıcaklığı hiç değişmez"],"Isı sıcak çorbadan soğuk kaşığa geçer.",1],
+["Termometre neyi ölçer?",["Sıcaklığı","Kütleyi","Sıvının hacmini"],"Bir maddenin ne kadar sıcak olduğunu termometreyle ölçeriz.",1],
+["Oda 22 derece. Çayın sıcaklığı her 5 dakikada ölçüldü. Tabloya bak. 20. dakikada çay kaç derece olabilir?",["42 derece","50 derece","80 derece","15 derece"],"Çay ısı verdikçe soğuyor. 15. dakikada 48 dereceydi, biraz daha azalır. Odanın sıcaklığı olan 22 derecenin altına inmez.",2,[["Dakika","Çayın sıcaklığı"],["0","80 derece"],["5","66 derece"],["10","56 derece"],["15","48 derece"],["20","?"]]],
+["\"Hangi bardak çayı daha uzun süre sıcak tutar?\" deneyinde neyi değiştirmelisin?",["Yalnızca bardağın türünü","Hem bardağı hem çay miktarını","Yalnızca çayın miktarını","Her şeyi birden"],"Merak ettiğimiz şey bardaktır. Ötekiler aynı kalırsa farkın nedenini anlarız.",2],
+{y:"\"Siyah kâğıt mı, beyaz kâğıt mı güneşte daha çok ısınır?\" Bu soru için bir deney tasarla.",c:"Aynı boyda siyah ve beyaz kâğıt alırım. Altlarına birer termometre koyarım. İkisini de aynı yerde, aynı süre güneşte bekletirim. Sonra termometreleri okuyup karşılaştırırım.",ol:["Yalnız kâğıdın rengini değiştirdim","Yeri ve süreyi aynı tuttum","Nasıl ölçeceğimi yazdım"]}],
+"f4.5":[
+["Dondurmanın güneşte sıvılaşması hangi olaydır?",["Erime","Donma","Buharlaşma"],"Katı ısı alıp sıvıya dönüşüyor.",1],
+["Suyun buz olması için ne yapmalıyız?",["Soğutmalıyız","Isıtmalıyız","Karıştırmalıyız"],"Su ısı verince donar.",1],
+["Tabloya bak. Islak mendiller asıldı. Hangi sonuç çıkar?",["Güneş ve rüzgâr kurumayı hızlandırır","Gölgede su daha hızlı buharlaşır","Rüzgâr buharlaşmayı durdurur","Mendilin yeri kuruma süresini değiştirmez"],"En kısa süre güneşli ve rüzgârlı yerde.",2,[["Yer","Kuruma süresi"],["Gölge, rüzgârsız","120 dakika"],["Güneş, rüzgârsız","60 dakika"],["Güneş ve rüzgâr","35 dakika"]]],
+["Erimiş çikolatayı buzdolabına koyduk, dondu. Donarken ne oldu?",["Çikolata ısı verdi","Çikolata ısı aldı","Çikolata buharlaştı","Çikolata soğuk aldı"],"Donan madde ısı verir. Soğuk diye bir şey alınmaz, ısı azalır.",2],
+{y:"Yağmurdan sonra bahçedeki su birikintisi öğleden sonra kayboldu. Su nereye gitti? Açıkla.",c:"Su, Güneş'ten ısı aldı ve buharlaştı. Gaz hâline geçip havaya karıştı. Bir bölümü de toprağa sızmış olabilir.",ol:["Suyun buharlaştığını ya da havaya karıştığını yazdım","Suyun ısı aldığını yazdım"]}],
+"f4.6":[
+["Hangisi karışımdır?",["Ayran","Tuz","Şeker"],"Ayranda yoğurt, su ve tuz vardır.",1],
+["Hangisinin içinde yalnız tek çeşit madde vardır?",["Altın","Limonata","Salata"],"Saf altında yalnız altın bulunur.",1],
+["Bir paketin içindekiler bölümünde \"un, şeker, yağ, süt\" yazıyor. Bu ürün için ne söylenir?",["Karışımdır, çünkü birden çok madde var","Saf maddedir, çünkü tek pakette satılıyor","Saf maddedir, çünkü katıdır","Karışım değildir, çünkü yenebiliyor"],"Dört farklı madde bir araya gelmiş.",2],
+["Limonataya şeker katıp karıştırdık. Şeker görünmez oldu. Şekere ne oldu?",["Suda çözündü, hâlâ limonatanın içinde","Yok oldu, limonatada artık hiç şeker yok","Buhar olup havaya karıştı","Limonla birleşip limona dönüştü"],"Tadı tatlı. Demek ki şeker orada, yalnızca göremiyoruz.",2],
+{y:"Tuz ile tuzlu su arasındaki farkı saf madde ve karışım sözcüklerini kullanarak anlat.",c:"Tuz saf maddedir, içinde tek çeşit madde vardır. Tuzlu su karışımdır, çünkü tuz ve su bir aradadır.",ol:["Tuzun saf madde olduğunu yazdım","Tuzlu suyun karışım olduğunu yazdım","Nedenini açıkladım"]}],
+"f4.7":[
+["Unun içindeki kepeği nasıl ayırırız?",["Eleyerek","Mıknatısla","Süzerek"],"Un ince, kepek iridir. Elek ikisini ayırır.",1],
+["Haşlanmış makarnayı suyundan nasıl ayırırız?",["Süzerek","Eleyerek","Mıknatısla"],"Süzgeç makarnayı tutar, su akar gider.",1],
+["Kum, çakıl ve demir vida karıştı. Üçünü de ayırmak için hangi sıra işe yarar?",["Önce mıknatıs, sonra eleme","Yalnızca süzme","Yalnızca mıknatıs","Önce suyla süzme, sonra mıknatıs"],"Mıknatıs vidaları alır. Eleme de kumu çakıldan ayırır. Süzgeçte kum ile çakıl birlikte kalır.",2],
+["Tabloya bak. Mahalle cam ve kâğıdı ayırmaya başlayınca ne oldu?",["Çöpe giden atık azaldı","Çöpe giden atık arttı","Çöpe giden atık değişmedi","Mahallede hiç atık kalmadı"],"Çöp 90 tondan 60 tona inmiş, geri kazanılan 5 tondan 35 tona çıkmış.",2,[["","Çöpe giden","Geri kazanılan"],["Önce","90 ton","5 ton"],["Sonra","60 ton","35 ton"]]],
+{y:"Okulda cam, kâğıt ve metal ayrı toplanıyor. Bunun ülkemize iki yararını yaz.",c:"Atıklar yeniden kullanılır, daha az ağaç kesilir ve daha az maden çıkarılır. Yeni ürün yapmak için daha az enerji ve para harcanır.",ol:["İki yarar yazdım","Kaynak ya da para tasarrufundan söz ettim"]}],
+"f5.1":[
+["Hangisi eskiden kullanılan bir aydınlatma aracıdır?",["Gaz lambası","LED lamba","El feneri"],"Gaz lambası elektrik yaygınlaşmadan önce çok kullanılırdı.",1],
+["Mum ile aydınlanmanın bir tehlikesi nedir?",["Yangın çıkarabilir","Elektrik çarpabilir","Çok ses çıkarır"],"Mumun ucunda açık alev vardır.",1],
+["Gaz lambası ile el feneri hangi yönden benzer?",["İkisi de karanlıkta ışık verir","İkisi de pille çalışır","İkisi de yanarken is çıkarır","İkisi de gaz yağı yakar"],"İkisinin işi aynıdır, enerji kaynağı farklıdır.",2],
+["Tabloya bak. İki lamba aynı parlaklıkta. Hangisini seçmek daha akıllıca?",["LED, çünkü az harcar ve uzun dayanır","Eski ampul, çünkü çok elektrik harcar","İkisi de olur, çünkü parlaklıkları aynı","Eski ampul, çünkü daha uzun dayanır"],"LED daha az elektrik harcar ve daha uzun dayanır.",2,[["","Eski ampul","LED"],["Harcadığı elektrik","Çok","Az"],["Dayanma süresi","Kısa","Uzun"]]],
+{y:"Geleceğin lambasını tasarla. Bugünkü lambalardan farkı ne, kimin işine yarar?",c:"Lambam odaya girince kendi yanar, çıkınca söner. Enerjisini gündüz güneşten alır. Elektriği az harcar, gece kalkan yaşlıların işine yarar.",ol:["Bugünkü lambalardan farkını yazdım","Kimin işine yarayacağını yazdım"]}],
+"f5.2":[
+["Ders çalışırken ışık nereye gelmeli?",["Kitabın üstüne","Doğrudan gözüne","Başının arkasına"],"Işık kitaba düşerse rahat görürüz, gözümüz kamaşmaz.",1],
+["Hangisi aydınlatmada tasarruftur?",["Odadan çıkarken ışığı kapatmak","Gündüz perdeyi çekip lamba yakmak","Boş odada lambayı açık bırakmak"],"Kullanmadığımız ışığı kapatırız.",1],
+["Tabloya bak. Oda gündüz karanlık. Elektrik harcamadan en iyi çözüm hangisidir?",["Kalın perdeyi açmak","Masa lambasını yakmak","Daha parlak bir lamba takmak","Duvarı koyu renge boyamak"],"Pencere var ama perde kapalı. Güneş ışığı bedavadır.",2,[["Odada ne var?","Durumu"],["Pencere","Büyük, güneye bakıyor"],["Perde","Kalın ve kapalı"],["Lamba","Bir tane"]]],
+["Emre sağ eliyle yazıyor. Lambası sağında. Emre'nin sorunu ne olur?",["Elinin gölgesi yazıya düşer","Işık kitaba hiç ulaşmaz","Lamba daha çok elektrik harcar","Yazdıkları daha büyük görünür"],"Işık sağdan gelince sağ elin gölgesi yazının üstüne düşer. Lambayı sola almalı.",2],
+{y:"Sınıfınızın aydınlatmasını incele. İyi olan bir yanını ve düzeltilecek bir yanını yaz.",c:"Pencereler büyük, gündüz güneş ışığı yetiyor. Ama tahtaya ışık vurup parlıyor. Perdeyi biraz kapatırsak yazıları daha iyi görürüz.",ol:["İyi bir yan yazdım","Düzeltilecek bir yan ve öneri yazdım"]}],
+"f5.3":[
+["Şehirde yıldızları neden az görürüz?",["Gökyüzü lambalarla aydınlandığı için","Yıldızlar yalnız köylerin üstünde olduğu için","Yıldızlar gece yarısı söndüğü için"],"Şehrin ışığı gökyüzünü parlatır, sönük yıldızlar görünmez.",1],
+["Hangisi ışık kirliliğine yol açar?",["Gökyüzüne dönük projektör","Başucundaki gece lambası","Buzdolabının içindeki lamba"],"Gökyüzüne giden ışık boşa harcanır ve kirlilik yapar.",1],
+["Hangi sokak lambası ışık kirliliğini en az yapar?",["Üstü kapalı, ışığı yere veren","Üstü açık, her yöne ışık veren","Yukarıya doğru ışık veren","Gece gündüz açık kalan"],"Işık yalnız gereken yere, yere düşmeli.",2],
+["Tabloya bak. Yıldız gözlemi için hangi yer seçilmeli?",["Dağ köyü","Şehir merkezi","Alışveriş merkezi","Stadyum"],"Işık en az, görünen yıldız en çok dağ köyünde.",2,[["Yer","Lamba sayısı","Görülen yıldız"],["Şehir merkezi","Çok fazla","20"],["Alışveriş merkezi","Çok fazla","10"],["Stadyum","Çok fazla","5"],["Dağ köyü","Çok az","1500"]]],
+{y:"Belediye başkanına mektup yazıyorsun. Işık kirliliğinin bir zararını ve bir çözüm önerini anlat.",c:"Sayın Başkanım, sahildeki lambalar deniz kaplumbağası yavrularını şaşırtıyor. Lambaların üstünü kapatıp ışığı yere yöneltebilir miyiz? Gece yarısından sonra bazılarını söndürebiliriz.",ol:["Bir zarar yazdım","Bir çözüm önerdim"]}],
+"f5.4":[
+["Hangisi eskiden müzik dinlemek için kullanılırdı?",["Gramofon","Akıllı telefon","Kablosuz kulaklık"],"Gramofon plakları çalan eski bir araçtır.",1],
+["Hangi araç sesi yükseltir?",["Megafon","Kulak tıkacı","Ses yalıtım köpüğü"],"Megafonla konuşunca ses daha uzağa gider.",1],
+["Tabloya bak. Hangi eşleştirme <b>yanlış</b> yapılmış?",["Kulak tıkacı","Megafon","İşitme cihazı","Mikrofon"],"Kulak tıkacı sesi yükseltmez, kulağa giden sesi azaltır.",2,[["Araç","Ne işe yarar?"],["Megafon","Sesi yükseltir"],["İşitme cihazı","Duymayı kolaylaştırır"],["Kulak tıkacı","Sesi yükseltir"],["Mikrofon","Ses kaydında kullanılır"]]],
+["İnşaat makinesinin yanında çalışan işçi neden kulaklık takar?",["İşitmesini şiddetli sesten korumak için","Makinenin sesini daha net duyabilmek için","Kulağını soğuktan ve tozdan korumak için","Makineyi daha hızlı çalıştırmak için"],"Şiddetli ses uzun sürerse işitmeye zarar verir.",2],
+{y:"Yüksek ses çıkaran bir aracın bir yararını ve bir zararını yaz.",c:"Ambulans sireni yolun açılmasını sağlar, hastaya çabuk ulaşılır. Ama sese çok yakın olanların kulağını rahatsız edebilir.",ol:["Bir yarar yazdım","Bir zarar yazdım"]}],
+"f5.5":[
+["Hangisi gürültüdür?",["Sürekli çalan korna","Sessizce fısıldayan arkadaş","Hafifçe esen rüzgârın sesi"],"Gürültü rahatsız eden, gereksiz ve şiddetli sestir.",1],
+["Gürültülü yerde yaşayan biri en çok hangisini yaşayabilir?",["Uyku sorunu","Diş çürümesi","Görme bozukluğu"],"Gürültü uykuyu ve dikkati bozar.",1],
+["Boş oda yankılanıyor. Halı, perde ve koltuk konunca ses azaldı. Bunun nedeni nedir?",["Yumuşak eşyalar sesi emer","Yumuşak eşyalar ses çıkarır","Eşyalar odayı ısıtmıştır","Ses pencereden kaçmıştır"],"Yumuşak ve pürüzlü yüzeyler sesi emer.",2],
+["Okul, işlek bir yolun kenarında. Hangi çözüm sınıftaki gürültüyü azaltır?",["Yol kenarına ağaç dikmek","Sınıfın bütün pencerelerini açmak","Sınıftaki perdeleri kaldırmak","Öğretmenin daha yüksek sesle konuşması"],"Ağaçlar yoldan gelen sesin bir bölümünü keser. Pencereyi açmak ve perdeyi kaldırmak gürültüyü artırır.",2],
+{y:"Okulunuzda gürültünün en çok olduğu yeri ve zamanı yaz. Azaltmak için iki öneri ver.",c:"En çok teneffüste koridorda gürültü oluyor. Koridorda koşup bağırmayalım, oyunu bahçede oynayalım. Duvarlara ses emen panolar asılabilir.",ol:["Yerini ve zamanını yazdım","İki öneri yazdım"]}],
+"f6.1":[
+["Hangisi su tasarrufudur?",["Diş fırçalarken musluğu kapatmak","Bulaşığı akan suda uzun süre yıkamak","Damlayan musluğu öyle bırakmak"],"Kullanmadığımız anda musluğu kapatırız.",1],
+["Eski kottan çanta dikmek nedir?",["Yeniden kullanmak","İsraf etmek","Geri dönüştürmek"],"Kot fabrikada işlenip yeni ürüne dönüşmedi, kumaşı olduğu gibi başka işe yaradı.",1],
+["Tabloya bak. Aile en çok su tasarrufunu nasıl sağlamış?",["Duşu kısaltarak","Diş fırçalarken musluğu kapatarak","Çiçeği akşam sulayarak","Hepsi eşit tasarruf sağlamış"],"Duşta 60 litre, diş fırçalamada 10 litre, çiçek sulamada 3 litre azalma var.",2,[["Alışkanlık","Önce","Sonra"],["Duş","120 litre","60 litre"],["Diş fırçalama","12 litre","2 litre"],["Çiçek sulama","10 litre","7 litre"]]],
+["Bir musluk günde 20 litre su damlatıyor. Bir hafta tamir edilmezse kaç litre su boşa gider?",["140","27","200","100"],"20 × 7 = 140 litre.",2],
+{y:"Evinizde israf edilen bir kaynağı seç. Bir hafta boyunca ne yaparak azaltabilirsiniz?",c:"Evde ekmek israf oluyor. İhtiyacımız kadar ekmek alırız. Kalan ekmeği buzlukta saklar, bayatlayanı köfteye katarız.",ol:["Bir kaynak seçtim","Azaltmak için ne yapacağımızı yazdım"]}],
+"f6.2":[
+["Hangisi geri dönüşüm kutusuna atılır?",["Boş cam şişe","Muz kabuğu","Yemek artığı"],"Cam, fabrikada eritilip yeniden şişe yapılır.",1],
+["Oyuncağının içinde akmış bir pil gördün. Ne yaparsın?",["Dokunmam, büyüğüme söylerim","Elimle alıp çöpe atarım","Suyla yıkayıp yeniden kullanırım"],"Akan madde deriye zarar verir. Büyüğün pili atık pil kutusuna götürür.",1],
+["Hangisi hem kaynak tasarrufu sağlar hem çöpü azaltır?",["Kâğıdın iki yüzünü kullanıp geri dönüştürmek","Bir yüzünü kullandığın kâğıdı çöp kutusuna atmak","Kullandığın kâğıtları yakıp yok etmek","Yarısı boş defteri bırakıp yeni defter almak"],"Önce az tüketir, sonra geri dönüştürürüz.",2],
+["Tabloya bak. Hangi atık kutusu yanlış kullanılmış?",["Kâğıt kutusu","Cam kutusu","Metal kutusu","Hiçbiri"],"Muz kabuğu kâğıt değildir, öteki kâğıtları da kirletir.",2,[["Kutu","İçindekiler"],["Kâğıt","Gazete, muz kabuğu"],["Cam","Kavanoz, şişe"],["Metal","Konserve kutusu"]]],
+{y:"Geri dönüşüm ile yeniden kullanma arasındaki farkı birer örnekle anlat.",c:"Yeniden kullanmada eşyayı olduğu gibi başka işe yararız. Mesela kavanozu kalemlik yaparız. Geri dönüşümde atık fabrikada işlenir, yeni ürün olur. Mesela eski gazeteden yeni kâğıt yapılır.",ol:["Geri dönüşüme örnek verdim","Yeniden kullanmaya örnek verdim"]}],
+"f7.1":[
+["Devrede ışık veren eleman hangisidir?",["Ampul","Pil","Anahtar"],"Ampul elektrik enerjisini ışığa çevirir.",1],
+["Pilin uçları nasıl gösterilir?",["Artı ve eksi","N ve S","Açık ve kapalı"],"Pilde + ve − uç vardır. N ve S mıknatısın kutuplarıdır.",1],
+["Hangi eşleştirme doğrudur?",["Anahtar: devreyi açar, kapatır","Pil: devrede ışık verir","Kablo: devreye enerji sağlar","Ampul: elektriği depolar, saklar"],"Pil enerji verir, kablo yol olur, ampul ışık verir, anahtar açıp kapatır.",2],
+["Can devresinde anahtar yerine ne yaparsa ampulü yakıp söndürebilir?",["Kablonun ucunu değdirip ayırırsa","Ampulü daha büyük bir ampulle değiştirirse","Devreye ikinci bir pil eklerse","Kabloyu ikiye katlarsa"],"Kabloyu değdirince yol tamamlanır, ayırınca kopar. Anahtar da bunu yapar.",2],
+{y:"Pil, ampul, kablo ve anahtarın görevlerini birer cümleyle yaz.",c:"Pil devreye enerji verir. Ampul ışık verir. Kablo elektriğe yol olur. Anahtar devreyi açıp kapatır.",ol:["Dört elemanı da yazdım","Her birinin görevini yazdım"]}],
+"f7.2":[
+["Çalışan bir devrede elektrik nasıl dolaşır?",["Kopmayan bir halka boyunca","Yalnızca pilin içinde","Yalnız pilden ampule, geri dönmeden"],"Yol pilden başlayıp pile dönmelidir.",1],
+["Hangisi deneyde kesinlikle <b>kullanılmaz</b>?",["Prizdeki elektrik","Küçük kalem pil","Pille yanan küçük ampul"],"Prizdeki elektrik çok tehlikelidir.",1],
+["Resimdeki devrede ampul neden yanmıyor?",["Anahtar açık, yol kopuk","Pilin yeri yanlış","Ampul çok küçük","Kablo gereğinden uzun"],"Anahtar açıkken köprü kalkıktır, elektrik dolaşamaz. Anahtarı kapatınca yanar.",2,0,()=>FG.devre({p:1,a:1,k:1,s:0})],
+["Defne'nin ampulü yanmadı. Aynı ampulü başka devreye taktı, yandı. Hangi parça kesin sağlam?",["Ampul","Pil","Kablo","Anahtar"],"Ampul başka devrede yandı, demek ki sağlam. Defne öteki parçalara bakmalı.",2],
+{y:"Devreni kurdun ama ampul yanmadı. Sırayla neleri kontrol edersin?",c:"Önce anahtarın kapalı olduğuna bakarım. Sonra kabloların sıkı bağlı olduğunu kontrol ederim. Başka bir pil denerim. Yine yanmazsa ampulü değiştiririm.",ol:["En az üç kontrol yazdım","Bir sıra izledim"]}],
+"f7.3":[
+["Duvardaki elektrik düğmesine basınca lamba yanıyor. Düğme ne yaptı?",["Elektriğin yolunu tamamladı","Lamba için yeni elektrik üretti","Lambanın içindeki pili çalıştırdı"],"Düğme devrenin anahtarıdır. Elektrik üretmez, yolu tamamlar.",1],
+["Evimizdeki elektrik nereden gelir?",["Elektrik santralinden","Duvarın içindeki pillerden","Evdeki elektrik sayacından"],"Santralde üretilen elektrik uzun hatlarla evlere ulaşır. Sayaç yalnız ne kadar harcadığımızı ölçer.",1],
+["Evdeki lambayı ve pilli devreyi karşılaştır. İkisinde de ortak olan nedir?",["Anahtar, kablo ve ampul bulunması","Enerjinin pilden gelmesi","Kabloların duvarın içinden geçmesi","Elle dokunmanın güvenli olması"],"İkisi de aynı elemanlarla çalışır. Enerjinin geldiği yer farklıdır.",2],
+["Odadaki lamba yanmıyor. Öteki odalarda ışık var. En olası neden hangisidir?",["O odanın ampulü bozulmuştur","Bütün şehirde elektrik kesilmiştir","Santral çalışmıyordur","Evin bütün kabloları kopmuştur"],"Öteki odalar yandığına göre eve elektrik geliyor. Ampulü büyükler değiştirir.",2],
+{y:"Evde elektrik kullanırken uyduğun iki güvenlik kuralını ve nedenlerini yaz.",c:"Islak elle fişe dokunmam, çünkü elektrik çarpabilir. Kablosu soyulmuş alete dokunmam, büyüğüme söylerim, çünkü telin içinden elektrik geçer.",ol:["İki kural yazdım","Nedenlerini açıkladım"]}]
+};

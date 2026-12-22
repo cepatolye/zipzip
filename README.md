@@ -17,3 +17,7 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 - v3.0 (22 Aralık 2026): Fen Bilimleri eklendi. "Sosyal" sekmesi "Dersler" oldu, bütün dersler orada.
 - v2.0 (22 Aralık 2026): Sosyal Bilgiler bölümü eklendi. Harita verisi: Natural Earth (kamu malı).
 - v1.0 (20 Aralık 2026): İlk sürüm.
+
+## v4.0
+- Fen ve Sosyal: durak başına 5 pekiştirme sorusu (2 kolay, 2 düşündüren, 1 yazmalı), ünite testleri, yanlışların 1 ve 3 gün sonra geri gelmesi, 7 günü geçen duraklardan tekrar.
+- Büyükler için "Nasıl gidiyor?" sayfası, rahat okuma seçeneği.
