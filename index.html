@@ -129,7 +129,13 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .pad .disp.bos{color:#b9aedb}
 .pad .tamam{background:var(--green);color:#fff;box-shadow:0 4px 0 #3e9b69}
 .pad .sil{background:#ffe9d6;box-shadow:0 4px 0 #f0cfae}
-/* sosyal */
+/* dersler */
+.etk .btn:not(.green):not(.ghost){background:var(--c)}
+.dersk{padding:18px 16px}.dersk .ut b{font-size:20px}.ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ikili .btn{scroll-margin-bottom:96px;padding:14px 8px;font-size:16px}.ikili .center{text-align:center}
+.labg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.labg button{background:#f3effb;border-radius:16px;padding:10px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;text-align:left;min-height:54px;line-height:1.2}.labg span{font-size:25px}
+.yazc{display:flex;gap:10px;align-items:center;margin-top:6px}.yazc input{width:96px;font:inherit;font-size:24px;font-weight:900;text-align:center;border:3px solid #cdbcf0;border-radius:14px;padding:9px 4px;background:#fff;color:#4a3a63}.yazc b{font-size:18px}.yazc .btn{flex:1;padding:14px 6px;font-size:16px}
+.yuzer{animation:yuz 1s}@keyframes yuz{from{transform:translateY(-48px)}60%{transform:translateY(16px)}}.batar{animation:bat 1s}@keyframes bat{from{transform:translateY(-102px)}}
+.kvg{animation:git 2.4s linear infinite}@keyframes git{from{transform:translateX(-40px)}to{transform:translateX(200px)}}.kv0{transform:translateX(120px);animation:kv 1.3s}.kv1{transform:translateX(210px);animation:kv .6s}.kv2{transform:translateX(92px);animation:kv 1.8s ease-out}@keyframes kv{from{transform:none}}.kv3{transform:translate(170px,-76px);animation:kv3 1.2s}@keyframes kv3{from{transform:none}35%{transform:translateX(56px)}}
 .gor{display:block;width:100%;height:auto;border-radius:16px}
 .alt{color:#6a5f85;font-weight:700;font-size:14px;line-height:1.4}
 .uni,.durak{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:22px;padding:12px 14px;margin-top:10px;background:#fff;box-shadow:0 4px 14px #a07cd014}
@@ -169,7 +175,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 :focus-visible{outline:3px solid #3b7fd9;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.balloon{animation-duration:9s!important}}
 @media print{.nav,.top,.geri,#fx,#yz{display:none!important}body{background:#fff}#app{max-width:none;padding:0}.card{box-shadow:none}section{break-inside:avoid}}
-</style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script src="sosyal-harita.js"></script><script src="sosyal-icerik.js"></script><script src="sosyal.js"></script><script>"use strict";
+</style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script src="sosyal-harita.js"></script><script src="sosyal-icerik.js"></script><script src="sosyal.js"></script><script src="fen-icerik.js"></script><script src="fen.js"></script><script>"use strict";
 // ---------- durum ----------
 const KEY="zipzip.v1";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -267,11 +273,11 @@ function molaShow(){const o=h(`<div class="ov"><div class="card"><div style="fon
  o.querySelector("#m2").onclick=()=>{o.remove();snooze=active-15*60e3+5*60e3}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // ---------- yönlendirme ----------
-const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","🌍","Sosyal","#0b7780"]];
-const SOSVAR=typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
+const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
+const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
 let cur="home";
-function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"ana"};go(id)};n.appendChild(b)}}
+function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,sosyal:SOSVAR&&sosyal})[id](v)}
 function hdr(title,color){return `<div class="top"><h1 style="color:${color}">${title}</h1><span class="pill" id="starpill">⭐ ${S.stars}</span><button class="iconbtn" data-set>⚙️</button></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings()});
@@ -285,7 +291,7 @@ function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(
   <button class="tile" style="background:linear-gradient(135deg,#ff8db0,#ff6a96)" data-go="shop"><span class="e">🧁</span><b>Dükkân</b><small>Siparişleri hazırla</small></button>
   <button class="tile" style="background:linear-gradient(135deg,#7f8cff,#5d6be8)" data-go="album"><span class="e">📒</span><b>Albüm</b><small>${got} / 55 çıkartma</small></button>
   <button class="tile" style="background:linear-gradient(135deg,#5ccf8a,#36ad6a)" data-go="garden"><span class="e">🌷</span><b>Bahçe</b><small>${S.garden.length} tarh çiçek</small></button>
-  ${SOSVAR?`<button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#1a9aa5,#0b7780)" data-go="sosyal"><span class="e">🌍</span><b>Sosyal Bilgiler</b><small>4. sınıf · ${DERS.filter(d=>bitti(d.id)).length} / ${DERS.length} durak gezildi</small></button>`:""}
+  ${SOSVAR?`<button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#1a8a95,#5a3fb0)" data-go="sosyal"><span class="e">📚</span><b>Dersler</b><small>${Object.keys(DRS).map(k=>`${DRS[k].ad} ${nDers(k)}/${DRS[k].D.length}`).join(" · ")}</small></button>`:""}
  </div>
  <div class="card"><div class="row" style="justify-content:space-between;font-weight:900"><span>Bugün çözdüğün</span><span>${S.solvedToday} soru</span></div><div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,S.solvedToday*5)}%"></i></div>
  <div class="muted" style="margin-top:8px;font-weight:700;font-size:14px">Şu an çalıştığın tablolar: ${["1, 2, 5, 10","3, 4","6, 9","7, 8"].slice(0,st+1).join(" · ")}</div></div></div>`));
@@ -419,12 +425,12 @@ function settings(first){let av=S.avatar;const o=h(`<div class="ov"><div class="
  <button class="btn wide" id="sv" style="margin-top:14px">${first?"Başlayalım!":"Kaydet"}</button></div></div>`);
  const avs=o.querySelector("#avs");for(const a of AVS){const b=h(`<button class="${a===av?"on":""}">${a}</button>`);b.onclick=()=>{av=a;SFX.tap();avs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};avs.appendChild(b)}
  const tg=(id,k)=>{const b=o.querySelector(id);if(!b)return;b.onclick=()=>{S[k]=!S[k];b.textContent=S[k]?"Açık":"Kapalı";b.className="btn "+(S[k]?"green":"ghost");b.style.cssText="padding:8px 14px;font-size:15px";save()}};tg("#snd","sound");tg("#mol","mola");
- const rst=o.querySelector("#rst");if(rst){let n=0,t0=0;rst.onclick=()=>{if(n&&Date.now()-t0<1000)return;t0=Date.now();n++;if(n===1){rst.textContent="Emin misin? Tüm çıkartmalar, bahçe ve sosyal damgaları silinir. Tekrar bas.";rst.style.background="#ffe3ea"}else{localStorage.removeItem(KEY);location.reload()}}}
- o.querySelector("#sv").onclick=()=>{S.name=o.querySelector("#nm").value.trim().slice(0,16);S.avatar=av;S.firstRun=false;save();o.remove();if(cur!=="sosyal"||sosM.m!=="ders")go(cur)};
+ const rst=o.querySelector("#rst");if(rst){let n=0,t0=0;rst.onclick=()=>{if(n&&Date.now()-t0<1000)return;t0=Date.now();n++;if(n===1){rst.textContent="Emin misin? Tüm çıkartmalar, bahçe ve ders damgaları silinir. Tekrar bas.";rst.style.background="#ffe3ea"}else{localStorage.removeItem(KEY);location.reload()}}}
+ o.querySelector("#sv").onclick=()=>{S.name=o.querySelector("#nm").value.trim().slice(0,16);S.avatar=av;S.firstRun=false;save();o.remove();if(cur!=="sosyal"||!["ders","lab"].includes(sosM.m))go(cur)};
  document.body.appendChild(o)}
 function parentReport(){const rows=[];for(let n=1;n<=10;n++){let s=0;for(let m=1;m<=10;m++)s+=fact(n,m).lvl;rows.push(`${n}'ler: ${"●".repeat(Math.round(s/10))}${"○".repeat(3-Math.round(s/10))}`)}
  const hard=allPairs().map(p=>[p,fact(...p).miss]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0].join("×"));
- return `Tablolar (●●● = parlak):<br>${rows.join("<br>")}<br><br>En çok zorlandıkları: ${hard.length?hard.join(", "):"henüz yok"}<br>Ritmik sayma: ${Object.keys(S.sayma).length?Object.entries(S.sayma).map(([n,d])=>n+(d.f?"↑":"")+(d.b?"↓":"")).join(" "):"henüz yok"}<br>${SOSVAR?`Sosyal Bilgiler: ${DERS.filter(d=>bitti(d.id)).length} / ${DERS.length} durak<br>`:""}Uygulama internetsiz çalışır, hiçbir bilgi telefondan çıkmaz.`}
+ return `Tablolar (●●● = parlak):<br>${rows.join("<br>")}<br><br>En çok zorlandıkları: ${hard.length?hard.join(", "):"henüz yok"}<br>Ritmik sayma: ${Object.keys(S.sayma).length?Object.entries(S.sayma).map(([n,d])=>n+(d.f?"↑":"")+(d.b?"↓":"")).join(" "):"henüz yok"}<br>${SOSVAR?`${Object.keys(DRS).map(k=>`${DRS[k].ad}: ${nDers(k)} / ${DRS[k].D.length} durak<br>`).join("")}`:""}Uygulama internetsiz çalışır, hiçbir bilgi telefondan çıkmaz.`}
 // ---------- başlat ----------
 nav();go("home");if(S.firstRun)settings(true);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

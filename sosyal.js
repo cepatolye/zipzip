@@ -7,6 +7,9 @@ const yaz=(t,x,y,s=13,c="#4a3a63",a="middle",w=800)=>`<text x="${x}" y="${y}" fo
 // emojisi olmayan ya da telefonda kötü görünen şeyler 100×100 kutuda çizilir
 const CIZ={
  makine:`<rect x="12" y="6" width="76" height="88" rx="9" fill="#fff" stroke="#8fa3bd" stroke-width="4"/><path d="M12 26H88" stroke="#8fa3bd" stroke-width="3"/><circle cx="26" cy="16" r="4" fill="#3b7fd9"/><circle cx="50" cy="59" r="25" fill="#d8ebff" stroke="#6c83a3" stroke-width="5"/><path d="M28 62Q39 54 50 62T72 62A22 22 0 0 1 28 62Z" fill="#6db7ee"/>`,
+ buzd:`<rect x="24" y="4" width="52" height="92" rx="7" fill="#eef4fa" stroke="#8fa3bd" stroke-width="4"/><path d="M24 36H76" stroke="#8fa3bd" stroke-width="4"/><path d="M34 16V28M34 46V66" stroke="#6c83a3" stroke-width="5" stroke-linecap="round"/><rect x="50" y="48" width="14" height="14" rx="2" fill="#ff8a3d"/>`,
+ salincak:`<path d="M14 94L30 10H70L86 94" stroke="#8a5a35" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M42 12L30 68M58 12L46 68" stroke="#6b6780" stroke-width="3"/><rect x="24" y="66" width="28" height="7" rx="3" fill="#e24c4b"/>`,
+ gramofon:`<path d="M44 58Q30 50 26 20L4 34Q20 58 40 66Z" fill="#e0a02a" stroke="#a8743f" stroke-width="3" transform="rotate(20 40 50)"/><path d="M42 62Q56 64 58 76" stroke="#a8743f" stroke-width="5" fill="none"/><ellipse cx="60" cy="76" rx="32" ry="7" fill="#33264d"/><ellipse cx="60" cy="76" rx="8" ry="2.500" fill="#e24c4b"/><rect x="26" y="80" width="68" height="17" rx="3" fill="#8a5a35"/>`,
  kagni:`<path d="M2 44H98" stroke="#7a4f2a" stroke-width="7" stroke-linecap="round"/><rect x="36" y="18" width="54" height="24" rx="3" fill="#a8743f"/><path d="M36 26H90M36 34H90" stroke="#7a4f2a" stroke-width="2"/><circle cx="62" cy="66" r="27" fill="#b98550" stroke="#6b4424" stroke-width="6"/><path d="M62 41V91M52 43V89M72 43V89" stroke="#6b4424" stroke-width="3"/><circle cx="62" cy="66" r="5" fill="#4a2e16"/>`,
  kopru:`<path d="M0 62L50 26 100 62V86H86A16 20 0 0 0 54 86H46A16 20 0 0 0 14 86H0Z" fill="#c9b08a" stroke="#94784f" stroke-width="3"/><path d="M20 86A16 24 0 0 1 80 86Z" fill="#8ccbf2" stroke="#94784f" stroke-width="3"/><path d="M0 88H100" stroke="#4aa3e0" stroke-width="10"/>`,
  tuslu:`<rect x="28" y="4" width="44" height="92" rx="10" fill="#55607a"/><rect x="34" y="14" width="32" height="26" rx="3" fill="#bfe8c4"/>${[0,1,2,3].map(y=>[0,1,2].map(x=>`<rect x="${34+x*11.5}" y="${48+y*11}" width="9" height="7.5" rx="2" fill="#fff"/>`).join("")).join("")}`,
@@ -98,9 +101,16 @@ const et=(t,x,y,s)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middl
 // ---------- kayıt ----------
 const sos=()=>{if(!S.sos)S.sos={d:{},hava:{}};return S.sos};
 const bitti=id=>sos().d[id];
-const uniteD=u=>DERS.filter(d=>d.id.startsWith((u+1)+"."));
-let sosM={m:"ana"};
-const sosGit=o=>{sosM=o;sus();go("sosyal")};
+// dersler: her ders kendini buraya kaydeder (fen.js gibi). Kayıtlar ortak depoda, durak kimliği ders önekiyle ayrılır.
+const DRS={sos:{ad:"Sosyal Bilgiler",e:"🗺️",r:"#0b7780",U:UNITE,D:DERS,tkv:d=>okulUnitesi(d),pas:["🧳","Keşif pasaportum"],kaz:"7 ünite ve 33 kazanımı"}};
+const dersK=id=>/^f/.test(id)?"fen":"sos";
+const TUM=()=>Object.values(DRS).flatMap(x=>x.D);
+const nDers=k=>DRS[k].D.filter(d=>bitti(d.id)).length;
+const ub=id=>+id.replace(/^\D+/,"")[0]-1;
+const AK=()=>DRS[sosM.k]||DRS.sos;
+const uniteD=u=>AK().D.filter(d=>ub(d.id)===u);
+let sosM={m:"dersler"};
+const sosGit=o=>{if(!o.k&&o.m!=="dersler")o.k=sosM.k||"sos";sosM=o;sus();go("sosyal")};
 // MEB 2026-2027 taslak çerçeve plana göre yaklaşık takvim (okuldan okula değişebilir)
 function okulUnitesi(d=new Date()){const x=(d.getMonth()+1)*100+d.getDate();if(x>=914)return x<1010?0:x<1109?1:2;if(x<104)return 2;if(x<222)return 3;if(x<412)return 4;if(x<517)return 5;if(x<=618)return 6;return -1}
 // ---------- sesli okuma ----------
@@ -109,41 +119,45 @@ const sus=()=>{if(konusur)speechSynthesis.cancel()};
 function oku(t){if(!konusur)return;sus();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g," ").replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu,""));u.lang="tr-TR";u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("tr"));if(v)u.voice=v;speechSynthesis.speak(u)}
 const okuBtn=()=>konusur?`<button class="iconbtn" data-oku aria-label="Sesli oku">🔊</button>`:"";
 // ---------- sayfalar ----------
-function sosyal(v){const m=sosM;if(m.m==="unite")return sosUnite(v,m.u);if(m.m==="ders")return sosDers(v);if(m.m==="not")return sosNot(v,m.u);if(m.m==="tekrar")return sosTekrar(v);
- const n=DERS.filter(d=>bitti(d.id)).length,ou=okulUnitesi();
- const sira=[...DERS.filter(d=>ou>=0&&d.id.startsWith((ou+1)+".")),...DERS].find(d=>!bitti(d.id));
- const r=h(`<div>${hdr("Sosyal Bilgiler","#0b7780")}
- <div class="card"><div class="row"><div style="font-size:46px">🧳</div><div style="flex:1"><b style="font-size:18px">Keşif pasaportum</b><div class="alt">4. sınıf · ${DERS.length} duraktan ${n} tanesini gezdin</div><div class="prog" style="margin-top:6px"><i style="width:${n/DERS.length*100}%"></i></div></div></div>
- ${sira?`<button class="btn wide" id="dv" style="margin-top:12px;background:#0b7780">${n?"Devam et":"İlk durağa git"}: ${sira.e} ${sira.t}</button>`:`<div class="center" style="font-weight:900;margin-top:10px">🏆 Bütün durakları gezdin!</div>`}
+function sosyal(v){const m=sosM;if(m.m==="dersler")return sosDersler(v);if(m.m==="lab")return sosLab(v);const {D:DERS,U:UNITE,r:RK,ad:AD,pas:PAS,kaz:KAZ,lab:LAB}=AK();if(m.m==="unite")return sosUnite(v,m.u);if(m.m==="ders")return sosDers(v);if(m.m==="not")return sosNot(v,m.u);if(m.m==="tekrar")return sosTekrar(v);
+ const n=DERS.filter(d=>bitti(d.id)).length,ou=AK().tkv();
+ const sira=[...DERS.filter(d=>ou>=0&&ub(d.id)===ou),...DERS].find(d=>!bitti(d.id));
+ const r=h(`<div>${hdr(AD,RK)}<div id="g"></div>
+ <div class="card"><div class="row"><div style="font-size:46px">${PAS[0]}</div><div style="flex:1"><b style="font-size:18px">${PAS[1]}</b><div class="alt">4. sınıf · ${DERS.length} duraktan ${n} tanesini gezdin</div><div class="prog" style="margin-top:6px"><i style="width:${n/DERS.length*100}%"></i></div></div></div>
+ ${sira?`<button class="btn wide" id="dv" style="margin-top:12px;background:${RK}">${n?"Devam et":"İlk durağa git"}: ${sira.e} ${sira.t}</button>`:`<div class="center" style="font-weight:900;margin-top:10px">🏆 Bütün durakları gezdin!</div>`}
  ${n>=2?`<button class="btn ghost wide" id="tk" style="margin-top:10px">🔁 5 soruluk tekrar</button>`:""}</div>
- <div id="us"></div><div class="card" id="hd"></div>
- <details class="card"><summary style="font-weight:900">Büyükler için</summary><div class="alt" style="margin-top:8px">İçerik, MEB Sosyal Bilgiler Dersi Öğretim Programı'nın 4. sınıf için belirlediği 7 ünite ve 33 kazanımı izler. 2026-2027'de 4. sınıflarda bu program uygulanıyor. "Okulda şu sıralar" işareti MEB'in taslak çerçeve planına göredir, okulunuzda birkaç hafta kayabilir.<br><br>Bu bölüm ders kitabının yerine geçmez, konuyu tekrar etmek ve merak uyandırmak içindir. Her durağın sonundaki "Büyüğünle yap" önerisi, kazanımların uygulama kısmını evde tamamlar. Yanlış cevapta puan silinmez.</div></details></div>`);
- v.append(r);const us=$("#us",r);
+ ${LAB?`<div class="card"><b>🧪 Deney laboratuvarı</b><div class="alt">İstediğin deneyi istediğin kadar yap.</div><div class="labg">${LAB.map((l,i)=>`<button data-l="${i}"><span>${l[2]}</span>${l[3]}</button>`).join("")}</div></div>`:""}<div id="us"></div>${LAB?"":`<div class="card" id="hd"></div>`}
+ <details class="card"><summary style="font-weight:900">Büyükler için</summary><div class="alt" style="margin-top:8px">İçerik, MEB ${AD} Dersi Öğretim Programı'nın 4. sınıf için belirlediği ${KAZ} izler. 2026-2027'de 4. sınıflarda bu program uygulanıyor. "Okulda şu sıralar" işareti MEB'in taslak çerçeve planına göredir, okulunuzda birkaç hafta kayabilir.<br><br>Bu bölüm ders kitabının yerine geçmez, konuyu tekrar etmek ve merak uyandırmak içindir. Her durağın sonundaki "Büyüğünle yap" önerisi, kazanımların uygulama kısmını evde tamamlar. Yanlış cevapta puan silinmez.</div></details></div>`);
+ v.append(r);$("#g",r).append(geri("Dersler",()=>sosGit({m:"dersler"})));r.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{SFX.tap();sosGit({m:"lab",i:+b.dataset.l})});const us=$("#us",r);
  UNITE.forEach((u,i)=>{const d=uniteD(i),b=d.filter(x=>bitti(x.id)).length;const e=h(`<button class="uni" style="--c:${u.r}"><span class="ue">${u.e}</span><span class="ut"><small>${i+1}. ünite${i===ou?` <em>📍 Okulda şu sıralar</em>`:""}</small><b>${u.ad}</b><span class="nok" aria-label="${d.length} duraktan ${b} tamam">${d.map(x=>`<i class="${bitti(x.id)?"d":""}"></i>`).join("")}</span></span><span class="uk">${b===d.length?"🏅":"›"}</span></button>`);e.onclick=()=>{SFX.tap();sosGit({m:"unite",u:i})};us.appendChild(e)});
  if(sira)$("#dv",r).onclick=()=>dersAc(sira.id);if($("#tk",r))$("#tk",r).onclick=()=>sosGit({m:"tekrar",i:0,ok:0,q:shuffle(DERS.filter(d=>bitti(d.id)).flatMap(d=>d.q)).slice(0,5)});
- havaDefteri($("#hd",r))}
+ if(!LAB)havaDefteri($("#hd",r))}
+function sosDersler(v){const r=h(`<div>${hdr("Dersler","#4a3a63")}<div class="alt" style="margin:4px 6px 0">4. sınıf dersleri. Hangisiyle başlayalım?</div><div id="l"></div></div>`);v.append(r);
+ for(const k in DRS){const D=DRS[k],n=nDers(k),u=D.tkv();const b=h(`<button class="uni dersk" style="--c:${D.r}"><span class="ue">${D.e}</span><span class="ut"><b>${D.ad}</b><small>${D.D.length} duraktan ${n} tanesi tamam</small>${u>=0?`<small>📍 Okulda: ${D.U[u].ad}</small>`:""}</span><span class="uk">›</span></button>`);b.onclick=()=>{SFX.tap();sosGit({m:"ana",k})};$("#l",r).append(b)}}
+function sosLab(v){const L=AK().lab[sosM.i],d=AK().D.find(x=>x.id===L[0]),e=[d.et,d.et2,d.et3].find(x=>x&&x.tip===L[1]);const r=h(`<div style="--c:${AK().r}">${hdr(`${L[2]} ${L[3]}`,AK().r)}<div id="g"></div><div class="card etk"><h2>🧪 ${e.y}</h2><div id="e"></div><div id="ip" aria-live="polite"></div></div></div>`);v.append(r);$("#g",r).append(geri("Laboratuvar",()=>sosGit({m:"ana"})));const c=$(".etk",r);
+ ETK[e.tip]($("#e",c),e,(t,tekrar)=>{if(!tekrar){SFX.win();confetti(40)}const b=h(`<div><div class="oldu">${e.bit||t}</div><button class="btn green wide">🔁 Yeniden dene</button></div>`);$("#ip",c).innerHTML="";$("#ip",c).append(b);b.lastChild.onclick=()=>sosGit({m:"lab",i:sosM.i});b.scrollIntoView({block:"nearest",behavior:"smooth"})},t=>{SFX.no();const i=$("#ip",c);i.innerHTML=`<div class="hintbox">💡 ${t}</div>`;i.scrollIntoView({block:"nearest",behavior:"smooth"})})}
 const HV=[["☀️","Güneşli"],["☁️","Bulutlu"],["🌧️","Yağmurlu"],["❄️","Karlı"],["🌫️","Sisli"]];
 function havaDefteri(k){const a=sos().hava,b=a[today()];const son=Object.entries(a).slice(-14);
  k.innerHTML=`<b>⛅ Hava Defterim</b><div class="alt">Pencereden bak: Bugün hava nasıl?</div><div class="hv">${HV.map(([e,t],i)=>`<button data-i="${i}" class="${b===i?"on":""}" aria-label="${t}">${e}<small>${t}</small></button>`).join("")}</div>${son.length?`<div class="alt" style="margin-top:10px">Son ${son.length} gözlemim</div>`+HV.map(([e,t],i)=>{const n=son.filter(x=>x[1]===i).length;return n?`<div class="hg"><span>${t}</span><span>${e.repeat(n)}</span><b>${n}</b></div>`:""}).join(""):""}`;
  k.querySelectorAll("button").forEach(x=>x.onclick=()=>{const ilk=a[today()]===undefined;a[today()]=+x.dataset.i;save();SFX.pop();havaDefteri(k);if(ilk)addStars(1,k)})}
 function geri(t,f){const b=h(`<button class="geri">‹ ${t}</button>`);b.onclick=()=>{SFX.tap();f()};return b}
-function sosUnite(v,u){const U=UNITE[u];const r=h(`<div style="--c:${U.r}">${hdr(`${U.e} ${U.ad}`,U.r)}<div id="g"></div><div id="l"></div><button class="btn ghost wide" id="nt" style="margin-top:12px">📒 Ünitenin ders notları</button></div>`);v.append(r);
+function sosUnite(v,u){const U=AK().U[u];const r=h(`<div style="--c:${U.r}">${hdr(`${U.e} ${U.ad}`,U.r)}<div id="g"></div><div id="l"></div><button class="btn ghost wide" id="nt" style="margin-top:12px">📒 Ünitenin ders notları</button></div>`);v.append(r);
  $("#g",r).append(geri("Üniteler",()=>sosGit({m:"ana"})));
  for(const d of uniteD(u)){const b=bitti(d.id);const e=h(`<button class="durak ${b?"d":""}"><span class="ue">${d.e}</span><span class="ut"><b>${d.t}</b><small>${b?"⭐".repeat(b.y)+" Damga alındı":`${d.kart.length} kart, etkinlik, ${d.q.length} soru`}</small></span><span class="uk">${b?"✅":"›"}</span></button>`);e.onclick=()=>dersAc(d.id);$("#l",r).appendChild(e)}
  $("#nt",r).onclick=()=>sosGit({m:"not",u})}
-function sosNot(v,u){const U=UNITE[u];const r=h(`<div class="notlar" style="--c:${U.r}">${hdr("📒 Ders notları",U.r)}<div id="g"></div><div class="card"><h2>${u+1}. ünite: ${U.ad}</h2>${uniteD(u).map(d=>`<section><h3>${d.e} ${d.t}</h3><ul>${d.oz.map(x=>`<li>${x}</li>`).join("")}</ul><p>${d.kel.map(([a,b])=>`<b>${a}:</b> ${b}.`).join(" ")}</p></section>`).join("")}</div><button class="btn wide" id="yz" style="margin-top:12px;background:${U.r}">🖨️ Yazdır</button></div>`);v.append(r);
+function sosNot(v,u){const U=AK().U[u];const r=h(`<div class="notlar" style="--c:${U.r}">${hdr("📒 Ders notları",U.r)}<div id="g"></div><div class="card"><h2>${u+1}. ünite: ${U.ad}</h2>${uniteD(u).map(d=>`<section><h3>${d.e} ${d.t}</h3><ul>${d.oz.map(x=>`<li>${x}</li>`).join("")}</ul><p>${d.kel.map(([a,b,c])=>`<b>${c||a}:</b> ${b}.`).join(" ")}</p></section>`).join("")}</div><button class="btn wide" id="yz" style="margin-top:12px;background:${U.r}">🖨️ Yazdır</button></div>`);v.append(r);
  $("#g",r).append(geri("Üniteye dön",()=>sosGit({m:"unite",u})));$("#yz",r).onclick=()=>window.print()}
 const yar=()=>sos().yar||(sos().yar={}); // yarım kalan duraklar
-function dersAc(id){SFX.tap();sosGit(yar()[id]||{m:"ders",id,a:0,ok:0})}
+function dersAc(id){SFX.tap();const o=yar()[id]||{m:"ders",id,a:0,ok:0};o.k=dersK(id);sosGit(o)}
 // telefonda çift dokunma: 300 ms içinde aynı yere gelen ikinci dokunuşu yut
 let sonT=0,sonX=0,sonY=0;
-document.addEventListener("click",e=>{if(cur!=="sosyal"||!e.isTrusted||!e.detail||!e.target.closest("#view"))return;const ayni=e.timeStamp-sonT<300&&Math.hypot(e.clientX-sonX,e.clientY-sonY)<24;sonT=e.timeStamp;sonX=e.clientX;sonY=e.clientY;if(ayni){e.stopPropagation();e.preventDefault()}},true);
-function sosDers(v){const d=DERS.find(x=>x.id===sosM.id),u=+d.id[0]-1,U=UNITE[u];const ets=[d.et,d.et2,d.et3].filter(Boolean);const K=d.kart.length,E=ets.length,Q=d.q.length,T=K+E+Q;const a=sosM.a;if(a>0&&a<T)yar()[d.id]=sosM;else delete yar()[d.id];save();
+document.addEventListener("click",e=>{if(cur!=="sosyal"||!e.isTrusted||!e.detail||!e.target.closest("#view"))return;const ayni=!e.target.closest("[data-cok]")&&e.timeStamp-sonT<300&&Math.hypot(e.clientX-sonX,e.clientY-sonY)<24;sonT=e.timeStamp;sonX=e.clientX;sonY=e.clientY;if(ayni){e.stopPropagation();e.preventDefault()}},true);
+function sosDers(v){const DERS=AK().D,d=DERS.find(x=>x.id===sosM.id),u=ub(d.id),U=AK().U[u];const ets=[d.et,d.et2,d.et3].filter(Boolean);const K=d.kart.length,E=ets.length,Q=d.q.length,T=K+E+Q;const a=sosM.a;if(a>0&&a<T)yar()[d.id]=sosM;else delete yar()[d.id];save();
  const r=h(`<div style="--c:${U.r}">${hdr(`${d.e} ${d.t}`,U.r)}<div id="g"></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${T}" aria-valuenow="${Math.min(a,T)}"><i style="width:${Math.min(a,T)/T*100}%"></i></div><div id="k"></div></div>`);v.append(r);$("#g",r).append(geri("Durağa ara ver",()=>sosGit({m:"unite",u})));
  const k=$("#k",r);const ileri=()=>{sosM.a++;sosGit(sosM)};
  if(a<K){const c=d.kart[a];k.append(h(`<div class="card anlat"><div class="gk">${c.v()}</div><div class="row"><h2>${c.b}</h2>${okuBtn()}</div><p>${kelVur(c.t,d)}</p><div class="kb" id="kb"></div></div>`));
   const o=$("[data-oku]",k);if(o)o.onclick=()=>oku(c.b+". "+c.t);
-  k.querySelectorAll("[data-kel]").forEach(b=>b.onclick=()=>{const w=d.kel[+b.dataset.kel];SFX.tap();$("#kb",k).innerHTML=`<div class="hintbox">📖 <b>${w[0]}:</b> ${w[1]}</div>`});
+  k.querySelectorAll("[data-kel]").forEach(b=>b.onclick=()=>{const w=d.kel[+b.dataset.kel];SFX.tap();$("#kb",k).innerHTML=`<div class="hintbox">📖 <b>${w[2]||w[0]}:</b> ${w[1]}</div>`});
   const s=h(`<div class="row alt2"><button class="btn ghost" ${a?"":"disabled"} aria-label="Önceki kart">‹</button><button class="btn wide">${a===K-1?"Etkinliğe geç ➜":"Devam ➜"}</button></div>`);s.children[0].onclick=()=>{SFX.tap();sosM.a--;sosGit(sosM)};s.children[1].onclick=()=>{SFX.hop();ileri()};k.append(s);return}
  if(a<K+E){const e=ets[a-K];const c=h(`<div class="card etk"><div class="row"><h2>🎯 ${e.y}</h2>${okuBtn()}</div><div id="e"></div><div id="ip" aria-live="polite"></div></div>`);k.append(c);const o=$("[data-oku]",c);if(o)o.onclick=()=>oku(e.y);
   if(e.istege){const z=h(`<button class="btn ghost wide" style="margin-top:10px;font-size:15px">Bunu geç, sorulara git</button>`);z.className+=" gec";z.onclick=ileri;c.append(z)}
@@ -153,17 +167,17 @@ function sosDers(v){const d=DERS.find(x=>x.id===sosM.id),u=+d.id[0]-1,U=UNITE[u]
  const y=sosM.ok>=3?3:sosM.ok===2?2:1,once=bitti(d.id);
  if(!sosM.son){sosM.son=1;sos().d[d.id]={y:Math.max(y,once?once.y:0),g:today()};S.stars+=once?1:y+1;save();SFX.win();confetti();setTimeout(()=>addStars(0,k),300)}
  const hepsi=uniteD(u).every(x=>bitti(x.id)),sn=DERS[DERS.indexOf(d)+1];
- k.append(h(`<div class="card center"><div class="damga">${d.e}<span>${d.id}</span></div><h2>Damgayı aldın!</h2><div style="font-size:30px" aria-label="${y} yıldız">${"⭐".repeat(y)}</div>${hepsi?`<div class="oldu">🏅 ${U.ad} ünitesi tamam!</div>`:""}</div>`));
- k.append(h(`<div class="card defter"><b>📒 Aklında kalsın</b><ul>${d.oz.map(x=>`<li>${x}</li>`).join("")}</ul><b>📖 Yeni sözcükler</b><ul>${d.kel.map(([x,y])=>`<li><b>${x}:</b> ${y}</li>`).join("")}</ul></div>`));
+ k.append(h(`<div class="card center"><div class="damga">${d.e}<span>${d.id.replace(/^\D+/,"")}</span></div><h2>Damgayı aldın!</h2><div style="font-size:30px" aria-label="${y} yıldız">${"⭐".repeat(y)}</div>${hepsi?`<div class="oldu">🏅 ${U.ad} ünitesi tamam!</div>`:""}</div>`));
+ k.append(h(`<div class="card defter"><b>📒 Aklında kalsın</b><ul>${d.oz.map(x=>`<li>${x}</li>`).join("")}</ul><b>📖 Yeni sözcükler</b><ul>${d.kel.map(([x,y,z])=>`<li><b>${z||x}:</b> ${y}</li>`).join("")}</ul></div>`));
  k.append(h(`<div class="card" style="background:#fff7e3"><b>👨‍👩‍👧 Büyüğünle yap</b><p style="margin:6px 0 0;font-weight:700">${d.ev}</p></div>`));
  if(sn){const b=h(`<button class="btn wide" style="margin-top:12px">Sıradaki: ${sn.e} ${sn.t}</button>`);b.onclick=()=>dersAc(sn.id);k.append(b)}
  const b=h(`<button class="btn ghost wide" style="margin-top:10px">Durak listesi</button>`);b.onclick=()=>sosGit({m:"unite",u});k.append(b)}
 // sözlükteki sözcüğü metinde dokunulabilir yap (ilk geçtiği yerde)
 function kelVur(t,d){let s=t.replace(/\n/g,"<br>");d.kel.forEach(([w],i)=>{const x=s.toLocaleLowerCase("tr").search(new RegExp("(?<![a-zçğıöşü])"+w.toLocaleLowerCase("tr")));if(x>=0&&s.length===s.toLocaleLowerCase("tr").length){let y=x+w.length;while(y<s.length&&/[a-zçğıöşüâî]/i.test(s[y]))y++;s=s.slice(0,x)+`<button class="kel" data-kel="${i}">`+s.slice(x,y)+"</button>"+s.slice(y)}});return s}
 function kartaBak(d){SFX.tap();const o=h(`<div class="ov"><div class="card defter" style="text-align:left;max-height:80vh;overflow:auto"><h2 style="margin:0">${d.e} ${d.t}</h2>${d.kart.map(c=>`<p><b>${c.b}</b><br>${c.t.replace(/\n/g,"<br>")}</p>`).join("")}<button class="btn wide">Soruya dön</button></div></div>`);o.querySelector("button").onclick=()=>o.remove();document.body.append(o)}
-function soruKart(k,[q,o,n],bas,son){const ders=DERS.find(d=>d.q.some(z=>z[0]===q));const M=sosM,no=M.m==="ders"?M.a:M.i;let ilk=M.yn!==no;const c=h(`<div class="card"><div class="row"><span class="alt" style="flex:1">${bas}</span>${okuBtn()}</div><h2 class="srq">${q}</h2><div class="srs"></div><div id="ip" aria-live="polite"></div></div>`);k.append(c);const ob=$("[data-oku]",c),sr=shuffle([...o]);if(ob)ob.onclick=()=>oku(q+". "+sr.join(". "));
+function soruKart(k,[q,o,n],bas,son){const ders=TUM().find(d=>d.q.some(z=>z[0]===q));const M=sosM,no=M.m==="ders"?M.a:M.i;let ilk=M.yn!==no;const c=h(`<div class="card"><div class="row"><span class="alt" style="flex:1">${bas}</span>${okuBtn()}</div><h2 class="srq">${q}</h2><div class="srs"></div><div id="ip" aria-live="polite"></div></div>`);k.append(c);const ob=$("[data-oku]",c),sr=shuffle([...o]);if(ob)ob.onclick=()=>oku(q+". "+sr.join(". "));
  for(const x of sr){const b=h(`<button class="sec">${x}</button>`);b.onclick=()=>{if(x===o[0]){c.querySelectorAll(".sec").forEach(z=>z.disabled=true);b.classList.add("ok");SFX.ok();if(ilk&&M.cz!==no)S.solvedToday++;M.cz=no;save();$("#ip",c).innerHTML="";const z=h(`<div><div class="oldu">${ilk?pick(PRAISE):"Şimdi oldu!"} ${n}</div><button class="btn green wide">Devam ➜</button></div>`);z.lastChild.onclick=()=>son(ilk);$("#ip",c).append(z);z.scrollIntoView({block:"nearest",behavior:"smooth"})}else{ilk=false;M.yn=no;save();b.classList.add("no");b.disabled=true;SFX.no();$("#ip",c).innerHTML=`<div class="hintbox">💡 ${pick(["Bu değil. Soruyu bir daha oku.","Diğer seçenekleri bir düşün.","Olsun! İstersen karta bakıp yeniden dene."])}</div>`;const kb=h(`<button class="btn ghost wide" style="margin-top:8px;font-size:15px">📖 Karta bak</button>`);kb.onclick=()=>kartaBak(ders);$("#ip",c).append(kb);kb.scrollIntoView({block:"nearest",behavior:"smooth"})}};$(".srs",c).appendChild(b)}}
-function sosTekrar(v){const m=sosM;const r=h(`<div style="--c:#0b7780">${hdr("🔁 Tekrar","#0b7780")}<div id="g"></div><div id="k"></div></div>`);v.append(r);$("#g",r).append(geri("Üniteler",()=>sosGit({m:"ana"})));const k=$("#k",r);
+function sosTekrar(v){const m=sosM;const r=h(`<div style="--c:${AK().r}">${hdr("🔁 Tekrar",AK().r)}<div id="g"></div><div id="k"></div></div>`);v.append(r);$("#g",r).append(geri("Üniteler",()=>sosGit({m:"ana"})));const k=$("#k",r);
  if(m.i<m.q.length)return soruKart(k,m.q[m.i],`Soru ${m.i+1} / ${m.q.length}`,ilk=>{if(ilk)m.ok++;m.i++;sosGit(m)});
  if(!m.son){m.son=1;SFX.win();confetti();addStars(Math.max(1,m.ok),k)}
  k.append(h(`<div class="card center"><div style="font-size:54px">🏆</div><h2>${m.q.length} sorudan ${m.ok} tanesini ilk denemede bildin</h2></div>`));const b=h(`<button class="btn wide" style="margin-top:12px">Tamam</button>`);b.onclick=()=>sosGit({m:"ana"});k.append(b)}
