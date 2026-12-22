@@ -8,7 +8,7 @@
 - **Dükkân:** Tepsi siparişleriyle eşit gruplar, tekrarlı toplama ve çarpma (3 × 9 = üç tane dokuz).
 - **Albüm:** Aralıklı tekrarlı günlük tur, 55 çıkartma, ipuçlu yardım.
 - **Sosyal Bilgiler (4. sınıf):** MEB programındaki 7 ünite ve 33 kazanım için resimli anlatım, etkinlik, sorular, yazdırılabilir ders notları ve hava defteri.
-- **Fen Bilimleri (4. sınıf):** MEB programındaki 7 ünite ve 46 kazanım, 31 durak, sanal deneyler ve deney laboratuvarı.
+- **Fen Bilimleri (4. sınıf):** MEB programındaki 7 ünite ve 43 kazanım, 31 durak, sanal deneyler ve deney laboratuvarı.
 - **Bahçe:** Satır-sütun (dizi) modeliyle tarh dikme, değişme özelliği, bahçe süsleme.
 
 Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.

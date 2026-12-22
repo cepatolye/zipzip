@@ -94,5 +94,5 @@ Object.assign(ETK,{
 // ---------- dersin kaydı ----------
 // 2026-2027 MEB taslak planına göre yaklaşık takvim
 const fenUnitesi=(d=new Date())=>{const x=(d.getMonth()+1)*100+d.getDate();if(x>=914)return x<1019?0:x<1207?1:2;if(x<104)return 2;if(x<315)return 3;if(x<503)return 4;if(x<517)return 5;if(x<=618)return 6;return -1};
-if(typeof FEN_DERS!=="undefined"&&typeof DRS!=="undefined")DRS.fen={ad:"Fen Bilimleri",e:"🔬",r:"#5a3fb0",U:FEN_UNITE,D:FEN_DERS,tkv:fenUnitesi,pas:["🧪","Kâşif defterim"],kaz:"7 ünite ve 46 kazanımı",
+if(typeof FEN_DERS!=="undefined"&&typeof DRS!=="undefined")DRS.fen={ad:"Fen Bilimleri",e:"🔬",r:"#5a3fb0",U:FEN_UNITE,D:FEN_DERS,tkv:fenUnitesi,pas:["🧪","Kâşif defterim"],kaz:"7 ünite ve 43 kazanımı",
  lab:[["f3.1","kuvvet","💪","Kuvvet deneyi"],["f3.3","tahmin","🧲","Mıknatıs neyi çeker?"],["f4.1","tahmin","🛟","Yüzer mi, batar mı?"],["f4.5","isi","🧊","Isıt ya da soğut"],["f7.2","devre","💡","Ampulü yak"],["f1.5","dunya","🌍","Dünya'yı döndür"],["f2.4","tabak","🍽️","Dengeli tabak"],["f4.2","olc","⚖️","Tart ve ölç"]]};

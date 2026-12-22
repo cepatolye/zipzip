@@ -1,5 +1,5 @@
 "use strict";
-// 4. sınıf Fen Bilimleri içeriği. Kaynak: MEB Fen Bilimleri Dersi Öğretim Programı (2018), 4. sınıfın 7 ünitesi ve 46 kazanımı.
+// 4. sınıf Fen Bilimleri içeriği. Kaynak: MEB Fen Bilimleri Dersi Öğretim Programı (2018), 4. sınıfın 7 ünitesi ve 43 kazanımı.
 // k: durağın karşıladığı kazanımlar. Diğer alanlar sosyal-icerik.js ile aynı. FG çizimleri fen.js'te.
 const FEN_UNITE=[
 {ad:"Yer Kabuğu ve Dünya'mızın Hareketleri",e:"🌍",r:"#8a5a1e"},
