@@ -21,3 +21,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 ## v4.0
 - Fen ve Sosyal: durak başına 5 pekiştirme sorusu (2 kolay, 2 düşündüren, 1 yazmalı), ünite testleri, yanlışların 1 ve 3 gün sonra geri gelmesi, 7 günü geçen duraklardan tekrar.
 - Büyükler için "Nasıl gidiyor?" sayfası, rahat okuma seçeneği.
+
+## v5.0
+- 4. sınıf dersleri tamam: Matematik (52 durak), Türkçe (30), İngilizce (24), Din Kültürü (23), İnsan Hakları (21), Trafik Güvenliği (15). Toplam 8 ders, 229 durak.

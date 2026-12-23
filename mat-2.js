@@ -1,0 +1,878 @@
+"use strict";
+// 4. sınıf Matematik, 4., 5. ve 6. üniteler: çizimler (M2Y parçalar, M2C kart çizimleri), URET üreticileri, dersler (MAT_D2) ve pekiştirme (MAT_P2).
+// Kaynak: MEB Matematik Dersi Öğretim Programı (2018), 4. sınıf. svg, zemin, yaz, emo, etk sosyal.js'ten, URET pekis.js'ten gelir. DRS.mat kaydı mat-1.js'te.
+const M2K={m:"#2f6fc4",t:"#e07b1f",y:"#2f8f57",r:"#c8385a",p:"#7a55d8",k:"#33264d",g:"#8b8798",a:"#bcd6f7"};
+const M2z=["#eef5ff","#fff7e6","#eefaf1","#f6f1ff","#fff0f0"];
+const M2r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),M2s=a=>a[M2r(0,a.length-1)],M2n=x=>String(x).replace(/^(\d{2,3})(\d{3})$/,"$1 $2");
+const M2f=(c,i)=>typeof c==="function"?c(i):c;
+const M2Y={
+ c:(x1,y1,x2,y2,c=M2K.k,w=2.5,x="")=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${x}/>`,
+ // alt alta kesir: merkez (x,y), t tam kısım
+ kes:(x,y,p,q,s=20,c=M2K.k,t="")=>{const w=Math.max(String(p).length,String(q).length)*s*.62+6;return yaz(p,x,y-s*.3,s,c)+M2Y.c(x-w/2,y,x+w/2,y,c,Math.max(2,s*.12))+yaz(q,x,y+s*1.02,s,c)+(t!==""?yaz(t,x-w/2-4,y+s*.52,s*1.45,c,"end"):"")},
+ cub:(x,y,w,h,n,d,c=M2K.m)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*w/n}" y="${y}" width="${w/n}" height="${h}" fill="${i<d?M2f(c,i):"#fff"}" stroke="${M2K.k}" stroke-width="2"/>`).join(""),
+ da:(x,y,r,n,d,c=M2K.t)=>{if(n===1)return `<circle cx="${x}" cy="${y}" r="${r}" fill="${d?c:"#fff"}" stroke="${M2K.k}" stroke-width="2"/>`;const P=i=>`${(x+r*Math.sin(i/n*2*Math.PI)).toFixed(1)} ${(y-r*Math.cos(i/n*2*Math.PI)).toFixed(1)}`;return Array.from({length:n},(_,i)=>`<path d="M${x} ${y}L${P(i)}A${r} ${r} 0 ${n<2?1:0} 1 ${P(i+1)}Z" fill="${i<d?M2f(c,i):"#fff"}" stroke="${M2K.k}" stroke-width="2" stroke-linejoin="round"/>`).join("")},
+ // sayı doğrusu: 0'dan b bütüne, her bütün n parça. m: [[parça sırası,renk]]  e: etiketlenecek parçalar
+ sd:(x0,x1,y,b,n,m=[],e=[],s=15)=>{const X=i=>x0+(x1-x0)*i/(b*n);let o=M2Y.c(x0-8,y,x1+14,y,M2K.k,3)+`<path d="M${x1+20} ${y}l-10 -6v12z" fill="${M2K.k}"/>`;for(let i=0;i<=b*n;i++){const T=i%n===0;o+=M2Y.c(X(i),y-(T?9:6),X(i),y+(T?9:6),M2K.k,T?3:2);if(T)o+=yaz(i/n,X(i),y-15,17)}for(const i of e)o+=M2Y.kes(X(i),y+16+s,i,n,s);for(const [i,c] of m)o+=`<circle cx="${X(i)}" cy="${y}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/>`;return o},
+ saat:(x,y,r,h_,d,sn)=>{let o=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${M2K.p}" stroke-width="5"/>`;const P=(a,k)=>[(x+r*k*Math.sin(a*Math.PI/180)).toFixed(1),(y-r*k*Math.cos(a*Math.PI/180)).toFixed(1)];for(let i=0;i<60;i++){const a=P(i*6,.9),b=P(i*6,i%5?.86:.8);if(r>38||i%5===0)o+=M2Y.c(...a,...b,M2K.g,i%5?1:2)}
+  const a=P((h_%12)*30+d/2,.45),b=P(d*6,.74);o+=M2Y.c(x,y,...a,M2K.k,5)+M2Y.c(x,y,...b,M2K.m,3.5);if(sn!==undefined)o+=M2Y.c(x,y,...P(sn*6,.8),M2K.r,1.8);for(let i=1;i<=12;i++)if(r>=48||i%3===0){const a=P(i*30,.64);o+=yaz(i,a[0],+a[1]+4.5,r>=58?14:12).replace("<text",'<text stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"')}return o+`<circle cx="${x}" cy="${y}" r="4" fill="${M2K.k}"/>`},
+ ce:(n,x,y,s=22)=>{let o="",i=0;while(n>0){const k=Math.min(n,5);for(let j=0;j<Math.min(k,4);j++)o+=M2Y.c(x+i+j*6,y,x+i+j*6,y+s,M2K.k,2.5);if(k===5)o+=M2Y.c(x+i-4,y+s-3,x+i+22,y+3,M2K.r,2.5);i+=34;n-=k}return o},
+ // sütun grafiği. v: [[ad,sayı]]  o:{a:adım,s:en üst,x,y,c}
+ graf:(b,v,o)=>{const L=48,R=312,T=32,B=158,Y=n=>B-(B-T)*n/o.s,w=(R-L)/v.length;let s=zemin("#fff",204)+yaz(b,164,18,14);for(let i=0;i<=o.s;i+=o.a)s+=M2Y.c(L,Y(i),R,Y(i),i?"#d9d3e6":M2K.k,i?1:2.5)+yaz(i,L-6,Y(i)+4,12,M2K.k,"end");v.forEach(([a,n],i)=>{const k=o.gizli===i;s+=k?`<rect x="${L+w*i+w*.22}" y="${T}" width="${w*.56}" height="${B-T}" fill="none" stroke="${M2K.r}" stroke-width="2" stroke-dasharray="5 4"/>${yaz("?",L+w*i+w/2,100,26,M2K.r)}`:`<rect x="${L+w*i+w*.22}" y="${Y(n)}" width="${w*.56}" height="${B-Y(n)}" fill="${o.c||M2K.m}"/>`;s+=yaz(a,L+w*i+w/2,174,12)});
+  s+=M2Y.c(L,T-4,L,B,M2K.k,2.5)+yaz(o.x,180,195,12,"#5c5470")+`<text transform="translate(13 96) rotate(-90)" font-size="12" font-weight="800" fill="#5c5470" text-anchor="middle">${o.y}</text>`;return svg(s,320,204)},
+ yatay:(b,v,o)=>{const L=78,R=300,H=112/v.length,X=n=>L+(R-L)*n/o.s;let s=zemin("#fff",184)+yaz(b,164,18,14);for(let i=0;i<=o.s;i+=o.a)s+=M2Y.c(X(i),30,X(i),144,i?"#d9d3e6":M2K.k,i?1:2.5)+yaz(i,X(i),159,12);v.forEach(([a,n],i)=>{s+=`<rect x="${L}" y="${30+H*i+H*.2}" width="${X(n)-L}" height="${H*.6}" fill="${o.c||M2K.y}"/>`+yaz(a,L-6,30+H*i+H/2+4,12,M2K.k,"end")});return svg(s+yaz(o.x,188,177,12,"#5c5470"),320,184)},
+ // şekil grafiği. v: [[ad,kaç şekil]]
+ sek:(b,v,e,a)=>{const H=26;let s=zemin("#fff",60+v.length*H)+yaz(b,160,18,14);v.forEach(([ad,n],i)=>{const y=34+i*H;s+=`<rect x="6" y="${y-6}" width="308" height="${H-2}" rx="6" fill="${i%2?"#f6f1ff":"#eef5ff"}"/>`+yaz(ad,12,y+10,13,M2K.k,"start")+Array.from({length:n},(_,j)=>emo(e,112+j*25,y+5,18)).join("")});return svg(s+yaz(`Her ${e} ${a} gösterir.`,160,49+v.length*H,13,M2K.r),320,60+v.length*H)},
+ // kareli kâğıt: x,y sol üst, sütun, satır, kare boyu
+ kagit:(x,y,a,b,s,c="#b9cbe6")=>{let o=`<rect x="${x}" y="${y}" width="${a*s}" height="${b*s}" fill="#fff"/>`;for(let i=0;i<=a;i++)o+=M2Y.c(x+i*s,y,x+i*s,y+b*s,c,1);for(let i=0;i<=b;i++)o+=M2Y.c(x,y+i*s,x+a*s,y+i*s,c,1);return o},
+ kare:(x,y,s,L,c=M2K.a)=>L.map(([a,b])=>`<rect x="${x+a*s}" y="${y+b*s}" width="${s}" height="${s}" fill="${c}" stroke="#6d93c9" stroke-width="1"/>`).join(""),
+ cok:(P,f="#bcd6f7",c=M2K.m,w=3)=>`<path d="M${P.map(p=>p.map(z=>+z.toFixed(1)).join(" ")).join("L")}Z" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`,
+ // kareli kâğıtta sütun yükseklikleriyle şekil çizer (hücre listesi) ve dış çizgisini kalınlaştırır
+ sekil:(x,y,s,L,c=M2K.a,k=M2K.m)=>{const v=new Set(L.map(String));let o=M2Y.kare(x,y,s,L,c);for(const [a,b] of L){const X=x+a*s,Z=y+b*s;if(!v.has([a,b-1]+""))o+=M2Y.c(X,Z,X+s,Z,k,3);if(!v.has([a,b+1]+""))o+=M2Y.c(X,Z+s,X+s,Z+s,k,3);if(!v.has([a-1,b]+""))o+=M2Y.c(X,Z,X,Z+s,k,3);if(!v.has([a+1,b]+""))o+=M2Y.c(X+s,Z,X+s,Z+s,k,3)}return o},
+ dik:(a,b,x=0,y=0)=>Array.from({length:a*b},(_,i)=>[x+i%a,y+Math.floor(i/a)]),
+ cevre:L=>{const v=new Set(L.map(String));return L.reduce((t,[a,b])=>t+[[a,b-1],[a,b+1],[a-1,b],[a+1,b]].filter(z=>!v.has(z+"")).length,0)},
+ // eş küpler. H[y][x]=yükseklik
+ izo:(H,cx,cy,s=26)=>{const K=[];H.forEach((r,y)=>r.forEach((h_,x)=>{for(let z=0;z<h_;z++)K.push([x,y,z])}));K.sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[2]-b[2]);const u=s*.866,P=(x,y,z)=>[cx+(x-y)*u,cy+(x+y)*s/2-z*s];return K.map(([x,y,z])=>M2Y.cok([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],"#ffd98a","#7a4b12",2)+M2Y.cok([P(x,y+1,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x,y+1,z)],"#f2a53c","#7a4b12",2)+M2Y.cok([P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x+1,y,z)],"#d9822b","#7a4b12",2)).join("")},
+ kup:H=>H.flat().reduce((a,b)=>a+b,0),
+ // küp açınımı: hücreler ve üstlerindeki yazı
+ net:(N,cx,cy,s=30,t=[],r=[])=>{const a=N.map(p=>p[0]),b=N.map(p=>p[1]),x=cx-(Math.max(...a)+Math.min(...a)+1)*s/2,y=cy-(Math.max(...b)+Math.min(...b)+1)*s/2;return N.map(([p,q],i)=>`<rect x="${x+p*s}" y="${y+q*s}" width="${s}" height="${s}" fill="${r[i]||"#ffe0a8"}" stroke="#7a4b12" stroke-width="2"/>`+(t[i]!==undefined?yaz(t[i],x+p*s+s/2,y+q*s+s/2+6,17):"")).join("")},
+ // açınımı katla: her kare hangi yüze gelir. Altı farklı yüz çıkıyorsa küp olur. Dönen: karşı yüz sıraları ya da null
+ katla:N=>{const id=(p)=>p+"",v=new Map(N.map((p,i)=>[id(p),i])),F=Array(6).fill(null);
+  // yön: taban b, kuzey n, doğu e. Karşı yüz: T
+  const T=x=>x^1;const st=[[0,0,2,4]];F[0]=0;while(st.length){const [i,b,n,e]=st.pop(),[x,y]=N[i];for(const [dx,dy,B,Nn,E] of [[1,0,e,n,T(b)],[-1,0,T(e),n,b],[0,-1,n,T(b),e],[0,1,T(n),b,e]]){const j=v.get(id([x+dx,y+dy]));if(j!==undefined&&F[j]===null){F[j]=B;st.push([j,B,Nn,E])}}}
+  return new Set(F).size===6&&!F.includes(null)?F.map(f=>F.indexOf(T(f))):null},
+ // açı: köşe (x,y), ilk kol r derecede, açı d derece (saatin tersine), kol boyu L, h:[kol1 harfi, köşe harfi, kol2 harfi]
+ aci:(x,y,d,r=0,L=95,h_=0,c=M2K.m,yay=1)=>{const P=(a,k)=>[+(x+k*Math.cos(a*Math.PI/180)).toFixed(1),+(y-k*Math.sin(a*Math.PI/180)).toFixed(1)],ok=a=>{const u=P(a,L),s=P(a-6*95/L,L-13),t=P(a+6*95/L,L-13);return M2Y.c(x,y,...P(a,L-8),c,4)+`<path d="M${u}L${s}L${t}Z" fill="${c}"/>`};let o="";
+  if(yay){if(d===90)o+=`<path d="M${P(r,18)}L${P(r+45,18*Math.SQRT2)}L${P(r+90,18)}" fill="none" stroke="${M2K.r}" stroke-width="3"/>`;else o+=`<path d="M${x} ${y}L${P(r,26)}A26 26 0 0 0 ${P(r+d,26)}Z" fill="#ffd2dc" stroke="${M2K.r}" stroke-width="2.5"/>`}
+  o+=ok(r)+ok(r+d)+`<circle cx="${x}" cy="${y}" r="5" fill="${M2K.k}"/>`;
+  if(h_){const a=P(r,L*.66),b=P(r+d,L*.66),m=P(r+d/2+180,17),n1=P(r-90,15),n2=P(r+d+90,15);o+=`<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="${M2K.k}"/><circle cx="${b[0]}" cy="${b[1]}" r="4" fill="${M2K.k}"/>`+yaz(h_[0],a[0]+n1[0]-x,a[1]+n1[1]-y+6,18)+yaz(h_[1],m[0],m[1]+6,18)+yaz(h_[2],b[0]+n2[0]-x,b[1]+n2[1]-y+6,18)}return o},
+ ilet:(x,y,r)=>{const P=(a,k)=>[+(x+k*Math.cos(a*Math.PI/180)).toFixed(1),+(y-k*Math.sin(a*Math.PI/180)).toFixed(1)];let o=`<path d="M${P(0,r)}A${r} ${r} 0 0 0 ${P(180,r)}Z" fill="#fff3c9" fill-opacity=".92" stroke="#b58a1f" stroke-width="2.5"/>`;for(let a=0;a<=180;a+=5)o+=M2Y.c(...P(a,r-1),...P(a,r-(a%30===0?14:a%10===0?10:5)),"#6b5310",a%10?1:2);return o},
+ // iletki sayıları açı kolunun üstüne yazılır ki okunabilsin
+ iletY:(x,y,r,ic=0)=>{let o="";if(ic)for(let a=0;a<=180;a+=30)o+=yaz(180-a,(x+(r-47)*Math.cos(a*Math.PI/180)).toFixed(1),(y-(r-47)*Math.sin(a*Math.PI/180)+(a%180?5:-5)).toFixed(1),12,"#5c5470").replace("<text",'<text stroke="#fff3c9" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');for(let a=0;a<=180;a+=30){const k=r-26;o+=yaz(a,(x+k*Math.cos(a*Math.PI/180)+(a===0?4:a===180?-2:0)).toFixed(1),(y-k*Math.sin(a*Math.PI/180)+(a%180?5:-5)).toFixed(1),13,"#6b5310").replace("<text",'<text stroke="#fff3c9" stroke-width="5" stroke-linejoin="round" paint-order="stroke"')}return o},
+ // cetvel: sol üst (x,y), n cm, 1 cm = b px
+ cet:(x,y,n,b=28,mm=1)=>{let o=`<rect x="${x-10}" y="${y}" width="${n*b+20}" height="44" rx="5" fill="#ffe9a8" stroke="#b58a1f" stroke-width="2"/>`;for(let i=0;i<=n*10;i++)if(mm||i%10===0)o+=M2Y.c(x+i*b/10,y+1,x+i*b/10,y+(i%10===0?17:i%5===0?12:7),"#6b5310",i%10?1:2);for(let i=0;i<=n;i++)o+=yaz(i,x+i*b,y+33,14,"#6b5310");return o},
+ kalem:(x,y,L,c=M2K.y)=>{const u=Math.min(16,L*.4);return `<path d="M${x} ${y-8}H${x+L-u}L${x+L} ${y}L${x+L-u} ${y+8}H${x}Z" fill="${c}" stroke="${M2K.k}" stroke-width="1.5" stroke-linejoin="round"/><path d="M${x+L-u*.4} ${y-3.2}L${x+L} ${y}L${x+L-u*.4} ${y+3.2}Z" fill="${M2K.k}"/>`},
+ // kenar uzunluklarıyla ölçekli üçgen: taban a, sol kenar b, sağ kenar c. e: kenar yazıları [taban,sol,sağ], h: köşe harfleri [üst,sol,sağ]
+ ucg:(x,y,a,b,c,k,e=0,h_=0,f)=>{const X=(a*a+b*b-c*c)/(2*a),H=Math.sqrt(b*b-X*X),A=[x+X*k,y-H*k],B=[x,y],C=[x+a*k,y];let o=M2Y.cok([A,B,C],f);if(e)o+=yaz(e[0],(B[0]+C[0])/2,y+18,13)+yaz(e[1],(A[0]+B[0])/2-8,(A[1]+B[1])/2,13,M2K.k,"end")+yaz(e[2],(A[0]+C[0])/2+8,(A[1]+C[1])/2,13,M2K.k,"start");if(h_)o+=yaz(h_[0],A[0],A[1]-8,18)+yaz(h_[1],B[0]-11,B[1]+8,18)+yaz(h_[2],C[0]+11,C[1]+8,18);return o},
+ // köşeleri adlandırılmış dörtgen: sol üstten saat yönünde harfler
+ dort:(x,y,w,h_,H,e=[],f="#bcd6f7")=>M2Y.cok([[x,y],[x+w,y],[x+w,y+h_],[x,y+h_]],f)+(H?yaz(H[0],x-9,y-3,18)+yaz(H[1],x+w+9,y-3,18)+yaz(H[2],x+w+10,y+h_+14,18)+yaz(H[3],x-10,y+h_+14,18):"")+(e[0]?yaz(e[0],x+w/2,y-7,14):"")+(e[1]?yaz(e[1],x+w+8,y+h_/2+5,14,M2K.k,"start"):"")+(e[2]?yaz(e[2],x+w/2,y+h_+18,14):"")+(e[3]?yaz(e[3],x-8,y+h_/2+5,14,M2K.k,"end"):""),
+ // eşit kollu terazi. a,b: kefelerin içine çizilenler (x,y alır), e: eğim (-1 sol ağır, 1 sağ ağır)
+ ter:(a,b,e=0,x=160,y=40)=>{const d=e*10;return M2Y.c(x,y,x,150,"#6b6780",6)+M2Y.c(x-34,152,x+34,152,"#6b6780",8)+M2Y.c(x-95,y-d,x+95,y+d,"#6b6780",5)+[[-95,-d,a],[95,d,b]].map(([q,z,f])=>M2Y.c(x+q,y+z,x+q-34,y+z+62,"#9aa0ad",2)+M2Y.c(x+q,y+z,x+q+34,y+z+62,"#9aa0ad",2)+f(x+q,y+z+60)+`<path d="M${x+q-46} ${y+z+62}H${x+q+46}Q${x+q} ${y+z+88} ${x+q-46} ${y+z+62}Z" fill="#c9cede" stroke="#6b6780" stroke-width="2"/>`).join("")+`<circle cx="${x}" cy="${y}" r="7" fill="${M2K.r}"/>`},
+ agr:(x,y,t,w=38,h_=30,c="#54607d")=>`<rect x="${x-7}" y="${y-h_-7}" width="14" height="9" rx="3" fill="${c}"/><rect x="${x-w/2}" y="${y-h_}" width="${w}" height="${h_}" rx="5" fill="${c}"/>${yaz(t,x,y-h_/2+5,t.length>5?12:13,"#fff")}`,
+ // dereceli kap: sol üst (x,y), boy, en çok (mL), seviye, çizgi aralığı, yazılı aralık
+ kap:(x,y,w,h_,m,v,a,b,c="#7cc3f0",yz=1)=>{const Y=n=>y+h_-n/m*(h_-8);let o=`<rect x="${x}" y="${Y(v)}" width="${w}" height="${y+h_-Y(v)}" fill="${c}"/>`;for(let n=a;n<=m;n+=a){const B=n%b===0;o+=M2Y.c(x+w,Y(n),x+w-(B?16:9),Y(n),M2K.k,B?2.5:1.5);if(B&&yz)o+=yaz(M2n(n),x+w+6,Y(n)+4,12,M2K.k,"start")}return o+`<path d="M${x} ${y-4}V${y+h_}H${x+w}V${y-4}" fill="none" stroke="#6b6780" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`},
+ not:(t,x,y,c=M2K.r,s=14)=>yaz(t,x,y,s,c)
+};
+// ---------- kart çizimleri: 4. ünite ----------
+const M2G={ // birden çok yerde kullanılan grafik verileri
+ meyve:()=>M2Y.graf("Sınıfın En Sevdiği Meyveler",[["Elma",6],["Muz",8],["Çilek",10],["Üzüm",4]],{a:2,s:10,x:"Meyveler",y:"Öğrenci sayısı"}),
+ kitap:g=>M2Y.graf("Okunan Kitaplar",[["Ocak",15],["Şubat",25],["Mart",20],["Nisan",30]],{a:5,s:30,x:"Aylar",y:"Kitap sayısı",c:M2K.y,gizli:g}),
+ su:()=>M2Y.graf("Bir Duşta Harcanan Su",[["Ada",40],["Mert",70],["Elif",50],["Can",60]],{a:10,s:70,x:"Çocuklar",y:"Su (litre)",c:"#2a8fb8"})
+};
+const M2C={
+ k1:()=>svg(zemin(M2z[1])+M2Y.da(85,85,62,8,3)+M2Y.kes(200,78,3,8,34)+M2Y.not("pay",232,72,M2K.t,16)+M2Y.not("payda",240,108,M2K.t,16)+yaz("8 eş dilimin 3'ü",210,150,15)),
+ k2:()=>svg(zemin(M2z[0])+[[1,2],[2,3],[3,4]].map(([p,q],i)=>M2Y.cub(20,16+i*50,220,32,q,p)+M2Y.kes(278,32+i*50,p,q,19)).join("")),
+ k3:()=>svg(zemin(M2z[1])+M2Y.da(66,68,46,4,4)+M2Y.da(176,68,46,4,1)+M2Y.kes(270,66,5,4,32)+yaz("4 çeyrek",66,136,14)+yaz("+ 1 çeyrek",176,136,14)+yaz("5 çeyrek",270,136,14,M2K.r)),
+ k4:()=>svg(zemin(M2z[2])+M2Y.da(66,68,46,1,1,M2K.y)+M2Y.da(176,68,46,4,1,M2K.y)+M2Y.kes(286,66,1,4,24,M2K.k,1)+yaz("1 bütün",66,136,14)+yaz("ve 1 çeyrek",176,136,14)+yaz("1 tam 1/4",270,136,14,M2K.r)),
+ k5:()=>svg(zemin(M2z[3])+M2Y.sd(30,280,70,2,4,[[3,M2K.m],[5,M2K.r]],[3,5],20)+yaz("basit",124,142,14,M2K.m)+yaz("bileşik",186,142,14,M2K.r)),
+ b1:()=>svg(zemin(M2z[0])+[1,2,3,4,6].map((n,i)=>M2Y.cub(14,8+i*32,240,26,n,1,[M2K.g,M2K.m,M2K.y,M2K.t,M2K.r][i])+(n===1?yaz("1 bütün",286,26,13):yaz("1/"+n,284,27+i*32,17))).join("")),
+ b2:()=>svg(zemin(M2z[1])+M2Y.da(80,74,56,4,1)+M2Y.da(236,74,56,8,1)+yaz("4 kişiye: 1/4",80,154,15)+yaz("8 kişiye: 1/8",236,154,15)),
+ b3:()=>svg(zemin(M2z[2])+[5,12,20].map((n,i)=>M2Y.cub(14,16+i*50,236,32,n,1,M2K.y)+M2Y.kes(284,32+i*50,1,n,18)).join("")),
+ b4:()=>svg(zemin(M2z[4])+yaz("8 > 4 ama 1/8 < 1/4".replace("<","&lt;"),160,30,19,M2K.r)+M2Y.cub(30,48,260,40,4,1,M2K.t)+M2Y.cub(30,104,260,40,8,1,M2K.t)+yaz("1/4",62,74,17,"#fff")+yaz("1/8",46,129,14,"#fff")),
+ // n nesne, g grup, k boyalı grup
+ grup:(n,g,k,e,z=0)=>{const w=300/g,a=n/g,c=a>4?2:1,r=Math.ceil(a/c);let o=zemin(M2z[z]);for(let i=0;i<g;i++){o+=`<rect x="${12+i*w}" y="12" width="${w-6}" height="112" rx="12" fill="${i<k?"#ffe6b8":"#fff"}" stroke="${i<k?M2K.t:M2K.g}" stroke-width="${i<k?3:2}"/>`;for(let j=0;j<a;j++)o+=emo(e,9+i*w+w/2+(c===2?(j%2?13:-13):0),68+(Math.floor(j/c)-(r-1)/2)*Math.min(27,104/r),22)}return o},
+ c1:()=>svg(M2C.grup(12,3,1,"🍪")+yaz("12'nin 1/3 kadarı: 4",160,152,17)),
+ c2:()=>svg(M2C.grup(12,4,3,"🍓",1)+yaz("12 ÷ 4 = 3   sonra   3 × 3 = 9",160,152,17)),
+ c3:()=>svg(zemin(M2z[2])+M2Y.cub(20,46,280,44,5,2,M2K.y)+[0,1,2,3,4].map(i=>yaz(48,48+i*56,74,17,i<2?"#fff":M2K.k)).join("")+M2Y.c(20,34,300,34,M2K.k,2)+M2Y.c(20,29,20,39,M2K.k,2)+M2Y.c(300,29,300,39,M2K.k,2)+yaz("240",160,26,17)+yaz("240 ÷ 5 = 48",160,122,17)+yaz("48 × 2 = 96",160,150,17,M2K.y)),
+ c4:()=>svg(zemin(M2z[4])+yaz("20'nin 3/4 kadarı",160,28,17)+yaz("❌ 20 ÷ 4 = 5, bitti",160,68,17,M2K.r)+M2Y.cub(40,88,240,32,4,3,M2K.y)+[0,1,2,3].map(i=>yaz(5,70+i*60,110,17,i<3?"#fff":M2K.k)).join("")+yaz("✅ 5 × 3 = 15",160,150,17,M2K.y)),
+ d1:()=>svg(zemin(M2z[0])+[2,4].map((p,i)=>M2Y.cub(16,18+i*48,230,34,5,p)+M2Y.kes(278,35+i*48,p,5,19)).join("")+yaz("2/5 &lt; 4/5",160,150,22,M2K.r)),
+ d2:()=>svg(zemin(M2z[1])+[1,3,7].map((p,i)=>M2Y.da(56+i*104,58,42,8,p)+yaz(p+"/8",56+i*104,126,18)).join("")+yaz("1/8 &lt; 3/8 &lt; 7/8",160,157,20,M2K.r)),
+ d3:()=>svg(zemin(M2z[2])+M2Y.c(155,22,155,96,M2K.y,2,'stroke-dasharray="4 5"')+yaz("yarım",155,16,14,M2K.y)+M2Y.sd(30,280,72,1,6,[[1,M2K.m],[3,M2K.y],[5,M2K.r]],[1,3,5],19)+yaz("0'a yakın",72,146,13,M2K.m)+yaz("tam yarım",155,146,13,M2K.y)+yaz("bütüne yakın",245,146,13,M2K.r)),
+ d4:()=>svg(zemin(M2z[4])+M2Y.cub(16,20,230,34,9,4,M2K.t)+M2Y.cub(16,74,230,34,9,7,M2K.t)+M2Y.kes(278,37,4,9,19)+M2Y.kes(278,91,7,9,19)+yaz("Paydalar aynı: paylara bak!",160,144,17,M2K.r)),
+ e1:()=>svg(zemin(M2z[1])+M2Y.da(54,62,42,8,2,M2K.t)+M2Y.da(160,62,42,8,3,M2K.m)+M2Y.da(266,62,42,8,5,i=>i<2?M2K.t:M2K.m)+yaz("+",107,70,26)+yaz("=",213,70,26)+yaz("2/8",54,132,20,M2K.t)+yaz("3/8",160,132,20,M2K.m)+yaz("5/8",266,132,20,M2K.r)),
+ e2:()=>svg(zemin(M2z[0])+M2Y.cub(30,24,260,46,6,5)+[3,4].map(i=>M2Y.c(36+i*260/6,28,24+(i+1)*260/6,66,"#fff",5)+M2Y.c(24+(i+1)*260/6,28,36+i*260/6,66,"#fff",5)).join("")+yaz("5 parçadan 2'si çizildi",160,96,15)+yaz("5/6 − 2/6 = 3/6",160,138,24,M2K.r)),
+ e3:()=>svg(zemin(M2z[4])+yaz("❌ 2/8 + 3/8 = 5/16",160,38,20,M2K.r)+M2Y.cub(30,56,260,40,8,5,M2K.y)+yaz("✅ 2/8 + 3/8 = 5/8",160,138,20,M2K.y)),
+ e4:()=>svg(zemin(M2z[2])+M2Y.cub(20,18,280,36,7,7,M2K.y)+yaz("1 bütün = 7/7",160,76,17)+M2Y.cub(20,90,280,36,7,4,M2K.y)+yaz("7/7 − 3/7 = 4/7",160,153,20,M2K.r)),
+ f1:(a=2,b=4,n=9)=>svg(zemin(M2z[0])+M2Y.cub(16,44,288,44,n,a+b,i=>i<a?M2K.t:M2K.m)+yaz("pazartesi",16+144*a/n,34,14,M2K.t)+yaz("salı",16+288*(a+b/2)/n,34,14,M2K.m)+yaz("kaldı",16+288*(n+a+b)/2/n,34,14)+yaz(`${a}/${n}`,16+144*a/n,114,18,M2K.t)+yaz(`${b}/${n}`,16+288*(a+b/2)/n,114,18,M2K.m)+yaz("?",16+288*(n+a+b)/2/n,114,20,M2K.r)+yaz(`Kitabın tamamı: ${n}/${n}`,160,150,16)),
+ f2:()=>svg(zemin(M2z[2])+M2Y.cub(16,20,288,40,9,6,M2K.y)+Array.from({length:9},(_,i)=>yaz(10,32+i*32,46,16,i<6?"#fff":M2K.k)).join("")+yaz("90 sayfa ÷ 9 = 10 sayfa",160,90,17)+yaz("Kalan 3 parça: 3 × 10 = 30 sayfa",160,120,16,M2K.r)+yaz("okunan",112,148,13,M2K.y)+yaz("kalan",256,148,13)),
+ f3:()=>svg(zemin(M2z[3])+[["1","Anla"],["2","Çiz"],["3","Çöz"],["4","Kontrol et"]].map(([n,t],i)=>`<circle cx="${42+i*79}" cy="66" r="28" fill="${[M2K.m,M2K.t,M2K.y,M2K.r][i]}"/>`+yaz(n,42+i*79,75,26,"#fff")+yaz(t,42+i*79,118,14)+(i<3?M2Y.c(73+i*79,66,86+i*79,66,M2K.g,4):"")).join("")),
+ f4:()=>svg(zemin(M2z[1])+M2Y.cub(30,30,260,42,8,5,M2K.t)+yaz("3/8 + 2/8 = 5/8",160,108,20)+yaz("Bu işleme bir hikâye yaz!",160,144,16,M2K.r)),
+ g1:()=>svg(zemin(M2z[3])+M2Y.saat(88,84,70,3,0)+yaz("Yelkovan bir tur atar:",236,58,13,M2K.m)+yaz("60 dakika",236,82,19,M2K.m)+yaz("1 saat geçer.",236,106,14)),
+ g2:()=>svg(zemin(M2z[0])+M2Y.saat(88,84,70,10,10,35)+yaz("Saniye çubuğu",236,54,13,M2K.r)+yaz("bir tur: 60 saniye",236,78,15,M2K.r)+yaz("1 dakika geçer.",236,104,14)),
+ g3:()=>svg(zemin(M2z[2])+[["1 yıl","12 ay","yaklaşık 52 hafta"],["1 ay","yaklaşık 4 hafta","çoğunlukla 30 ya da 31 gün"],["1 hafta","7 gün","1 gün 24 saat"]].map(([a,b,c],i)=>`<rect x="12" y="${10+i*51}" width="296" height="46" rx="10" fill="#fff"/>`+yaz(a,56,39+i*51,17,M2K.y)+yaz(b,206,29+i*51,15)+yaz(c,206,48+i*51,12,"#5c5470")).join("")),
+ g4:()=>svg(zemin(M2z[1])+[2025,2026,2027,2028].map((y,i)=>`<rect x="${12+i*76}" y="24" width="68" height="84" rx="10" fill="${i===3?"#ffd36a":"#fff"}" stroke="${M2K.g}" stroke-width="2"/>`+yaz(y,46+i*76,52,17)+yaz(i===3?366:365,46+i*76,80,19,i===3?M2K.r:M2K.k)+yaz("gün",46+i*76,98,12)).join("")+yaz("Artık yılda şubat 29 gün çeker.",160,142,16,M2K.r)),
+ g5:()=>svg(zemin(M2z[4])+yaz("1 saat 30 dakika kaç dakikadır?",160,30,16)+yaz("❌ 1 ile 30'u yan yana yaz: 130",160,72,16,M2K.r)+yaz("✅ 60 + 30 = 90 dakika",160,108,19,M2K.y)+yaz("1 saat = 60 dakika",160,144,15)),
+ // zaman çizgisi: duraklar [[yazı]], atlamalar
+ zc:(D,A,s,z=0)=>{const n=A.length,X=i=>34+i*252/n;return svg(zemin(M2z[z])+M2Y.c(26,100,294,100,M2K.k,3)+D.map((d,i)=>M2Y.c(X(i),93,X(i),107,M2K.k,3)+yaz(d,X(i),126,15)).join("")+A.map((a,i)=>`<path d="M${X(i)} 90Q${(X(i)+X(i+1))/2} 40 ${X(i+1)} 90" fill="none" stroke="${M2K.t}" stroke-width="3"/>`+yaz(a,(X(i)+X(i+1))/2,54,a.length>7?12:14,M2K.t)).join("")+yaz(s,160,156,16,M2K.r))},
+ h1:()=>M2C.zc(["15.40","16.00","17.00","17.10"],["20 dk","60 dk","10 dk"],"20 + 60 + 10 = 90 dakika"),
+ h2:()=>M2C.zc(["18.00","18.40","18.55","19.30"],["ödev: 40 dk","ara: 15 dk","oyun: 35 dk"],"Plan 1 saat 30 dakika sürer.",2),
+ h3:()=>svg(zemin(M2z[4])+yaz("❌ 17.10 − 15.40 = 1.70",160,36,18,M2K.r)+yaz("Saatte 100 değil 60 dakika var!",160,70,16)+yaz("✅ 16 saat 70 dk − 15 saat 40 dk",160,108,16,M2K.y)+yaz("= 1 saat 30 dakika",160,136,18,M2K.y)),
+ h4:()=>svg(zemin(M2z[1])+M2Y.saat(76,72,54,8,15)+M2Y.saat(244,72,54,9,5)+yaz("?",160,82,34,M2K.r)+yaz("8.15",76,152,17)+yaz("9.05",244,152,17)),
+ i1:()=>{const e=(t,x,y)=>etk(t,x,y,12);return M2G.meyve().replace("</svg>",e("başlık ↖",284,33)+e("sütun",205,100)+"</svg>")},
+ i2:()=>M2G.kitap(),
+ i3:()=>M2G.su(),
+ j1:()=>svg(zemin(M2z[3])+yaz("🐦 13 kuş saydım",160,34,18)+M2Y.ce(13,90,54,44).replace(/stroke-width="2.5"/g,'stroke-width="3.5"')+yaz("5 + 5 + 3 = 13",160,146,19,M2K.r)),
+ // çetele tablosu
+ ctab:(b,v,e=1)=>{let o=zemin("#fff",40+v.length*30)+`<rect x="8" y="8" width="304" height="26" rx="6" fill="#ece6fb"/>`+yaz(b,60,26,14)+yaz("Çetele",175,26,14)+yaz("Sıklık",280,26,14);v.forEach(([a,n],i)=>{const y=38+i*30;o+=yaz(a,60,y+18,14)+M2Y.ce(n,124,y+2,20)+(e?yaz(n,280,y+18,16):yaz("?",280,y+18,18,M2K.r))+M2Y.c(8,y+27,312,y+27,"#dcd2f0",1.5)});return svg(o,320,40+v.length*30)},
+ hav:[["Kedi",9],["Köpek",7],["Kuş",4],["Balık",5]],
+ j2:()=>M2C.ctab("Hayvan",M2C.hav),
+ j3:()=>{let o=zemin("#fff")+M2Y.kagit(44,10,13,9,14);M2C.hav.forEach(([a,n],i)=>{o+=M2Y.kare(44+14*(1+i*3),10,14,Array.from({length:n},(_,j)=>[0,8-j]),["#f7c08a","#a9d8b8","#bcd6f7","#d9c8f7"][i])+yaz(a,44+14*(1.5+i*3),152,12)});for(const i of [0,3,6,9])o+=yaz(i,36,140-i*14,12,M2K.k,"end");return svg(o+M2Y.c(44,10,44,136,M2K.k,2.5)+M2Y.c(44,136,226,136,M2K.k,2.5)+yaz("1 kare =",272,60,14,M2K.r)+yaz("1 öğrenci",272,80,14,M2K.r))},
+ j4:()=>M2Y.graf("Sevilen Hayvanlar",M2C.hav,{a:1,s:9,x:"Hayvanlar",y:"Öğrenci sayısı",c:M2K.p}),
+ l1:()=>M2Y.sek("Bir Haftada Satılan Simit",[["Pazartesi",4],["Salı",6],["Çarşamba",3]],"🥯",10),
+ l2:()=>M2Y.yatay("Uzun Atlama Sonuçları",[["Zeynep",180],["Arda",150],["Duru",210],["Kerem",120]],{a:30,s:210,x:"Atlama uzunluğu (cm)"}),
+ l3:()=>{let o=zemin(M2z[1])+yaz("Kaç farklı kıyafet?",160,20,15);[["🩳","mavi şort",56],["👖","pantolon",126]].forEach(([e,t,y],i)=>{o+=emo(e,60,y-6,28)+yaz(t,60,y+22,12);["kırmızı","yeşil","sarı"].forEach((r,j)=>{const Y=38+i*68+j*21;o+=M2Y.c(100,y,176,Y,M2K.g,2)+`<circle cx="188" cy="${Y}" r="7" fill="${[M2K.r,M2K.y,"#ffc93c"][j]}"/>`+yaz(r+" tişört",202,Y+4,12,M2K.k,"start")})});return svg(o)},
+ l4:()=>M2Y.graf("Kumbaraya Atılan Para",[["Pzt",10],["Sal",0],["Çar",20],["Per",5],["Cum",15]],{a:5,s:20,x:"Günler",y:"Para (TL)",c:M2K.t})
+};
+// ---------- üreticiler: 4. ünite ----------
+Object.assign(URET,{
+ m2kesir(){const n=M2r(3,8),d=M2r(1,2*n-1),t=d>n;return {s:`Boyalı parçaların tamamını gösteren kesrin paydası ${n} ise payı kaçtır?`,c:d,n:`Bir bütün ${n} eş parçaya ayrılmış. Boyalı ${d} parça var: ${d}/${n}.${t?" Bu bir bileşik kesirdir.":d===n?" Pay paydaya eşit, bu da bileşik kesirdir.":" Bu bir basit kesirdir."}`,i:"Boyalı parçaları tek tek say.",g:()=>svg(zemin(M2z[1],130)+M2Y.da(d>n?95:160,65,52,n,Math.min(d,n))+(d>n?M2Y.da(225,65,52,n,d-n):""),320,130)}},
+ m2tam(){const n=M2r(2,6),t=M2r(1,2),k=M2r(1,n-1);return {s:`Resimde ${t} tam ${k}/${n} var. Bunu bileşik kesirle yazarsak payda ${n} olur. Pay kaç olur?`,c:t*n+k,n:`Her bütünde ${n} parça var. ${t} × ${n} = ${t*n}, ${t*n} + ${k} = ${t*n+k}. Kesir ${t*n+k}/${n}.`,i:`Her bütünde ${n} parça var. Bütünlerdeki boyalı parçaları da say.`,g:()=>svg(zemin(M2z[2],110)+Array.from({length:t+1},(_,i)=>M2Y.da(160+(i-t/2)*104,55,44,n,i<t?n:k,M2K.y)).join(""),320,110)}},
+ m2birim(){const a=M2r(2,20);let b;do b=M2r(2,20);while(b===a);const B=Math.min(a,b);return {s:`1/${a} ile 1/${b} kesirlerinden büyük olanın paydası kaçtır?`,c:B,n:`Bütün daha az parçaya ayrılınca her parça büyür. Bu yüzden 1/${B} daha büyüktür.`,i:"Aynı pastayı az kişi mi paylaşırsa dilim büyük olur, çok kişi mi?"}},
+ m2cokluk(){const q=M2r(3,9),p=M2r(2,q-1),k=M2r(2,Math.min(30,Math.floor(270/q))),N=q*k;return {s:`${N} sayısının ${p}/${q} kadarı kaçtır?`,c:p*k,n:`${N} ÷ ${q} = ${k}, sonra ${k} × ${p} = ${p*k}.`,i:`Önce ${q} eş gruba böl, sonra ${p} grubu al.`,g:()=>svg(zemin("#fff",60)+M2Y.cub(16,12,288,36,q,p,M2K.y),320,60)}},
+ m2enb(){const q=M2r(6,12),s=new Set();while(s.size<3)s.add(M2r(1,q));const L=shuffle([...s]),b=Math.random()<.5,c=b?Math.max(...L):Math.min(...L);return {s:`${L.map(x=>x+"/"+q).join(", ")} kesirlerinden en ${b?"büyük":"küçük"} olanın payı kaçtır?`,c,n:`Paydalar aynı olduğu için paylara bakarız. En ${b?"büyük":"küçük"} kesir ${c}/${q}.`,i:"Parçalar eş. Kaç parça alındığına bak."}},
+ m2kestop(){const q=M2r(5,12),a=M2r(1,q-2),b=M2r(1,q-a),t=Math.random()<.5;return t?{s:`${a}/${q} + ${b}/${q} işleminin sonucunun paydası ${q} ise payı kaçtır?`,c:a+b,n:`${a} + ${b} = ${a+b}. Sonuç ${a+b}/${q}${a+b===q?", yani 1 bütün":""}.`,i:"Paylar toplanır, payda aynı kalır."}:{s:`${a+b}/${q} − ${a}/${q} işleminin sonucunun paydası ${q} ise payı kaçtır?`,c:b,n:`${a+b} − ${a} = ${b}. Sonuç ${b}/${q}.`,i:"Paylar çıkarılır, payda aynı kalır."}},
+ m2kalan(){const q=M2r(6,12),a=M2r(1,q-4),b=M2r(1,q-a-1),c=q-a-b,m=M2s([`Bahçenin ${a}/${q} kadarına domates, ${b}/${q} kadarına biber dikildi. Boş kalan bölüm bahçenin kaçta kaçıdır?`,`Duvarın ${a}/${q} kadarı sabah, ${b}/${q} kadarı öğleden sonra boyandı. Boyanmayan bölüm duvarın kaçta kaçıdır?`,`Kitabın ${a}/${q} kadarı cumartesi, ${b}/${q} kadarı pazar okundu. Okunmayan bölüm kitabın kaçta kaçıdır?`]);return {s:`${m} Payda ${q} olsun, payı yaz.`,c,n:`${a}/${q} + ${b}/${q} = ${a+b}/${q}. ${q}/${q} − ${a+b}/${q} = ${c}/${q}.`,i:`Bütünün tamamı ${q}/${q}. Önce iki kesri topla.`,g:()=>svg(zemin("#fff",60)+M2Y.cub(16,12,288,36,q,a+b,i=>i<a?M2K.t:M2K.m),320,60)}},
+ m2zaman(){return M2s([()=>{const a=M2r(1,5),b=M2r(1,11)*5;return {s:`${a} saat ${b} dakika kaç dakikadır?`,c:a*60+b,b:"dk.",n:`${a} × 60 = ${a*60}, ${a*60} + ${b} = ${a*60+b}.`,i:"1 saat 60 dakikadır."}},()=>{const a=M2r(1,6),b=M2r(1,59);return {s:`${a} dakika ${b} saniye kaç saniyedir?`,c:a*60+b,b:"sn.",n:`${a} × 60 = ${a*60}, ${a*60} + ${b} = ${a*60+b}.`,i:"1 dakika 60 saniyedir."}},()=>{const a=M2r(2,9),b=M2r(1,6);return {s:`${a} hafta ${b} gün kaç gündür?`,c:a*7+b,b:"gün",n:`${a} × 7 = ${a*7}, ${a*7} + ${b} = ${a*7+b}.`,i:"1 hafta 7 gündür."}},()=>{const a=M2r(1,5),b=M2r(1,11);return {s:`${a} yıl ${b} ay kaç aydır?`,c:a*12+b,b:"ay",n:`${a} × 12 = ${a*12}, ${a*12} + ${b} = ${a*12+b}.`,i:"1 yıl 12 aydır."}},()=>{const a=M2r(2,9);return {s:`${a*60} dakika kaç saattir?`,c:a,b:"sa.",n:`${a*60} ÷ 60 = ${a}.`,i:"Kaç tane 60 dakika var?"}}])()},
+ m2sure(){const h_=M2r(1,10),d=M2r(0,11)*5,f=M2r(3,23)*5,t=h_*60+d+f,H=Math.floor(t/60),D=t%60,z=n=>String(n).padStart(2,"0");return {s:`Başlangıç ${h_}.${z(d)}, bitiş ${H}.${z(D)}. Arada kaç dakika var?`,c:f,b:"dk.",n:H===h_?`Aynı saat içinde: ${D} − ${d} = ${f}.`:`${[[60-d,`saat ${h_+1}.00 olana kadar ${60-d} dakika`],[(H-h_-1)*60,`saat ${H}.00 olana kadar ${(H-h_-1)*60} dakika daha`],[D,`sonra ${D} dakika`]].filter(x=>x[0]).map(x=>x[1]).join(", ").replace(/^s/,"S")}. Toplam ${f} dakika.`,i:H===h_?"Saat aynı, yalnız dakikalar değişmiş.":"Önce bir sonraki tam saate kadar say.",g:()=>svg(zemin(M2z[3],130)+M2Y.saat(84,65,56,h_,d)+M2Y.saat(236,65,56,H,D)+yaz("➜",160,74,26),320,130)}},
+ m2grafik(){const A=M2s([["Bahçedeki Ağaçlar",["Çam","Ceviz","Kiraz","Erik"],"Ağaçlar","Ağaç sayısı","ağaç"],["Kulüplere Kayıt",["Satranç","Müzik","Resim","Doğa"],"Kulüpler","Öğrenci sayısı","öğrenci"],["Toplanan Atık Pil",["4-A","4-B","4-C","4-D"],"Sınıflar","Pil sayısı","pil"]]),a=M2s([2,5,10]),v=shuffle([1,2,3,4,5,6]).slice(0,4).map((n,i)=>[A[1][i],n*a]),[i,j]=shuffle([0,1,2,3]),g=()=>M2Y.graf(A[0],v,{a,s:6*a,x:A[2],y:A[3],c:M2s([M2K.m])});const [p,q]=v[i][1]>v[j][1]?[v[i],v[j]]:[v[j],v[i]];return M2s([{s:`Grafiğe göre ${p[0]} sütunu kaç ${A[4]} gösteriyor?`,c:p[1],n:`${p[0]} sütununun tepesi ${p[1]} çizgisinde.`,i:`Çizgiler ${a}'${M2art[a]} artıyor. Sütunun tepesinden sola bak.`,g},{s:`Grafiğe göre ${p[0]} ile ${q[0]} arasındaki fark kaç ${A[4]}?`,c:p[1]-q[1],n:`${p[1]} − ${q[1]} = ${p[1]-q[1]}.`,i:"İki sütunu ayrı ayrı oku, sonra çıkar.",g},{s:`Grafikteki dört sütunun toplamı kaç ${A[4]}?`,c:v.reduce((t,x)=>t+x[1],0),n:v.map(x=>x[1]).join(" + ")+` = ${v.reduce((t,x)=>t+x[1],0)}.`,i:"Dört sütunu oku, defterine yaz, topla.",g}])},
+ m2cetele(){const n=M2r(6,24),b=Math.floor(n/5),k=n%5;return {s:"Çetelede kaç çizgi var?",c:n,n:`${b} tane beşli${k?`, ${k} tek çizgi`:""}: ${b} × 5${k?` + ${k}`:""} = ${n}.`,i:"Önce beşlileri beşer beşer say, sonra kalan çizgileri ekle.",g:()=>svg(zemin(M2z[3],70)+M2Y.ce(n,70,20,30),320,70)}},
+ m2sekil(){const a=M2s([2,5,10,20]),[b,L,e,o]=M2s([["Kütüphaneden Alınan Kitap",["4-A","4-B","4-C"],"📕","kitap"],["Dikilen Fidan",["Pazartesi","Salı","Cuma"],"🌱","fidan"],["Toplanan Kapak",["Defne","Emir","Nehir"],"🔵","kapak"]]),v=shuffle([2,3,4,5,6,7]).slice(0,3).map((n,i)=>[L[i],n]),g=()=>M2Y.sek(b,v,e,a),x=M2s(v),t=v.reduce((s,z)=>s+z[1],0);return Math.random()<.6?{s:`Şekil grafiğine göre ${x[0]} için ${o} sayısı kaçtır?`,c:x[1]*a,n:`${x[1]} şekil var: ${x[1]} × ${a} = ${x[1]*a}.`,i:`Her şekil 1 değil, ${a} ${o} gösteriyor.`,g}:{s:`Şekil grafiğindeki toplam ${o} sayısı kaçtır?`,c:t*a,n:`Toplam ${t} şekil var: ${t} × ${a} = ${t*a}.`,i:"Önce bütün şekilleri say.",g}}
+});
+const M2art={1:"er",2:"şer",5:"er",10:"ar",20:"şer"};
+// ---------- kart çizimleri: 5. ünite ----------
+const M2N={arti:[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],te:[[0,0],[0,1],[0,2],[1,1],[2,1],[3,1]],mer:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],ze:[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]],kay:[[1,0],[0,1],[1,1],[2,1],[3,1],[2,2]],uz:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],iki:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],sira:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],kose:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]]};
+const M2ren=["#ffd98a","#a9d8b8","#bcd6f7","#a9d8b8","#bcd6f7","#ffd98a"]; // artı açınımında karşılıklı yüzler aynı renk
+Object.assign(M2Y,{
+ // köşesi şapkalı açı sembolü
+ sap:(t,x,y,s=26,c=M2K.r)=>{const w=s*.8,n=t.length,o=Math.floor(n/2);return [...t].map((h_,i)=>yaz(h_,x+(i-(n-1)/2)*w,y,s,c)).join("")+`<path d="M${x-s*.32} ${y-s*.86}L${x} ${y-s*1.12}L${x+s*.32} ${y-s*.86}" fill="none" stroke="${c}" stroke-width="${s*.1}" stroke-linecap="round" stroke-linejoin="round"/>`},
+ // küp: sol ön köşe (x,y), kenar s
+ kp:(x,y,s,A="#ffd98a",B="#bcd6f7",C="#a9d8b8",f=.42)=>{const d=s*f;return M2Y.cok([[x,y-s],[x+d,y-s-d],[x+s+d,y-s-d],[x+s,y-s]],A,"#7a4b12",2.5)+M2Y.cok([[x,y-s],[x+s,y-s],[x+s,y],[x,y]],B,"#7a4b12",2.5)+M2Y.cok([[x+s,y-s],[x+s+d,y-s-d],[x+s+d,y-d],[x+s,y]],C,"#7a4b12",2.5)},
+ // eş kenar işareti: iki nokta arasındaki kenarın ortasına n çizgi
+ es:(x1,y1,x2,y2,n=1,c=M2K.r)=>{const u=Math.hypot(x2-x1,y2-y1),a=(x2-x1)/u,b=(y2-y1)/u,m=[(x1+x2)/2,(y1+y2)/2];return Array.from({length:n},(_,i)=>{const k=(i-(n-1)/2)*6;return M2Y.c(+(m[0]+a*k-b*7).toFixed(1),+(m[1]+b*k+a*7).toFixed(1),+(m[0]+a*k+b*7).toFixed(1),+(m[1]+b*k-a*7).toFixed(1),c,3)}).join("")},
+ ayna:(x1,y1,x2,y2,c=M2K.r)=>M2Y.c(x1,y1,x2,y2,c,3,'stroke-dasharray="8 6"')
+});
+Object.assign(M2C,{
+ m1:()=>svg(zemin(M2z[0])+M2Y.ucg(70,132,6,5,4.6,26,0,"ABC")+yaz("3 köşe: A, B, C",60,40,13,M2K.r)+yaz("3 kenar:",272,60,14,M2K.m)+["AB","BC","CA"].map((t,i)=>yaz(t,272,82+i*20,16,M2K.m)).join("")),
+ m2:()=>svg(zemin(M2z[1])+M2Y.dort(40,42,78,78,"ABCD")+M2Y.dort(176,50,112,62,"KLMN",[],"#ffe0a8")+yaz("ABCD karesi",79,160,14)+yaz("KLMN dikdörtgeni",232,160,14)),
+ m3:()=>svg(zemin(M2z[2])+M2Y.dort(48,36,92,92,0)+yaz("4 cm",94,60,14)+yaz("4 cm",94,118,14)+yaz("4",64,87,14)+yaz("4",124,87,14)+M2Y.es(48,36,140,36)+M2Y.es(48,128,140,128)+M2Y.es(48,36,48,128)+M2Y.es(140,36,140,128)+yaz("Dört kenar",232,72,16)+yaz("birbirine eşit",232,94,16,M2K.r)),
+ m4:()=>svg(zemin(M2z[1])+M2Y.dort(40,40,160,80,0,[],"#ffe0a8")+yaz("8 cm",120,64,14)+yaz("8 cm",120,110,14)+yaz("4 cm",68,85,14)+yaz("4 cm",172,85,14)+M2Y.es(40,40,200,40,2)+M2Y.es(40,120,200,120,2)+M2Y.es(40,40,40,120)+M2Y.es(200,40,200,120)+yaz("Karşılıklı",276,58,13)+yaz("kenarlar",276,76,13)+yaz("eşit",276,94,14,M2K.r)),
+ m5:()=>svg(zemin(M2z[4])+M2Y.dort(50,36,100,100,"ABCD")+M2Y.c(50,36,150,136,M2K.r,3,'stroke-dasharray="7 6"')+yaz("AC kenar değil!",242,66,15,M2K.r)+yaz("A ile C",242,96,13)+yaz("yan yana değil",242,114,13)),
+ n1:()=>{const U=(x,a,b,c,k,f,n)=>{const X=(a*a+b*b-c*c)/(2*a),A=[x+X*k,122-Math.sqrt(b*b-X*X)*k];return M2Y.ucg(x,122,a,b,c,k,0,0,f)+M2Y.es(x,122,x+a*k,122,n[0])+M2Y.es(x,122,...A,n[1])+M2Y.es(...A,x+a*k,122,n[2])};return svg(zemin(M2z[0])+U(20,5,5,5,17,"#bcd6f7",[1,1,1])+U(130,4,6,6,15,"#ffe0a8",[2,1,1])+U(218,6,4,5.4,15,"#bfe5cc",[1,2,3])+yaz("eşkenar",62,156,14)+yaz("ikizkenar",160,156,14)+yaz("çeşitkenar",262,156,14)+yaz("Aynı işaret, eşit uzunluk demek.",160,20,13,M2K.r))},
+ // kenar işaretli tek üçgen. a,b,c kenarları
+ uc3:(a,b,c,k,z,f,s)=>{const X=(a*a+b*b-c*c)/(2*a),H=Math.sqrt(b*b-X*X),x=110-a*k/2,y=128;return svg(zemin(M2z[z])+M2Y.ucg(x,y,a,b,c,k,[a+" cm",b+" cm",c+" cm"],0,f)+s.map((t,i)=>yaz(t,250,70+i*22,i?14:17,i?M2K.k:M2K.r)).join(""))},
+ n2:()=>M2C.uc3(6,6,6,17,2,"#bcd6f7",["Eşkenar","üç kenarı","eşit"]),
+ n3:()=>M2C.uc3(5,7,7,14,1,"#ffe0a8",["İkizkenar","iki kenarı","eşit"]),
+ n4:()=>M2C.uc3(7,5,6,17,3,"#bfe5cc",["Çeşitkenar","üç kenarı","farklı"]),
+ n5:()=>svg(zemin(M2z[4])+[[70,82,0],[160,84,75],[252,82,180]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})">${M2Y.ucg(x-20,y+34,4,7,7,10,0,0,"#ffe0a8")}</g>`).join("")+yaz("Döndü ama hâlâ ikizkenar",160,156,16,M2K.r)),
+ o1:()=>svg(zemin(M2z[1])+M2Y.kp(46,132,76)+yaz("6 yüz",232,54,19,M2K.r)+yaz("12 ayrıt",232,86,19,M2K.m)+yaz("8 köşe",232,118,19,M2K.y)+yaz("Yüzlerin hepsi eş karedir.",212,148,13)),
+ o2:()=>svg(zemin(M2z[0])+M2Y.kp(20,104,48)+yaz("➜",112,92,28)+M2Y.net(M2N.arti,220,85,42,["üst","sol","ön","sağ","arka","alt"].map(()=>undefined),M2ren)+["üst","sol","ön","sağ","arka","alt"].map((t,i)=>{const [a,b]=M2N.arti[i];return yaz(t,220-84+a*42+21,85-63+b*42+26,14)}).join("")),
+ o3:()=>svg(zemin(M2z[2])+M2Y.net(M2N.arti,110,85,46,[1,2,3,4,5,6],M2ren)+["1 ile 6","2 ile 4","3 ile 5"].map((t,i)=>yaz(t,262,52+i*28,17)).join("")+yaz("karşılıklı",262,136,14,M2K.r)),
+ o4:()=>svg(zemin(M2z[4])+M2Y.net(M2N.iki,66,66,34)+M2Y.net(M2N.sira,222,66,29)+yaz("❌ 6 kare var ama küp olmaz",160,130,16,M2K.r)+yaz("Bazı yüzler üst üste gelir.",160,154,14)),
+ p1:()=>svg(zemin(M2z[0])+M2Y.izo([[1]],54,74,30)+M2Y.izo([[1,1]],136,66,30)+M2Y.izo([[2,1]],242,82,30)+yaz("1 küp",54,150,14)+yaz("2 küp",150,150,14)+yaz("3 küp",256,150,14)),
+ p2:()=>svg(zemin(M2z[1])+M2Y.izo([[2,1],[1,1]],90,80,30)+yaz("Alt kat: 4 küp",236,62,16)+yaz("Üst kat: 1 küp",236,90,16)+yaz("Toplam: 5 küp",236,124,17,M2K.r)),
+ p3:()=>svg(zemin(M2z[2])+M2Y.izo([[3,2],[2,1]],86,86,25)+M2Y.kagit(190,30,2,2,44)+[[3,212,60],[2,256,60],[2,212,104],[1,256,104]].map(([n,x,y])=>yaz(n,x,y,22,M2K.r)).join("")+yaz("arka",234,24,13)+yaz("ön",234,134,13)+yaz("Üstten plan: 8 küp",220,158,14)),
+ p4:()=>svg(zemin(M2z[4])+M2Y.izo([[2,1],[1,0]],88,78,32)+yaz("Görünen: 3 küp",236,58,15)+yaz("Saklanan: 1 küp",236,86,15,M2K.r)+yaz("Toplam: 4 küp",236,118,16)),
+ r1:()=>svg(zemin(M2z[0])+M2Y.cok([[60,116],[130,54],[270,54],[200,116]],"#cfe1fb")+[[95,85,30,85],[235,85,300,85],[165,54,190,24],[130,116,105,148]].map(([a,b,c,d])=>OK(a,b,c,d,M2K.r,4)).join("")+yaz("Her yöne sınırsız uzanır.",218,150,14)),
+ r2:()=>svg(zemin(M2z[1])+M2Y.aci(70,130,50,0,150,"CBA")+yaz("köşe",30,126,13,M2K.r)+yaz("ışın",222,118,14,M2K.m)+yaz("ışın",196,42,14,M2K.m)),
+ r3:()=>svg(zemin(M2z[2])+M2Y.aci(52,132,60,0,118,"CBA")+M2Y.sap("ABC",240,56,30)+M2Y.sap("CBA",240,102,30)+M2Y.sap("B",240,146,30)),
+ r4:()=>svg(zemin(M2z[4])+M2Y.aci(50,124,55,0,110,"FED")+yaz("❌ DFE açısı",236,60,17,M2K.r)+yaz("✅ DEF açısı",236,96,17,M2K.y)+yaz("Köşe hep ortada!",236,130,15)),
+ r5:()=>svg(zemin(M2z[3])+`<path d="M60 126L120 40M60 126L132 126" stroke="#7a4b12" stroke-width="9" stroke-linecap="round"/><path d="M60 126L74 106A24 24 0 0 1 84 126Z" fill="#ffd2dc" stroke="${M2K.r}" stroke-width="2.5"/>`+M2Y.saat(228,78,54,3,0)+`<path d="M228 66H240V78" fill="none" stroke="${M2K.r}" stroke-width="3"/>`+yaz("açık kitap",96,154,14)+yaz("saat kolları",228,154,14)),
+ // açının içine eş dilimler koyar
+ dlm:(x,y,d,n,L,c)=>Array.from({length:n},(_,i)=>{const a=i*d/n*Math.PI/180,b=(i+1)*d/n*Math.PI/180;return `<path d="M${x} ${y}L${(x+L*Math.cos(a)).toFixed(1)} ${(y-L*Math.sin(a)).toFixed(1)}A${L} ${L} 0 0 0 ${(x+L*Math.cos(b)).toFixed(1)} ${(y-L*Math.sin(b)).toFixed(1)}Z" fill="${c}" stroke="#7a4b12" stroke-width="2"/>`}).join(""),
+ s1:()=>svg(zemin(M2z[1])+M2C.dlm(40,124,90,3,74,"#ffd98a")+M2Y.aci(40,124,90,0,100,0,M2K.m,0)+M2C.dlm(196,124,90,2,74,"#a9d8b8")+M2Y.aci(196,124,90,0,100,0,M2K.m,0)+yaz("Ece: 3 dilim",92,154,15)+yaz("Mert: 2 dilim",246,154,15)),
+ s2:(d=60)=>svg(zemin(M2z[0])+M2Y.ilet(160,146,106)+M2Y.aci(160,146,d,0,138)+M2Y.iletY(160,146,106)),
+ s3:()=>svg(zemin(M2z[2])+[[40,40,"dar"],[172,90,"dik"],[72,130,"geniş",1],[212,180,"doğru",1]].map(([x,d,t],i)=>{const X=[24,196,64,240][i],Y=[64,64,140,140][i];return M2Y.aci(X,Y,d,0,54)+yaz(["40°","90°","130°","180°"][i],[112,276,150,240][i],[34,34,112,107][i],14,M2K.r)+yaz(t+" açı",[112,276,150,240][i],[52,52,130,164][i],14)}).join("")),
+ s4:()=>svg(zemin(M2z[3])+M2Y.aci(40,128,60,0,92)+M2Y.cok([[40,128],[40,72],[96,128]],"#ffe9a899","#b58a1f",2)+M2Y.aci(238,128,120,0,70)+M2Y.cok([[238,128],[238,72],[294,128]],"#ffe9a899","#b58a1f",2)+yaz("dikten küçük: dar",84,154,14)+yaz("dikten büyük: geniş",236,154,14)),
+ t1:()=>svg(zemin(M2z[0])+[0,1,2].map(i=>{const x=[14,122,226][i];return `<rect x="${x-6}" y="10" width="98" height="126" rx="10" fill="#fff"/>`+(i===0?OK(x+4,100,x+84,100,M2K.m,4)+`<circle cx="${x+4}" cy="100" r="5" fill="${M2K.k}"/>`:i===1?`<path d="M${x+2} 100A41 41 0 0 1 ${x+84} 100Z" fill="#fff3c9" stroke="#b58a1f" stroke-width="2"/>`+OK(x+43,100,x+90,100,M2K.m,4)+`<circle cx="${x+43}" cy="100" r="4" fill="${M2K.k}"/><circle cx="${x+43+41*Math.cos(70*Math.PI/180)}" cy="${100-41*Math.sin(70*Math.PI/180)}" r="5" fill="${M2K.r}"/>`+yaz("70°",x+68,46,14,M2K.r):M2Y.aci(x+6,100,70,0,74)+yaz("70°",x+48,78,14,M2K.r))+yaz(["1. ışını çiz","2. işaretle","3. birleştir"][i],x+43,156,14)}).join("")),
+ t2:()=>svg(zemin(M2z[2])+[20,50,80].map(a=>M2Y.aci(70,136,a,0,112,0,"#b9cbe6",0)).join("")+M2Y.aci(70,136,110,0,112)+`<path d="M${70+88} 116A92 92 0 0 0 70 48" fill="none" stroke="${M2K.t}" stroke-width="3" stroke-dasharray="6 5"/>`+yaz("Işın döndükçe",246,60,14)+yaz("açı büyür.",246,80,14)+yaz("110°",246,112,20,M2K.r)),
+ t3:()=>svg(zemin(M2z[1])+M2Y.aci(24,116,50,0,80)+M2Y.aci(170,122,50,65,84)+M2Y.aci(296,60,50,180,80)+yaz("Üçü de 50°",160,156,18,M2K.r)),
+ t4:()=>svg(zemin(M2z[4])+M2Y.aci(24,112,45,0,56)+M2Y.aci(150,112,45,0,130)+yaz("45°",62,142,17,M2K.r)+yaz("45°",220,142,17,M2K.r)+yaz("Kol uzadı, açı aynı kaldı.",160,164,14)),
+ v1:()=>svg(zemin(M2z[2])+emo("🦋",86,78,104)+M2Y.ayna(86,14,86,142)+yaz("Ayna simetrisi",236,58,16,M2K.r)+yaz("İki yarı eş.",236,84,14)+yaz("Biri ötekinin",236,108,14)+yaz("aynadaki görüntüsü.",236,126,14)),
+ v2:()=>svg(zemin(M2z[0])+M2Y.dort(16,38,72,72,0)+M2Y.ayna(52,26,52,122)+M2Y.ayna(4,74,100,74)+M2Y.ayna(8,30,96,118)+M2Y.ayna(96,30,8,118)+M2Y.dort(122,48,92,54,0,[],"#ffe0a8")+M2Y.ayna(168,34,168,116)+M2Y.ayna(112,75,224,75)+M2Y.ucg(236,110,4,4,4,17.5,0,0,"#bfe5cc")+M2Y.ayna(271,36,271,122)+M2Y.ayna(228,114.6,297,74.8)+M2Y.ayna(314,114.6,245,74.8)+yaz("4 doğru",52,150,15)+yaz("2 doğru",168,150,15)+yaz("3 doğru",271,150,15)),
+ v3:()=>svg(zemin(M2z[4])+M2Y.dort(24,40,120,68,0,[],"#ffe0a8")+M2Y.ayna(12,33,156,115)+yaz("❌ Katlayınca taşar!",84,146,13)+M2Y.cok([[184,40],[184,108],[304,108]],"#ffe0a8",M2K.m,2)+M2Y.cok([[184,40],[304,108],[245.7,142.9]],"#f7c08a99",M2K.r,2)),
+ // kareli kâğıtta şeklin yarısı ve eşi. L: sol hücreler, m: doğrunun sütunu
+ simk:(L,m,a,b,t,z=3,s=16)=>{const x=20,y=(170-b*s)/2;return svg(zemin(M2z[z])+M2Y.kagit(x,y,a,b,s)+M2Y.sekil(x,y,s,L)+(t[0]?M2Y.sekil(x,y,s,L.map(([p,q])=>[2*m-1-p,q]),"#f7c08a",M2K.t):"")+M2Y.ayna(x+m*s,y-8,x+m*s,y+b*s+8)+t.slice(1).map((w,i)=>yaz(w,262,62+i*24,14,i===1?M2K.r:M2K.k)).join(""))},
+ v4:()=>M2C.simk([[3,1],[4,1],[5,1],[4,2],[5,2],[5,3],[5,4],[4,5],[5,5],[4,6],[5,6]],6,12,8,[1,"Doğruya","aynı uzaklık","ters yön"]),
+ v5:()=>svg(zemin(M2z[1])+[["A",40,"d"],["M",100,"d"],["E",166,"y"],["D",226,"y"],["F",286,0]].map(([h_,x,t])=>yaz(h_,x,104,58,M2K.m)+(t==="d"?M2Y.ayna(x,42,x,120):t==="y"?M2Y.ayna(x-28,83,x+28,83):"")+yaz(t?"✅":"❌",x,146,16)).join(""))
+});
+// ---------- üreticiler: 5. ünite ----------
+Object.assign(URET,{
+ m2kenar(){const H=M2s(["ABCD","KLMN","EFGH","PRST"]),k=Math.random()<.35,a=M2r(5,15),b=k?a:M2r(2,a-1),K=[H[0]+H[1],H[1]+H[2],H[2]+H[3],H[3]+H[0]],i=M2r(k?1:0,3),v=[a,b,a,b][i];return {s:`${H} bir ${k?"karedir":"dikdörtgendir"}. ${K[i]} kenarı kaç santimetredir?`,c:v,b:"cm",n:k?`Karenin bütün kenarları eşittir: ${a} cm.`:`${K[i]} kenarının karşısında ${K[(i+2)%4]} kenarı vardır. Karşılıklı kenarlar eşittir: ${v} cm.`,i:"Şekilde bu iki köşe arasındaki kenarı bul.",g:()=>svg(zemin(M2z[1],150)+M2Y.dort(k?115:80,34,k?90:160,k?90:Math.max(46,160*b/a>92?92:160*b/a),H,k?[a+" cm"]:i%2?["",i===1?"":b+" cm","",i===1?b+" cm":""]:[i===0?"":a+" cm","",i===0?a+" cm":""],k?"#bcd6f7":"#ffe0a8"),320,150)}},
+ m2net(){const N=M2N[M2s(["arti","te","ze","kay","uz"])],d=M2r(0,1)?N:N.map(([x,y])=>[x,-y]),K=M2Y.katla(d),t=shuffle([1,2,3,4,5,6]),i=M2r(0,5),[u,w]=[d[i],d[K[i]]],y=Math.abs(u[0]-w[0])+Math.abs(u[1]-w[1])===2&&(u[0]===w[0]||u[1]===w[1]);return {s:`Açınım katlanıp küp yapılınca ${t[i]} numaralı yüzün karşısına kaç gelir?`,c:t[K[i]],n:y?`${t[i]} ile aynı sırada bir kare atlayınca ${t[K[i]]} gelir. Bu iki yüz karşılıklıdır.`:`Önce aynı sırada bir kare atlayarak öteki çiftleri buluruz. Geriye ${t[i]} ile ${t[K[i]]} kalır, onlar da karşılıklıdır.`,i:y?"Aynı sırada bir kare atla.":"Önce aynı sırada bir kare atlayarak öteki çiftleri bul. Kalan iki kare karşılıklıdır.",g:()=>svg(zemin(M2z[1],150)+M2Y.net(d,160,75,Math.max(...N.map(p=>p[0]))>3?42:44,t),320,150)}},
+ m2kup(){let H;do{const a=M2r(1,3);H=[[M2r(a>1?1:2,3),M2r(0,2),M2r(0,2)],[M2r(0,2),M2r(0,2),M2r(0,1)]]}while(H.some((r,y)=>r.some((h_,x)=>x&&r[x-1]<h_||y&&H[y-1][x]<h_))||M2Y.kup(H)<4);const n=M2Y.kup(H),k=[0,1,2].map(z=>H.flat().filter(h_=>h_>z).length).filter(Boolean);return {s:"Bu yapıda kaç eş küp vardır? Havada duran küp yok, üsttekilerin altı dolu.",c:n,b:"küp",n:`Katlara göre say: ${k.join(" + ")}${k.length>1?` = ${n}`:""}.`,i:"Önce alt katı, sonra üst katları say. Üstteki küpün altında da küp var.",g:()=>svg(zemin(M2z[0],176)+M2Y.izo(H,146,100,27),320,176)}},
+ m2iletki(){const d=M2r(2,17)*10;return {s:"Açı kaç derecedir?",c:d,b:"°",n:`Bir kol 0'da, öteki kol ${d}'${M2dr(d)}. Bu ${d<90?"bir dar":d===90?"bir dik":"bir geniş"} açıdır.`,i:"0'dan başla. Uzun çizgiler onar onar artıyor.",g:()=>M2C.s2(d)}},
+ m2don(){const a=M2r(1,8)*10,d=M2r(2,Math.min(10,17-a/10))*10;return {s:`Işın ${a} derece çizgisinden ${a+d} derece çizgisine döndürüldü. Kaç derecelik açı oluştu?`,c:d,b:"°",n:`${a+d} − ${a} = ${d}.`,i:"Kol 0'dan başlamıyor. Bitişten başlangıcı çıkar.",g:()=>svg(zemin(M2z[0])+M2Y.ilet(160,146,106)+M2Y.aci(160,146,d,a,138)+M2Y.iletY(160,146,106))}},
+ m2sim(){const a=12,m=M2r(4,8),k=M2r(1,Math.min(m,a-m)),p=Math.random()<.5?m-k:m+k-1,q=2*m-1-p,r=M2r(0,3),[A,B]=p<m?["solunda","sağında"]:["sağında","solunda"];return {s:`Turuncu karenin simetri doğrusuna göre simetriği kaç numaralı sütundadır?`,c:q+1,n:`Turuncu kare kırmızı çizginin ${A} ${k}. sırada. Eşi çizginin ${B} yine ${k}. sırada olur: ${q+1} numaralı sütun.`,i:"Kırmızı çizgiden kareye kadar say. Öbür yanda aynı sayıda ilerle.",g:()=>svg(zemin(M2z[3],140)+M2Y.kagit(28,34,a,4,22)+M2Y.kare(28,34,22,[[p,r]],M2K.t)+Array.from({length:a},(_,i)=>yaz(i+1,39+i*22,26,13)).join("")+M2Y.ayna(28+m*22,12,28+m*22,132),320,140)}}
+});
+const M2dr=d=>({0:"de"}[d%100]||{1:"da",2:"de",3:"da",4:"ta",5:"de",6:"ta",7:"te",8:"de",9:"da"}[Math.floor(d%100/10)]);
+// ---------- kart çizimleri: 6. ünite ----------
+Object.assign(M2Y,{
+ // birim merdiveni: [[ad,ad,"× 1000"]]
+ mer:(L,z=0)=>svg(zemin(M2z[z])+L.map(([a,b,c],i)=>{const y=10+i*(156/L.length),h_=156/L.length-8;return `<rect x="12" y="${y}" width="296" height="${h_}" rx="12" fill="#fff"/>`+yaz(a,62,y+h_/2+7,19,M2K.m)+yaz("=",128,y+h_/2+7,20)+yaz(b,196,y+h_/2+7,19,M2K.r)+(c?yaz(c,278,y+h_/2+5,13,"#5c5470"):"")}).join("")),
+ // kareli kâğıtta dikdörtgen ya da başka şekil, yanında yazılar
+ kk:(L,a,b,s,W=[],z=0,hh=170,c,k)=>svg(zemin(M2z[z],hh)+(()=>{const x=W.length?16:(320-a*s)/2,y=(hh-b*s)/2;return M2Y.kagit(x,y,a,b,s)+M2Y.sekil(x,y,s,L,c,k)+W.map((w,i)=>yaz(w,(x+a*s+320)/2,hh/2-((W.length-1)*13)+5+i*26,15,i===W.length-1?M2K.r:M2K.k)).join("")})(),320,hh),
+ // etiketli kenarlı şekil (dikdörtgen bahçe vb.)
+ bah:(a,b,A,B,f="#cdebd3",hh=150)=>svg(zemin("#fff",hh)+M2Y.dort((320-a)/2,(hh-b)/2,a,b,0,[A,B],f),320,hh)
+});
+const M2L={ell:[[0,0],[0,1],[0,2],[1,2],[2,2]],art:[[1,0],[0,1],[1,1],[2,1],[1,2]]};
+Object.assign(M2C,{
+ w1:()=>svg(zemin(M2z[1])+M2Y.cet(26,74,2,134).replace(/y="107"/g,'y="112"')+M2Y.c(26,56,39.4,56,M2K.r,6)+yaz("1 milimetre",70,40,15,M2K.r)+M2Y.c(160,56,294,56,M2K.m,4)+yaz("1 santimetre = 10 mm",222,40,14,M2K.m)+yaz("Cetvelin en küçük aralığı: 1 mm",160,150,14)),
+ w2:()=>svg(zemin(M2z[2])+[["🐜","karınca","5 mm"],["🪙","paranın kalınlığı","2 mm"],["🌧️","yağan yağmur","12 mm"]].map(([e,a,b],i)=>`<rect x="${8+i*103}" y="12" width="98" height="146" rx="12" fill="#fff"/>`+emo(e,57+i*103,60,42)+yaz(a,57+i*103,112,a.length>13?11.9:13)+yaz(b,57+i*103,140,18,M2K.r)).join("").replace(/font-size="11.9"/g,'font-size="12" textLength="92" lengthAdjust="spacingAndGlyphs"')),
+ w3:()=>M2Y.mer([["1 cm","10 mm","× 10"],["1 m","100 cm","× 100"],["1 km","1000 m","× 1000"]]),
+ w4:()=>svg(zemin(M2z[0])+M2Y.kalem(20,40,34*2.8,M2K.y)+M2Y.cet(20,60,10,28)+yaz("3 cm 4 mm",230,46,17,M2K.r)+yaz("30 mm + 4 mm = 34 mm",160,144,18)),
+ w5:()=>svg(zemin(M2z[4])+M2Y.kalem(20+56,38,140,M2K.t)+M2Y.cet(20,56,10,28)+M2Y.c(76,46,76,56,M2K.r,2)+M2Y.c(216,40,216,56,M2K.r,2)+yaz("❌ 7 cm",88,136,17,M2K.r)+yaz("✅ 7 − 2 = 5 cm",220,136,17,M2K.y)),
+ x1:()=>svg(zemin(M2z[2])+[["✏️","kalem","cm"],["🐞","uğur böceği","mm"],["🚪","kapı","m, cm"],["🚌","şehirler arası","km"]].map(([e,a,b],i)=>{const x=14+i%2*150,y=10+Math.floor(i/2)*78;return `<rect x="${x}" y="${y}" width="142" height="70" rx="12" fill="#fff"/>`+emo(e,x+28,y+34,34)+yaz(a,x+94,y+28,13)+yaz(b,x+94,y+54,20,M2K.r)}).join("")),
+ x2:()=>svg(zemin(M2z[1])+[["parmak eni","1 cm",5.4],["karışım","15 cm",81],["adımım","50 cm",270]].map(([a,b,L],i)=>`<rect x="18" y="${29+i*50}" width="${L}" height="11" fill="${[M2K.r,M2K.m,M2K.y][i]}"/>`+yaz(a+": yaklaşık "+b,18,56+i*50,13,M2K.k,"start")).join("")),
+ x3:()=>svg(zemin(M2z[3])+`<rect x="14" y="14" width="292" height="30" rx="6" fill="#ddd2f7"/>`+["Nesne","Tahmin","Ölçüm","Fark"].map((t,i)=>yaz(t,[62,140,212,276][i],34,14)).join("")+[["Defter","25 cm","28 cm","3 cm"],["Masa","1 m","1 m 20 cm","20 cm"],["Silgi","40 mm","42 mm","2 mm"]].map((r,i)=>r.map((t,j)=>yaz(t,[62,140,212,276][j],72+i*36,13,j===3?M2K.r:M2K.k)).join("")+M2Y.c(14,82+i*36,306,82+i*36,"#cfc4e8",1.5)).join("")),
+ x4:()=>svg(zemin(M2z[0])+M2Y.cub(20,44,280,30,8,3,i=>[M2K.t,M2K.t,M2K.t][i]).replace(/stroke-width="2"/g,'stroke-width="1"')+yaz("4 m kurdele = 400 cm",160,30,16)+yaz("3 parça × 50 cm = 150 cm",160,104,16,M2K.t)+yaz("400 − 150 = 250 cm",160,130,16)+yaz("= 2 m 50 cm",160,156,17,M2K.r)),
+ y1:()=>svg(zemin(M2z[2])+M2Y.kagit(20,24,9,6,20)+M2Y.sekil(20,24,20,M2Y.dik(6,4,1,1))+OK(40,38,160,38,M2K.r,3)+OK(168,44,168,124,M2K.r,3)+OK(160,132,40,132,M2K.r,3)+OK(34,124,34,44,M2K.r,3)+yaz("6 + 4 + 6 + 4",256,72,16)+yaz("20 birim",256,102,19,M2K.r)),
+ y2:()=>svg(zemin(M2z[0])+M2Y.dort(40,34,96,96,0,["7 cm"])+M2Y.es(40,34,40,130)+M2Y.es(136,34,136,130)+M2Y.es(40,130,136,130)+yaz("7 + 7 + 7 + 7",232,60,16)+yaz("4 × 7 = 28 cm",232,92,18,M2K.r)+yaz("28 ÷ 4 = 7 cm",232,124,16,M2K.m)),
+ y3:()=>svg(zemin(M2z[1])+M2Y.dort(20,44,118,68,0,["9 cm","5 cm"],"#ffe0a8")+yaz("9 + 5 = 14",256,64,16)+yaz("2 × 14 = 28 cm",256,96,16,M2K.r)+yaz("yarım tur × 2",256,122,13)),
+ y4:()=>svg(zemin(M2z[3])+M2Y.dort(24,44,136,76,0,["8 cm","?"],"#d9c8f7")+yaz("Çevre: 26 cm",252,46,15)+yaz("26 ÷ 2 = 13",252,78,16)+yaz("13 − 8 = 5 cm",252,108,17,M2K.r)),
+ y5:()=>svg(zemin(M2z[4])+M2Y.dort(20,48,108,72,0,["6 cm","4 cm"],"#ffe0a8")+M2Y.c(20,48,128,48,M2K.r,6)+M2Y.c(128,48,128,120,M2K.r,6)+yaz("❌ 6 + 4 = 10",246,58,16,M2K.r)+yaz("Yalnız yarım tur!",246,84,13)+yaz("✅ 10 × 2 = 20 cm",246,116,15,M2K.y)),
+ z1:()=>svg(zemin(M2z[0])+M2Y.kagit(6,22,14,6,22)+M2Y.sekil(6,22,22,M2Y.dik(5,1,1,1))+M2Y.sekil(6,22,22,M2Y.dik(4,2,1,3),"#ffe0a8",M2K.t)+M2Y.sekil(6,22,22,M2Y.dik(3,3,8,1),"#bfe5cc",M2K.y)+[[83,60],[72,105],[215,82]].map(([x,y])=>yaz("12 birim",x,y,14)).join("")),
+ z2:()=>{let o=zemin(M2z[2]);for(let y=0;y<6;y++)for(let x=0;x<11;x++)o+=`<circle cx="${20+x*24}" cy="${22+y*24}" r="2.2" fill="#8b8798"/>`;return svg(o+M2Y.cok([[44,46],[68,46],[68,94],[116,94],[116,118],[44,118]],"#bcd6f7cc")+M2Y.cok([[164,46],[212,46],[212,118],[188,118],[188,142],[164,142]],"#ffe0a8cc",M2K.t)+yaz("12 birim",80,110,13)+yaz("12",188,78,14)+yaz("birim",188,96,14))},
+ z3:()=>svg(zemin(M2z[1])+M2Y.dort(24,40,160,86,0,["12 m","8 m"],"#cdebd3")+M2Y.c(84,126,114,126,"#fff",8)+emo("🚪",99,126,20)+yaz("Çevre 40 m",264,48,13)+yaz("− kapı 2 m",264,72,13)+yaz("= 38 m tel",264,100,14,M2K.r)+yaz("2 sıra: 2 × 38 = 76 m",160,160,15)),
+ z4:()=>svg(zemin(M2z[3])+M2Y.cok([[30,126],[30,40],[94,40],[94,84],[158,84],[158,126]],"#d9c8f7",M2K.p)+[["6 m",20,86,"end"],["4 m",62,34],["3 m",99,62,"start"],["4 m",140,78],["3 m",164,110,"start"],["8 m",94,146]].map(([t,x,y,a])=>yaz(t,a==="end"?26:x,y,13,M2K.k,a||"middle")).join("")+yaz("6 + 4 + 3",254,60,16)+yaz("+ 4 + 3 + 8",254,82,16)+yaz("= 28 m",254,112,18,M2K.r)),
+ a1:()=>svg(zemin(M2z[0])+M2Y.kagit(20,25,8,5,24)+M2Y.sekil(20,25,24,[[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[4,2],[2,3]])+[[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[4,2],[2,3]].map(([a,b],i)=>yaz(i+1,32+a*24,42+b*24,14)).join("")+yaz("Alan:",266,74,15)+yaz("8 birimkare",266,100,16,M2K.r)),
+ a2:()=>svg(zemin(M2z[2])+M2Y.kagit(20,13,8,6,24)+M2Y.kare(20,13,24,[[3,1],[4,1],[2,2],[3,2],[4,2],[5,2],[2,3],[3,3],[4,3],[5,3],[3,4],[4,4]],"#a9d8b8")+M2Y.cok([[92,37],[140,37],[188,85],[140,133],[92,133],[44,85]],"#2f8f5733",M2K.y)+yaz("12 tam kare",264,54,15)+yaz("8 yarım kare",264,80,15)+yaz("12 + 4 = 16",264,112,18,M2K.r)),
+ a3:()=>svg(zemin(M2z[1])+M2Y.kagit(20,35,6,4,25)+M2Y.sekil(20,35,25,M2Y.dik(6,4),"#ffe0a8",M2K.t)+[0,1,2,3].map(i=>yaz(6,95,53+i*25,15)).join("")+yaz("4 satır, 6 sütun",250,52,14)+yaz("6 + 6 + 6 + 6",250,80,15)+yaz("4 × 6 = 24",250,108,18,M2K.r)+yaz("birimkare",250,128,14)),
+ a4:()=>svg(zemin(M2z[3])+M2Y.kagit(8,14,14,5,21)+M2Y.sekil(8,14,21,M2Y.dik(6,1,1,2),"#d9c8f7",M2K.p)+M2Y.sekil(8,14,21,M2Y.dik(4,3,9,1),"#bfe5cc",M2K.y)+yaz("çevre 14, alan 6",98,140,14,M2K.p)+yaz("çevre 14, alan 12",236,140,14,M2K.y)+yaz("Çevreler aynı, alanlar farklı!",160,162,14,M2K.r)),
+ a5:()=>svg(zemin(M2z[4])+M2Y.kagit(20,45,5,3,26)+M2Y.sekil(20,45,26,M2Y.dik(5,3))+yaz("Çevre: 16 birim",238,60,15,M2K.m)+yaz("(kenarda yürü)",238,80,13)+yaz("Alan: 15 birimkare",238,112,15,M2K.r)+yaz("(içini kapla)",238,132,13)),
+ g6:()=>svg(zemin(M2z[1])+M2Y.ter((x,y)=>M2Y.agr(x,y,"1 kg",44,36),(x,y)=>M2Y.agr(x-22,y,"500 g",41,28,"#c8385a")+M2Y.agr(x+22,y,"500 g",41,28,"#c8385a"))),
+ g7:()=>svg(zemin(M2z[0])+[[1,"1 kg","1000 g"],[2,"yarım","500 g"],[4,"çeyrek","250 g"]].map(([n,a,b],i)=>M2Y.da(58+i*102,64,42,n,1,[M2K.m,M2K.t,M2K.y][i])+yaz(a,58+i*102,130,16)+yaz(b,58+i*102,154,17,M2K.r)).join("")),
+ g8:()=>svg(zemin(M2z[2])+M2Y.ter((x,y)=>emo("🍉",x,y-20,50),(x,y)=>M2Y.agr(x-24,y,"2 kg",40,40)+M2Y.agr(x+20,y,"250 g",40,26,"#2f8f57"))+yaz("2 kg 250 g",66,152,14,M2K.r)),
+ g9:()=>svg(zemin(M2z[4])+yaz("1 kg 50 g kaç gramdır?",160,32,18)+yaz("❌ 150 g",160,70,18,M2K.r)+yaz("✅ 1000 + 50 = 1050 g",160,110,19,M2K.y)+yaz("Kilogramı önce grama çevir.",160,146,14)),
+ q1:()=>svg(zemin(M2z[0])+[["🐘","fil","5 t"],["🚛","yüklü kamyon","20 t"],["🚢","gemi","binlerce t"]].map(([e,a,b],i)=>`<rect x="${8+i*103}" y="12" width="98" height="146" rx="12" fill="#fff"/>`+emo(e,57+i*103,60,48)+yaz(a,57+i*103,114,13)+yaz(b,57+i*103,142,17,M2K.r)).join("")),
+ q2:()=>svg(zemin(M2z[3])+[["💊","ilaç hapı","500 mg"],["🧂","tuz tanesi","1 mg'dan az"],["🪶","küçük tüy","20 mg"]].map(([e,a,b],i)=>`<rect x="${8+i*103}" y="12" width="98" height="146" rx="12" fill="#fff"/>`+emo(e,57+i*103,60,44)+yaz(a,57+i*103,114,13)+yaz(b,57+i*103,142,b.length>8?13:17,M2K.r)).join("")),
+ q3:()=>M2Y.mer([["1 t","1000 kg","× 1000"],["1 kg","1000 g","× 1000"],["1 g","1000 mg","× 1000"]],2),
+ q4:()=>svg(zemin(M2z[1])+emo("🚚",62,60,70)+yaz("3 t = 3000 kg taşır",206,40,16)+yaz("40 çuval × 50 kg",206,70,15)+yaz("= 2000 kg yük var",206,92,15)+yaz("3000 − 2000 = 1000 kg = 1 t",160,140,17,M2K.r)),
+ u1:()=>svg(zemin(M2z[0])+[["🥄","çay kaşığı","5 mL"],["🥛","su bardağı","200 mL"],["🧴","şampuan","400 mL"]].map(([e,a,b],i)=>`<rect x="${8+i*103}" y="12" width="98" height="146" rx="12" fill="#fff"/>`+emo(e,57+i*103,60,46)+yaz(a,57+i*103,114,13)+yaz(b,57+i*103,142,17,M2K.r)).join("")),
+ u2:()=>svg(zemin(M2z[2])+M2Y.kap(40,20,90,130,1000,1000,250,250,"#7cc3f0")+yaz("1 L = 1000 mL",240,46,17,M2K.r)+yaz("yarım L = 500 mL",240,82,14)+yaz("çeyrek L = 250 mL",240,112,14)),
+ u3:()=>svg(zemin(M2z[1])+[0,1,2,3,4,5].map(i=>`<path d="M${14+i*50} 22l5 44h28l5 -44" fill="#fff" stroke="#6b6780" stroke-width="2.5" stroke-linejoin="round"/><path d="M${15.5+i*50} 34l3.8 31h27.4l3.8 -31z" fill="#7cc3f0"/>`+yaz("200",33+i*50,84,13)).join("")+yaz("6 × 200 mL = 1200 mL",160,118,17)+yaz("1000 mL + 200 mL = 1 L 200 mL",160,148,16,M2K.r)),
+ u4:()=>svg(zemin(M2z[4])+yaz("2 L 50 mL kaç mililitredir?",160,32,17)+yaz("❌ 250 mL",160,70,18,M2K.r)+yaz("✅ 2000 + 50 = 2050 mL",160,110,19,M2K.y)+yaz("Litreyi önce mililitreye çevir.",160,146,14)),
+ u5:()=>svg(zemin(M2z[0])+emo("🚰",60,56,60)+yaz("Damlayan musluk",214,34,16)+yaz("1 saatte 500 mL",214,62,15)+yaz("4 saatte 2000 mL",214,88,15)+yaz("= 2 L su boşa gider!",214,116,16,M2K.r)+yaz("Musluğu iyice kapat.",160,152,15,M2K.y)),
+ o5:()=>svg(zemin(M2z[2])+`<path d="M30 84l6 52h40l6 -52" fill="#fff" stroke="#6b6780" stroke-width="3" stroke-linejoin="round"/><path d="M31.7 97l4.4 37.500h39.800l4.400 -37.500z" fill="#7cc3f0"/>`+yaz("200 mL",56,76,14)+yaz("bardak",56,157,14)+`<rect x="150" y="44" width="80" height="92" fill="#7cc3f0"/><path d="M150 18V136H230V18M230 40H252V104H230" fill="none" stroke="#6b6780" stroke-width="4" stroke-linejoin="round"/>`+[74.7,105.3].map(y=>M2Y.c(152,y,228,y,"#fff",2.5,'stroke-dasharray="6 5"')).join("")+[59,90,121].map((y,i)=>yaz((3-i)+". bardak",190,y+5,13)).join("")+yaz("sürahi",190,157,14)+yaz("yaklaşık",286,78,13,M2K.r)+yaz("600 mL",286,98,14,M2K.r)),
+ o6:()=>svg(zemin(M2z[1])+M2Y.kap(40,18,100,134,1000,700,100,200)+yaz("Uzun çizgiler",254,40,13)+yaz("200'er artıyor.",254,58,13)+yaz("Arada kısa",254,86,13)+yaz("çizgi: 100 mL",254,104,13)+yaz("Su: 700 mL",254,136,16,M2K.r)),
+ o7:()=>svg(zemin(M2z[3])+emo("🍋",50,52,50)+yaz("2 L su + 500 mL limon suyu",196,36,14)+yaz("4 bardak = 1 L",196,62,15)+yaz("8 bardak + 2 bardak = 10",196,94,15,M2K.r)+Array.from({length:10},(_,i)=>`<path d="M${28+i*27} 116l3 30h14l3 -30z" fill="#ffe58a" stroke="#6b6780" stroke-width="2"/>`).join(""))
+});
+// ---------- üreticiler: 6. ünite ----------
+Object.assign(URET,{
+ m2cetvel(){const a=Math.random()<.5?0:M2r(1,2),L=M2r(12,a?30:48);return {s:a?`Kalem cetvelin ${a} çizgisinden başlıyor. Uzunluğu kaç milimetredir?`:"Kalemin uzunluğu kaç milimetredir?",c:L,b:"mm",n:`${a?`Uç ${a*10+L} mm'de, başlangıç ${a*10} mm'de. ${a*10+L} − ${a*10} = ${L} mm.`:`${Math.floor(L/10)} cm${L%10?` ${L%10} mm`:""} = ${L} mm.`}`,i:a?"Kalem 0'dan başlamıyor. Başlangıcı çıkar.":"Her santimetrede 10 milimetre var. Küçük çizgileri say.",g:()=>svg(zemin(M2z[0],100)+M2Y.kalem(20+a*56,24,L*5.6,M2K.y)+M2Y.cet(20,40,5,56),320,100)}},
+ m2uzun(){return M2s([()=>{const a=M2r(2,30),b=M2r(1,9);return {s:`${a} cm ${b} mm kaç milimetredir?`,c:a*10+b,b:"mm",n:`${a} × 10 = ${a*10}, ${a*10} + ${b} = ${a*10+b}.`,i:"1 cm 10 mm'dir."}},()=>{const a=M2r(1,9),b=M2r(5,95);return {s:`${a} m ${b} cm kaç santimetredir?`,c:a*100+b,b:"cm",n:`${a} × 100 = ${a*100}, ${a*100} + ${b} = ${a*100+b}.`,i:"1 m 100 cm'dir."}},()=>{const a=M2r(2,9);return {s:`${a*1000} m kaç kilometredir?`.replace(a*1000,M2n(a*1000)),c:a,b:"km",n:`1000 m 1 km'dir. ${M2n(a*1000)} ÷ 1000 = ${a}.`,i:"Kaç tane 1000 m var?"}},()=>{const a=M2r(2,60);return {s:`${a*10} mm kaç santimetredir?`,c:a,b:"cm",n:`${a*10} ÷ 10 = ${a}.`,i:"Her 10 mm 1 cm eder."}},()=>{const a=M2r(1,8),b=M2r(1,9)*50;return {s:`${a} km ${b} m kaç metredir?`,c:a*1000+b,b:"m",n:`${a} × 1000 = ${M2n(a*1000)}, ${M2n(a*1000)} + ${b} = ${M2n(a*1000+b)}.`,i:"1 km 1000 m'dir."}}])()},
+ m2uzprob(){return M2s([()=>{const m=M2r(2,6),n=M2r(2,5),k=M2r(2,Math.floor((m*100-10)/n/5))*5;return {s:`${m} metre ipten ${k} cm'lik ${n} parça kesildi. Kaç santimetre ip kaldı?`,c:m*100-n*k,b:"cm",n:`${m} m = ${m*100} cm. ${n} × ${k} = ${n*k}. ${m*100} − ${n*k} = ${m*100-n*k}.`,i:"Önce metreyi santimetreye çevir."}},()=>{const n=M2r(4,9),k=M2r(3,9);return {s:`Üst üste konan ${n} kitabın her biri ${k} mm kalınlığında. Kitaplar toplam kaç milimetre yüksekliktedir?`,c:n*k,b:"mm",n:`${n} × ${k} = ${n*k}.`,i:"Her kitap aynı kalınlıkta."}},()=>{const b=M2r(120,145),f=M2r(4,20);return {s:`Kuzey'in boyu 1 m ${b-100} cm. İpek ondan ${f} cm kısa. İpek'in boyu kaç santimetredir?`,c:b-f,b:"cm",n:`1 m ${b-100} cm = ${b} cm. ${b} − ${f} = ${b-f}.`,i:"Önce Kuzey'in boyunu santimetreyle yaz."}}])()},
+ m2cevre(){const a=M2r(2,10),b=M2r(1,5),k=a===b;return {s:`Bu ${k?"karenin":"dikdörtgenin"} çevresi kaç birimdir?`,c:2*(a+b),b:"birim",n:k?`4 × ${a} = ${4*a}.`:`${a} + ${b} = ${a+b}, 2 × ${a+b} = ${2*(a+b)}.`,i:"Şeklin kenarında bir tur yürüdüğünü düşün. Dört kenarı da say.",g:()=>M2Y.kk(M2Y.dik(a,b,1,1),12,7,20,[],2,156)}},
+ m2kenbul(){if(Math.random()<.4){const a=M2r(3,25);return {s:`Çevresi ${4*a} cm olan karenin bir kenarı kaç santimetredir?`,c:a,b:"cm",n:`${4*a} ÷ 4 = ${a}.`,i:"Karenin dört kenarı eşittir.",g:()=>M2Y.bah(90,90,"?","")}}const b=M2r(2,12),a=b+M2r(1,12);return {s:`Çevresi ${2*(a+b)} cm olan dikdörtgenin uzun kenarı ${a} cm'dir. Kısa kenarı kaç santimetredir?`,c:b,b:"cm",n:`${2*(a+b)} ÷ 2 = ${a+b}. ${a+b} − ${a} = ${b}.`,i:"Çevrenin yarısı, bir uzun ve bir kısa kenarın toplamıdır.",g:()=>M2Y.bah(150,80,a+" cm","?","#d9c8f7")}},
+ m2lsek(){const L=[],h_=[M2r(2,4),M2r(1,4),M2r(1,3),M2r(1,2)].slice(0,M2r(3,4));h_.forEach((n,x)=>{for(let i=0;i<n;i++)L.push([x+1,4-i])});const c=M2Y.cevre(L);return {s:"Şeklin çevresi kaç birimdir? Bir karenin kenarı 1 birimdir.",c,b:"birim",n:`Kalın çizgi üstündeki birimleri tek tek sayınca ${c} çıkar.`,i:"Bir köşeyi işaretle, kalın çizgiyi izleyerek başladığın yere dön.",g:()=>M2Y.kk(L,8,6,25,[],0,166)}},
+ m2alan(){const a=M2r(2,10),b=M2r(2,6);return {s:"Boyalı bölgenin alanı kaç birimkaredir?",c:a*b,b:"birimkare",n:`${b} satır, her satırda ${a} kare: ${b} × ${a} = ${a*b}.`,i:"Bir satırdaki kareleri say, satır sayısıyla çarp.",g:()=>M2Y.kk(M2Y.dik(a,b,1,1),12,8,18,[],1,160,"#ffe0a8",M2K.t)}},
+ m2alanl(){const L=[];[0,1,2,3,4].forEach(x=>{const n=M2r(1,4),t=M2r(0,4-n);for(let i=0;i<n;i++)L.push([x+1,(x%2?t:4-n)+1+i-0])});return {s:"Boyalı karelerin toplam alanı kaç birimkaredir?",c:L.length,b:"birimkare",n:`Boyalı kareleri sütun sütun sayınca ${L.length} çıkar.`,i:"Saydığın sütunu parmağınla kapat, hiçbirini iki kez sayma.",g:()=>M2Y.kk(L,8,6,25,[],2,166,"#bfe5cc",M2K.y)}},
+ m2kg(){return M2s([()=>{const a=M2r(1,9),b=M2r(1,19)*50;return {s:`${a} kg ${b} g kaç gramdır?`,c:a*1000+b,b:"g",n:`${M2n(a*1000)} + ${b} = ${M2n(a*1000+b)}.`,i:"1 kg 1000 g'dır."}},()=>{const n=M2r(2,8);return {s:`${n} tane yarım kilogramlık paket toplam kaç gramdır?`,c:n*500,b:"g",n:`Yarım kilogram 500 g'dır. ${n} × 500 = ${M2n(n*500)}.`,i:"Yarım kilogram kaç gram?"}},()=>{const n=M2r(2,9);return {s:`${n} tane çeyrek kilogramlık paket toplam kaç gramdır?`,c:n*250,b:"g",n:`Çeyrek kilogram 250 g'dır. ${n} × 250 = ${M2n(n*250)}.`,i:"1000 g'ı 4 eş parçaya ayır."}},()=>{const a=M2r(1,3),b=M2s([100,200,250,500,750]);return {s:"Terazi dengede. Kavun kaç gramdır?",c:a*1000+b,b:"g",n:`${a} kg ${b} g = ${M2n(a*1000+b)} g.`,i:"Kilogramı grama çevir, öteki ağırlığı ekle.",g:()=>svg(zemin(M2z[2])+M2Y.ter((x,y)=>emo("🍈",x,y-20,48),(x,y)=>M2Y.agr(x-22,y,a+" kg",40,40)+M2Y.agr(x+22,y,b+" g",42,28,"#2f8f57")))}}])()},
+ m2ton(){return M2s([()=>{const a=M2r(1,9),b=M2r(1,9)*100;return {s:`${a} t ${b} kg kaç kilogramdır?`,c:a*1000+b,b:"kg",n:`${M2n(a*1000)} + ${b} = ${M2n(a*1000+b)}.`,i:"1 t 1000 kg'dır."}},()=>{const a=M2r(2,9);return {s:`${M2n(a*1000)} mg kaç gramdır?`,c:a,b:"g",n:`1000 mg 1 g'dır. ${M2n(a*1000)} ÷ 1000 = ${a}.`,i:"Kaç tane 1000 mg var?"}},()=>{const a=M2r(1,9),b=M2r(1,9)*50;return {s:`${a} g ${b} mg kaç miligramdır?`,c:a*1000+b,b:"mg",n:`${M2n(a*1000)} + ${b} = ${M2n(a*1000+b)}.`,i:"1 g 1000 mg'dır."}},()=>{const a=M2r(2,9);return {s:`${M2n(a*1000)} kg kaç tondur?`,c:a,b:"t",n:`${M2n(a*1000)} ÷ 1000 = ${a}.`,i:"1000 kg 1 t eder."}},()=>{const t=M2r(2,5),n=M2r(2,9),k=M2s([50,100,150]);return {s:`Kamyon ${t} t yük taşıyabiliyor. Her biri ${k} kg olan ${n} çuval yüklendi. Kaç kilogram daha yüklenebilir?`,c:t*1000-n*k,b:"kg",n:`${t} t = ${M2n(t*1000)} kg. ${n} × ${k} = ${M2n(n*k)}. ${M2n(t*1000)} − ${M2n(n*k)} = ${M2n(t*1000-n*k)}.`,i:"Önce tonu kilograma çevir."}}])()},
+ m2litre(){return M2s([()=>{const a=M2r(1,9),b=M2r(1,19)*50;return {s:`${a} L ${b} mL kaç mililitredir?`,c:a*1000+b,b:"mL",n:`${M2n(a*1000)} + ${b} = ${M2n(a*1000+b)}.`,i:"1 L 1000 mL'dir."}},()=>{const a=M2r(2,9);return {s:`${M2n(a*1000)} mL kaç litredir?`,c:a,b:"L",n:`${M2n(a*1000)} ÷ 1000 = ${a}.`,i:"Kaç tane 1000 mL var?"}},()=>{const L=M2r(1,3),k=M2r(1,4)*200,n=(L*1000+k)/200;return {s:`200 mL'lik ${n} bardak su, ${L} litreden kaç mililitre fazladır?`,c:k,b:"mL",n:`${n} × 200 = ${M2n(n*200)} mL = ${L} L ${k} mL.`,i:"Önce hepsini mililitreyle bul, sonra litreleri ayır."}}])()},
+ m2kapoku(){const [m,a,b]=M2s([[1000,100,200],[500,50,100],[2000,200,400]]),v=M2r(2,m/a-1)*a;return {s:"Kapta kaç mililitre su vardır?",c:v,b:"mL",n:`Her küçük çizgi ${a} mL. Su ${M2n(v)} mL çizgisinde.`,i:`Yazılı çizgiler ${b}'er artıyor. Aradaki kısa çizgi kaç olur?`,g:()=>svg(zemin(M2z[0])+M2Y.kap(100,18,100,138,m,v,a,b))}},
+ m2sivi(){return M2s([()=>{const L=M2r(1,4),b=M2s([200,250]),n=M2r(2,Math.min(6,L*1000/b-1));return {s:`${L} litrelik dolu sürahiden ${b} mL'lik ${n} bardak doldu. Sürahide kaç mililitre kaldı?`,c:L*1000-n*b,b:"mL",n:`${L} L = ${M2n(L*1000)} mL. ${n} × ${b} = ${M2n(n*b)}. ${M2n(L*1000)} − ${M2n(n*b)} = ${M2n(L*1000-n*b)}.`,i:"Önce litreyi mililitreye çevir."}},()=>{const L=M2r(2,6),b=M2s([200,250,500]);return {s:`${L} litre ayran ${b} mL'lik bardaklara doldurulacak. Kaç bardak dolar?`,c:L*1000/b,b:"bardak",n:`1 litreden ${1000/b} bardak çıkar. ${L} × ${1000/b} = ${L*1000/b}.`,i:`Önce 1 litreden kaç bardak çıktığını bul.`}},()=>{const m=M2r(2,9)*50,g=7,t=m*g;return {s:`Bir musluktan her gün ${m} mL su damlıyor. Bir haftada kaç mililitre su boşa gider?`,c:t,b:"mL",n:`1 hafta 7 gündür. 7 × ${m} = ${M2n(t)}.`,i:"Bir haftada kaç gün var?"}}])()}
+});
+const MAT_D2=[
+// ==================== 4. KESİRLER, ZAMAN VE VERİ ====================
+{id:"m4.1",k:"M.4.1.6.1",e:"🍕",t:"Bir bütünden fazlası",
+ kart:[
+ {v:()=>M2C.k1(),b:"Kesri okuyalım",t:"Payda, bütünün kaç eş parçaya ayrıldığını söyler. Pay, kaç parça aldığımızı söyler. 3/8 kesri burada \"sekizde üç\" diye okunur. Aynı kesir bölme anlatırken \"üç bölü sekiz\" diye okunur. Satır içinde 3/8 diye yazarız."},
+ {v:()=>M2C.k2(),b:"Basit kesir",t:"Payı paydasından küçük olan kesre basit kesir denir. 1/2, 2/3 ve 3/4 basit kesirdir. Basit kesir her zaman 1 bütünden azdır."},
+ {v:()=>M2C.k3(),b:"Bileşik kesir",t:"Her pizza 4 dilim olsun. 5 dilim yersen 5/4 pizza yemiş olursun. Payı paydasına eşit ya da paydasından büyük olan kesre bileşik kesir denir. 4/4 de bileşik kesirdir."},
+ {v:()=>M2C.k4(),b:"Tam sayılı kesir",t:"1 bütün pizzada 4 çeyrek vardır. 1 çeyrek daha eklersek 4 + 1 = 5 çeyrek, yani 5/4 olur. Bunu 1 tam 1/4 diye de yazarız. Doğal sayı ile basit kesirden oluşan bu gösterime tam sayılı kesir denir."},
+ {v:()=>M2C.k5(),b:"Sayı doğrusunda yeri",t:"Her bütün 4 eş parçaya ayrılmış. 3/4, 1'den önce gelir. 5/4 ise 1'i geçer. Dikkat: 0'dan başlayarak aralıkları say, çizgileri değil."}],
+ et:{tip:"grupla",y:"Kesri doğru kutuya koy.",g:["Basit kesir","Bileşik kesir","Tam sayılı kesir"],d:[["3/5",0,"3, 5'ten küçük. Bütünden az."],["9/4",1,"9, 4'ten büyük. Bütünü geçer."],["2 tam 1/3",2,"Yanında bir doğal sayı var."],["7/7",1,"Pay paydaya eşitse bileşik kesirdir."],["1/8",0,"Bütünün yalnız bir parçası alınmış."],["1 tam 3/4",2,"Yanında bir doğal sayı var."],["8/3",1,"8, 3'ten büyük."]]},
+ et2:{tip:"alistir",y:"Modele bak, payı bul.",u:["m2kesir","m2tam"],n:6},
+ q:[["Hangisi bileşik kesirdir?",["7/5","5/7","1/7"],"7, 5'ten büyüktür. Bu kesir bir bütünden fazlasını gösterir."],
+ ["9/9 kesri için hangisi doğrudur?",["Tam 1 bütündür","Bütünden azdır","9 bütündür"],"9 eş parçanın 9'u da alınmış. Bu, 1 bütün eder."],
+ ["2 tam 1/4 kesrini anlatan resimde kaç çeyrek boyalıdır?",["9","3","7"],"2 bütünde 8 çeyrek vardır. 1 çeyrek daha ekleyince 9 çeyrek olur."]],
+ oz:["Payda, bütünün kaç eş parçaya ayrıldığını, pay kaç parça alındığını gösterir.","Payı paydasından küçük kesir basit kesirdir.","Payı paydasına eşit ya da paydasından büyük kesir bileşik kesirdir.","Tam sayılı kesirde bir doğal sayı ile bir basit kesir yan yanadır: 5/4 ile 1 tam 1/4 aynı miktardır."],
+ kel:[["payda","Bütünün kaç eş parçaya ayrıldığını gösteren alttaki sayı"],["basit kesir","Payı paydasından küçük kesir"],["bileşik kesir","Payı paydasına eşit ya da paydasından büyük kesir"],["tam sayılı kesir","Bir doğal sayı ile bir basit kesirden oluşan gösterim"]],
+ ev:"Bir ekmeği ya da meyveyi eş parçalara ayırın. Tabağındaki parçaları önce kesirle söyle, sonra yaz. Bütünü geçen bir miktar da kurun."},
+
+{id:"m4.2",k:"M.4.1.6.2",e:"🍫",t:"Payda büyür, parça küçülür",
+ kart:[
+ {v:()=>M2C.b1(),b:"Birim kesir nedir?",t:"Payı 1 olan kesirlere birim kesir denir. Birim kesir, eş parçalardan yalnız birini gösterir. 1/2, 1/3, 1/4 ve 1/6 birer birim kesirdir."},
+ {v:()=>M2C.b2(),b:"Kaç kişi paylaşıyor?",t:"Aynı büyüklükte iki pasta var. Birini 4 kişi, ötekini 8 kişi eşit paylaşıyor. Az kişi paylaşınca dilim büyük olur. Bu yüzden 1/4, 1/8'den büyüktür."},
+ {v:()=>M2C.b3(),b:"Sıralayalım",t:"1/20, 1/5 ve 1/12 kesirlerini sıralayalım. En çok parçaya ayrılan bütünün parçası en küçüktür. Küçükten büyüğe sıra: 1/20, 1/12, 1/5."},
+ {v:()=>M2C.b4(),b:"Sık yapılan hata",t:"\"8, 4'ten büyük, öyleyse 1/8 de büyüktür.\" Hayır! Payda parça sayısını anlatır, parçanın boyunu değil. Karşılaştırırken bütünlerin aynı büyüklükte olduğuna da dikkat et."}],
+ et:{tip:"sirala",y:"Birim kesirleri büyükten küçüğe sırala.",d:["1/2","1/5","1/9","1/12","1/18"]},
+ et2:{tip:"alistir",y:"Büyük olan birim kesri bul.",u:["m2birim"],n:5},
+ q:[["Hangisi en büyük kesirdir?",["1/3","1/6","1/10"],"Üç kesirde de bir parça alınmış. En az parçaya ayrılan bütünün parçası en büyüktür."],
+ ["Hangisi birim kesirdir?",["1/15","15/1","5/15"],"Birim kesrin payı 1'dir."],
+ ["Aynı boydaki iki kurdeleden biri 7, öteki 11 eş parçaya kesildi. Hangi parça daha uzundur?",["7 parçaya kesilenin parçası","11 parçaya kesilenin parçası","İkisinin parçası eşittir"],"Az parçaya kesilen kurdelenin her parçası daha uzun olur."]],
+ oz:["Payı 1 olan kesirler birim kesirdir.","Birim kesirlerde payda büyüdükçe kesir küçülür.","Kesirleri karşılaştırırken bütünler aynı büyüklükte olmalıdır."],
+ kel:[["birim kesir","Payı 1 olan kesir"]],
+ ev:"Aynı boyda üç kâğıt şerit kes. Birini 2, birini 4, birini 8 eş parçaya katla. Alt alta koy ve birer parçalarını karşılaştır."},
+
+{id:"m4.3",k:"M.4.1.6.3",e:"🍓",t:"Çileklerin kaçı benim?",
+ kart:[
+ {v:()=>M2C.c1(),b:"Önce eş gruplar",t:"12 kurabiyenin 1/3 kadarını bulalım. Payda 3, öyleyse 12 kurabiyeyi 3 eş gruba ayırırız. Her grupta 4 kurabiye olur. 12'nin 1/3 kadarı 4'tür."},
+ {v:()=>M2C.c2(),b:"Pay 1'den büyükse",t:"12 çileğin 3/4 kadarı kaç çilektir? 4 eş gruba ayır: 12 ÷ 4 = 3. Pay 3, yani 3 grup alacağız: 3 × 3 = 9. Cevap 9 çilek."},
+ {v:()=>M2C.c3(),b:"Büyük sayılarda da aynı yol",t:"240 sayfalık kitabın 2/5 kadarını okudun. Tek tek saymaya gerek yok. 240 ÷ 5 = 48, bu bir parçadır. 48 × 2 = 96 sayfa okudun."},
+ {v:()=>M2C.c4(),b:"Yarı yolda kalma",t:"Çoğu çocuk paydaya böler ve durur. O zaman yalnız 1 parçayı bulmuş olur. Payı da kontrol et: Kaç parça isteniyor?"}],
+ et:{tip:"sirala",y:"350 sayısının 3/7 kadarını bulma adımlarını sırala.",d:["Payda 7, öyleyse 350 ÷ 7 yaz","Bir parçayı bul: 50","Pay 3, öyleyse 50 × 3 yaz","Sonucu söyle: 150"]},
+ et2:{tip:"alistir",y:"Sayının istenen kadarını bul.",u:["m2cokluk"],n:5},
+ q:[["24 kalemin 1/6 kadarı kaç kalemdir?",["4","6","18"],"24 ÷ 6 = 4. Bir grupta 4 kalem olur."],
+ {s:"40 bilyenin 3/8 kadarı kaç bilyedir?",c:15,b:"bilye",n:"40 ÷ 8 = 5, sonra 5 × 3 = 15.",i:"Önce 8 eş gruba ayır, sonra 3 grubu al."},
+ ["60 dakikanın 3/4 kadarını bulmak için ilk adım hangisidir?",["60'ı 4'e bölmek","60'ı 3'e bölmek","60'tan 4 çıkarmak"],"Payda 4 olduğu için önce 4 eş parçaya ayırırız."]],
+ oz:["Bir sayının kesir kadarını bulmak için sayıyı önce paydaya böleriz.","Çıkan sonuç bir parçadır. Pay kadar parça almak için pay ile çarparız.","Örnek: 12'nin 3/4 kadarı için 12 ÷ 4 = 3 ve 3 × 3 = 9."],
+ kel:[["eş grub","İçinde aynı sayıda nesne olan grup","eş grup"]],
+ ev:"Mutfakta 20 ya da 24 fasulye say. Önce 1/4, sonra 3/4 kadarını ayır. İşlemle de bulup karşılaştır."},
+
+{id:"m4.4",k:"M.4.1.6.4",e:"⚖️",t:"Hangi kesir daha büyük?",
+ kart:[
+ {v:()=>M2C.d1(),b:"Paydalar eşitse",t:"İki çikolata da 5 eş parçaya ayrılmış. Birinden 2, ötekinden 4 parça alınmış. Parçalar aynı boyda olduğu için payı büyük olan kesir büyüktür. 4/5, 2/5'ten büyüktür."},
+ {v:()=>M2C.d2(),b:"Üç kesri sıralayalım",t:"Küçüktür işaretinin sivri ucu küçük sayıya bakar. Paydaları 8 olan kesirlerde yalnız payları sıralarız: 1, 3, 7. Kesirler de aynı sırayla dizilir."},
+ {v:()=>M2C.d3(),b:"0, yarım ve bütün",t:"Kesir hangi durağa yakın? 1/6, 0'a yakındır. 3/6 tam yarımdır, çünkü 3, 6'nın yarısıdır. 5/6 ise bütüne çok yakındır, bir parçası eksiktir."},
+ {v:()=>M2C.d4(),b:"Karıştırma!",t:"Birim kesirlerde paydaya bakmıştık: 1/4, 1/9'dan büyüktü. Burada paydalar aynı, paylar farklı. Önce \"Ne aynı, ne farklı?\" diye sor, sonra karar ver."}],
+ et:{tip:"grupla",y:"Kesir hangisine daha yakın?",g:["0'a yakın","Tam yarım","1 bütüne yakın"],d:[["1/10",0,"10 parçanın yalnız 1'i alınmış."],["5/10",1,"10'un yarısı 5'tir."],["9/10",2,"Bütüne 1 parça kalmış."],["4/8",1,"8'in yarısı 4'tür."],["7/8",2,"Bütüne 1 parça kalmış."],["1/12",0,"12 parçanın yalnız 1'i alınmış."],["6/12",1,"12'nin yarısı 6'dır."]]},
+ et2:{tip:"alistir",y:"Üç kesri karşılaştır.",u:["m2enb"],n:5},
+ q:[["Hangi sıralama doğrudur?",["2/9 &lt; 5/9 &lt; 8/9","8/9 &lt; 5/9 &lt; 2/9","5/9 &lt; 2/9 &lt; 8/9"],"Paydalar aynı. Paylar küçükten büyüğe 2, 5, 8 diye dizilir."],
+ ["Hangisi yarımdan büyüktür?",["7/12","6/12","5/12"],"12'nin yarısı 6'dır. 6/12 tam yarım, 7/12 yarımdan fazladır."],
+ ["Defne parkurun 6/7 kadarını, Emir 4/7 kadarını, Nehir 5/7 kadarını koştu. En çok kim koştu?",["Defne","Emir","Nehir"],"Parçalar eş. En çok parçayı Defne koştu."]],
+ oz:["Paydaları eşit kesirlerde payı büyük olan kesir daha büyüktür.","Payı paydasının yarısı olan kesir tam yarımdır: 3/6, 4/8, 5/10.","Karşılaştırmada küçüktür ve büyüktür işaretlerinin sivri ucu küçük sayıya bakar."],
+ kel:[["yarım","İki eş parçadan biri"]],
+ ev:"Bir bardağı su ile doldururken dur. Bardak yarımdan az mı, çok mu, bütüne yakın mı? Tahminini büyüğüne açıkla."},
+
+{id:"m4.5",k:"M.4.1.7.1",e:"➕",t:"Eş parçaları topla, çıkar",
+ kart:[
+ {v:()=>M2C.e1(),b:"Toplama",t:"Pizzanın 2/8 kadarını sen, 3/8 kadarını arkadaşın aldı. Toplam 5 dilim aldınız, dilimler hâlâ sekizde birlik. Paylar toplanır, payda aynı kalır: 5/8."},
+ {v:()=>M2C.e2(),b:"Çıkarma",t:"Çikolatanın 5/6 kadarı duruyor. 2/6 kadarını yersen 3 parça kalır. Çıkarmada da paylar çıkarılır, payda aynı kalır: 3/6."},
+ {v:()=>M2C.e3(),b:"Hatayı gör",t:"Paydaları da toplarsan 5/16 çıkar. Bu yanlıştır, çünkü bütün hâlâ 8 eş parçadır, 16 parçaya ayrılmadı. Payda parçanın adıdır, toplanmaz."},
+ {v:()=>M2C.e4(),b:"Bütünden çıkarma",t:"1 bütünden 3/7 kadarını çıkaralım. Önce bütünü paydası 7 olan kesirle yaz: 1 = 7/7. Sonra çıkar: 7/7 − 3/7 = 4/7."},
+ {v:()=>svg(zemin(M2z[1])+M2Y.da(84,62,46,4,4,i=>i<3?M2K.t:M2K.m)+M2Y.da(204,62,46,4,1,M2K.m)+yaz("3/4 + 2/4 = 5/4",160,136,20)+yaz("= 1 tam 1/4",160,160,17,M2K.r)),b:"Sonuç bütünü geçerse",t:"3/4 ile 2/4 toplanınca 5/4 olur. Bu bir bileşik kesirdir. 4 çeyrek 1 bütün yapar, 1 çeyrek artar. Yani sonuç 1 tam 1/4'tür."}],
+ et:{tip:"doldur",y:"İşlemi tamamla.",d:[["3/10 + 4/10 = ___",["7/10","7/20","1/10"],"Payda parçanın adıdır, aynı kalır."],["8/9 − 5/9 = ___",["3/9","3/0","13/9"],"Yalnız payları çıkar."],["1 − 2/5 = ___",["3/5","1/5","2/5"],"1 bütünü 5/5 diye yaz."],["2/6 + 4/6 = ___",["1 bütün","6/12","2/6"],"Toplam 6/6 eder."],["5/8 + 4/8 = ___",["1 tam 1/8","9/16","1 tam 9/8"],"Paylar 9 eder. 8 parça 1 bütün yapar, kaç parça artar?"]]},
+ et2:{tip:"alistir",y:"Topla ya da çıkar, payı yaz.",u:["m2kestop"],n:6},
+ q:[["4/11 + 5/11 işleminin sonucu kaçtır?",["9/11","9/22","1/11"],"Paylar toplanır: 4 + 5 = 9. Payda 11 kalır."],
+ ["7/8 − 7/8 işleminin sonucu kaçtır?",["0","1","7/8"],"Olanın tamamını çıkarınca geriye hiçbir şey kalmaz."],
+ ["1 − 1/6 işleminin sonucu kaçtır?",["5/6","6/6","1/6"],"1 = 6/6. 6/6 − 1/6 = 5/6."]],
+ oz:["Paydaları eşit kesirler toplanırken paylar toplanır, payda aynı kalır.","Çıkarmada paylar çıkarılır, payda aynı kalır.","1 bütünü, işlemdeki paydayla yazarız: 1 = 7/7."],
+ kel:[["eş parça","Aynı büyüklükteki parçalardan her biri"],["bütün","Parçalara ayrılmamış, tamam olan şey"]],
+ ev:"Kareli kâğıda 10 karelik bir şerit çiz. Bir kısmını mavi, bir kısmını sarı boya. Boyadıklarını kesirle topla, boş kalanı çıkarmayla bul."},
+
+{id:"m4.6",k:"M.4.1.7.2",e:"🧩",t:"Kesirli problemler",
+ kart:[
+ {v:()=>M2C.f3(),b:"Dört adım",t:"Problemi çözmeden önce anla: Ne verilmiş, ne soruluyor? Sonra bir şerit çiz. Çizim hangi işlemi yapacağını gösterir. Çöz ve sonunda cevabın mantıklı mı diye kontrol et."},
+ {v:()=>M2C.f1(),b:"Çözelim",t:"Ela kitabının 2/9 kadarını pazartesi, 4/9 kadarını salı okudu. Geriye ne kaldı? Önce topla: 2/9 + 4/9 = 6/9. Sonra bütünden çıkar: 9/9 − 6/9 = 3/9."},
+ {v:()=>M2C.f2(),b:"Kesirden sayfaya",t:"Ela'nın kitabı 90 sayfa olsun. Kalan 3/9 kaç sayfadır? 90 ÷ 9 = 10, bir parça 10 sayfa. 3 × 10 = 30 sayfa kalmıştır. Problem üç adımda çözüldü."},
+ {v:()=>M2C.f4(),b:"Problemi sen kur",t:"3/8 + 2/8 için hikâye bul: Bütün ne olsun? Parçalar ne olsun? Örnek: Bir bahçenin 3/8 kadarına nane, 2/8 kadarına maydanoz ekildi. Ekili bölüm bahçenin kaçta kaçıdır?"}],
+ et:{tip:"sirala",y:"Problem: 40 kişilik sınıfın 3/8 kadarı satranç, 2/8 kadarı resim seçti. Gerisi müzik seçti. Müzik seçenleri bulma adımlarını sırala.",d:["Önce seçenleri topla: 3/8 + 2/8 = 5/8","Kalan kesri bul: 8/8 − 5/8 = 3/8","Kalan 3/8 için bir parçayı bul: 40 ÷ 8 = 5","Son olarak 3 parçayı bul: 5 × 3 = 15"]},
+ et2:{tip:"alistir",y:"Kalan bölümü bul.",u:["m2kalan"],n:4},
+ q:[["Sürahinin 7/10 kadarı doluydu. 3/10 kadarı içildi. Sürahinin kaçta kaçı dolu kaldı?",["4/10","10/10","4/20"],"İçilen kısım çıkarılır: 7/10 − 3/10 = 4/10."],
+ ["Bir ipin 2/6 kadarı kırmızı, 3/6 kadarı mavi, gerisi beyazdır. Beyaz bölüm ipin kaçta kaçıdır?",["1/6","5/6","5/12"],"2/6 + 3/6 = 5/6. 6/6 − 5/6 = 1/6."],
+ {s:"Bir otobüste 45 koltuk var. Koltukların 4/9 kadarı dolu, 1/9 kadarı ayrılmış, gerisi boştur. Kaç koltuk boştur?",c:20,b:"koltuk",n:"4/9 + 1/9 = 5/9. 9/9 − 5/9 = 4/9. 45 ÷ 9 = 5 ve 5 × 4 = 20.",i:"Önce boş bölümün kesrini bul, sonra 45'i 9'a böl."}],
+ oz:["Problemi önce anla, sonra şerit çiz, çöz ve kontrol et.","Kalanı bulmak için parçaları topla, sonra bütünden çıkar.","Kesrin kaç nesne ettiğini bulmak için nesne sayısını paydaya böl, pay ile çarp."],
+ kel:[["kontrol et","Cevabın soruya uyup uymadığına yeniden bak"]],
+ ev:"Bir gününü 8 eş parçaya ayır. Uyku, okul ve oyuna kaçar parça gidiyor? Kesirle yaz, kalan parçayı hesapla."},
+
+{id:"m4.7",k:"M.4.3.5.1",e:"⏱️",t:"Saniyeden yıla",
+ kart:[
+ {v:()=>M2C.g1(),b:"Saat ve dakika",t:"Yelkovan saatin çevresini bir kez dolaşınca 60 dakika geçer. Bu, 1 saattir. 2 saat 2 × 60 = 120 dakikadır. 180 dakika ise 180 ÷ 60 = 3 saattir."},
+ {v:()=>M2C.g2(),b:"Dakika ve saniye",t:"Bir dakikada 60 saniye vardır. 3 dakika 20 saniye kaç saniyedir? 3 × 60 = 180, 180 + 20 = 200 saniye. Saati \"sa.\", dakikayı \"dk.\", saniyeyi \"sn.\" diye kısaltırız."},
+ {v:()=>M2C.g3(),b:"Yıl, ay, hafta, gün",t:"1 yıl 12 aydır, yaklaşık 52 haftadır. 1 hafta 7 gündür. Ayların uzunluğu değişir: 30 ya da 31 gün olur, yalnız şubat daha kısadır. Sorularda ayı çoğunlukla 30 gün sayarız."},
+ {v:()=>M2C.g4(),b:"Artık yıl",t:"Bir yıl 365 gün sürer. Dört yılda bir şubat ayı 28 değil 29 gün çeker. 366 gün süren bu yıla artık yıl denir. 2028 bir artık yıldır."},
+ {v:()=>M2C.g5(),b:"Sık yapılan hata",t:"1 saat 30 dakika, 130 dakika değildir. Saati önce dakikaya çevir: 1 saat 60 dakikadır. Sonra 30 dakikayı ekle. Toplam 90 dakika olur."}],
+ et:{tip:"esle",y:"Eşit süreleri eşleştir.",d:[["2 saat","120 dakika"],["2 dakika 10 saniye","130 saniye"],["3 hafta","21 gün"],["2 yıl","24 ay"],["Artık yıl","366 gün"]]},
+ et2:{tip:"alistir",y:"Birimi çevir.",u:["m2zaman"],n:6},
+ q:[["4 dakika kaç saniyedir?",["240","64","400"],"1 dakika 60 saniyedir. 4 × 60 = 240."],
+ ["Hangisi en uzun süredir?",["2 saat","100 dakika","1 saat 50 dakika"],"2 saat 120 dakikadır. 1 saat 50 dakika 110 dakikadır."],
+ ["Artık yıl olan 2028'de şubat ayı kaç gündür?",["29","28","30"],"Artık yılda şubat bir gün uzar."]],
+ oz:["1 saat 60 dakika, 1 dakika 60 saniyedir.","1 yıl 12 ay ve yaklaşık 52 hafta, 1 hafta 7 gündür.","Artık yıl 366 gündür, şubat ayı 29 gün çeker."],
+ kel:[["artık yıl","Şubatın 29 gün çektiği, 366 günlük yıl"],["saniye","Dakikanın 60 eş parçasından biri"]],
+ ev:"Gözünü kapat, 1 dakika geçti sanınca aç. Büyüğün saatten baksın. Kaç saniye yanıldın? Bir daha dene."},
+
+{id:"m4.8",k:"M.4.3.5.2",e:"🕒",t:"Zamanı planla",
+ kart:[
+ {v:()=>M2C.h1(),b:"Tam saate zıpla",t:"Tiyatro 15.40'ta başladı, 17.10'da bitti. Önce 16.00'ya zıpla: 20 dakika. 17.00'ye kadar 60 dakika. Sonra 10 dakika daha. Toplam 90 dakika, yani 1 saat 30 dakika."},
+ {v:()=>M2C.h3(),b:"Saat onluk sayı değildir",t:"17.10'dan 15.40'ı düz çıkarma gibi yaparsan yanılırsın. Dakikalar yetmeyince 1 saat bozulur, 60 dakika gelir: 16 saat 70 dakika. Sonra çıkar: 1 saat 30 dakika."},
+ {v:()=>M2C.h2(),b:"Akşam planı",t:"Mert saat 18.00'de ödeve başladı. 40 dakika ödev, 15 dakika ara, 35 dakika oyun planladı. Toplam 90 dakika eder. Planı 19.30'da biter. Önemli işi başa koydu, dinlenmeyi unutmadı."},
+ {v:()=>M2C.h4(),b:"Problem kuralım",t:"Bir zaman probleminde üç bilgi vardır: başlangıç, süre ve bitiş. İkisini ver, üçüncüsünü sor. Örnek: Film 8.15'te başladı, 9.05'te bitti. Kaç dakika sürdü? Çözüm: 45 + 5 = 50 dakika."}],
+ et:{tip:"sirala",y:"Saat 9.35'ten 11.05'e kadar geçen süreyi bulma adımlarını sırala.",d:["9.35'ten 10.00'a: 25 dakika","10.00'dan 11.00'e: 60 dakika","11.00'den 11.05'e: 5 dakika","25 + 60 + 5 = 90 dakika","90 dakika = 1 saat 30 dakika"]},
+ et2:{tip:"alistir",y:"Geçen süreyi bul.",u:["m2sure"],n:4},
+ q:[["Maç 14.50'de başladı ve 40 dakika sürdü. Kaçta bitti?",["15.30","14.90","15.40"],"10 dakika sonra 15.00 olur. Geriye 30 dakika kalır: 15.30."],
+ ["Servis 8.10'da geliyor. Hazırlanman 45 dakika sürüyor. En geç kaçta kalkmalısın?",["7.25","7.35","7.65"],"8.10'dan 10 dakika geri: 8.00. 35 dakika daha geri: 7.25."],
+ {s:"Yusuf her gün 25 dakika kitap okuyor. 1 haftada toplam kaç dakika okur?",c:175,b:"dk.",n:"1 hafta 7 gündür. 7 × 25 = 175.",i:"Bir haftada kaç gün var?"}],
+ oz:["Geçen süreyi bulurken önce bir sonraki tam saate kadar sayarız.","Dakikalar yetmeyince 1 saat bozarız, 60 dakika gelir.","Zamanı iyi kullanmak için işlerin süresini önceden tahmin edip plan yaparız."],
+ kel:[["başlangıç","İşin başladığı an"],["süre","İki an arasında geçen zaman"]],
+ ev:"Yarın akşam için üç işlik bir plan yapın. Her işin süresini tahmin et, sonra saatle ölç. Tahminin ne kadar tuttu?"},
+
+{id:"m4.9",k:"M.4.4.1.1",e:"📊",t:"Sütunlar ne anlatıyor?",
+ kart:[
+ {v:()=>M2C.i1(),b:"Grafiği tanı",t:"Sütun grafiği, sayıları sütunların boyuyla gösterir. Başlık konuyu söyler. Alttaki çizgide meyveler, soldaki çizgide öğrenci sayısı yazar. En uzun sütun çilek: En çok o seviliyor."},
+ {v:()=>M2C.i2(),b:"Çizgiler kaçar artıyor?",t:"Soldaki sayılara bak: 0, 5, 10, 15... Çizgiler 5'er artıyor. Şubat sütunu 5. çizgide ama değeri 5 değil 25'tir. Okumadan önce artışı bul."},
+ {v:()=>M2C.i3(),b:"Karşılaştır, yorumla",t:"Mert 70 litre, Ada 40 litre su harcamış. Aradaki fark 30 litredir. Grafik \"ne kadar\" sorusunu yanıtlar. \"Neden\" sorusunu yanıtlamaz, onu Mert'e sorup öğreniriz."},
+ {v:()=>M2G.kitap(),b:"Tahmin et",t:"Ocaktan şubata sayı arttı, martta biraz azaldı, nisanda en yükseğe çıktı. Mayısta kaç kitap okunur? Kesin bilemeyiz. Ama önceki sayılara bakıp \"25 ile 35 arası olabilir\" diye tahmin ederiz."}],
+ et:{tip:"alistir",y:"Grafiği oku.",u:["m2grafik"],n:5},
+ et2:{tip:"doldur",y:"Grafiğe bakıp cümleyi tamamla.",d:[[M2G.meyve()+"Çilek seçenler, üzüm seçenlerden ___ kişi fazladır.",["6","3","10"],"10 − 4 işlemini yap."],[M2G.su()+"60 litre su harcayan çocuk ___.",["Can","Elif","Mert"],"60 çizgisine değen sütunu bul."],[M2G.kitap()+"Okunan kitap sayısı bir önceki aya göre yalnız ___ ayında azaldı.",["mart","şubat","nisan"],"Sütun hangi ayda bir öncekinden kısa?"]]},
+ q:[["Hangi meyveyi seçenler, elmayı seçenlerden daha azdır?",["Üzüm","Muz","Çilek"],"Elma 6, üzüm 4. Üzüm sütunu elmadan kısadır.",1,0,()=>M2G.meyve()],
+ {s:"Grafiğe göre mart ve nisan aylarında toplam kaç kitap okunmuş?",c:50,b:"kitap",n:"Mart 20, nisan 30. 20 + 30 = 50.",i:"Çizgiler 5'er artıyor.",g:()=>M2G.kitap()},
+ ["Bu grafiğe bakarak hangisini kesin olarak söyleyebiliriz?",["Elif, Ada'dan çok su harcamış","Mert her gün banyo yapmış","Can yarın daha az su harcar"],"Grafik yalnız harcanan su miktarını gösterir. Nedenini ve geleceği göstermez.",2,0,()=>M2G.su()]],
+ oz:["Sütun grafiğinde sütunun boyu miktarı gösterir.","Okumaya başlamadan önce soldaki sayıların kaçar arttığına bakarız.","Grafikten karşılaştırma ve tahmin yapabiliriz ama nedenleri grafik göstermez."],
+ kel:[["sütun grafiği","Sayıları sütunların boyuyla gösteren çizim"],["başlık","Grafiğin konusunu söyleyen yazı"]],
+ ev:"Haberlerde, dergide ya da bir faturada sütun grafiği bul. Çizgiler kaçar artıyor? En uzun sütun neyi gösteriyor?"},
+
+{id:"m4.10",k:"M.4.4.1.2",e:"✏️",t:"Kendi grafiğini çiz",
+ kart:[
+ {v:()=>M2C.j1(),b:"Çetele tutmak",t:"Saydığın her şey için bir çizgi çek. Beşinci çizgiyi öteki dördünün üstünden geçir. Böylece beşer beşer sayarsın: 5, 10, 11, 12, 13."},
+ {v:()=>M2C.j2(),b:"Sıklık tablosu",t:"25 öğrenciye \"En sevdiğin hayvan hangisi?\" diye sorduk. Çeteleyi sayıp yanına yazdık. Bu sayıya sıklık denir. Kontrol: 9 + 7 + 4 + 5 = 25. Kimseyi atlamamışız."},
+ {v:()=>M2C.j3(),b:"Kareleri boya",t:"Kareli kâğıtta her hayvana bir sütun ayır. Her öğrenci için alttan başlayarak bir kare boya. Sütunlar arasında boşluk bırak, hepsi aynı genişlikte olsun."},
+ {v:()=>M2C.j4(),b:"Grafiği bitir",t:"Başlığı yaz. Alttaki çizgiye hayvanları, soldaki çizgiye sayıları yaz. Sayılar 0'dan başlasın ve hep eşit artsın. Sayılar büyükse 2'şer, 5'er ya da 10'ar artırabilirsin."}],
+ et:{tip:"sirala",y:"Sütun grafiği hazırlama adımlarını sırala.",d:["Bir araştırma sorusu seç","Cevapları çeteleyle topla","Sıklık tablosunu doldur","Yatay ve dikey çizgileri çizip adlandır","Sütunları çiz","Grafiği oku ve yorumla"]},
+ et2:{tip:"alistir",y:"Çeteleyi say.",u:["m2cetele"],n:5},
+ q:[["Çetelede üstü çizili dört çizgi kaçı gösterir?",["5","4","1"],"Dört dik çizgi ve üstlerinden geçen beşinci çizgi, toplam 5 eder."],
+ ["Grafik çizerken hangisi yanlıştır?",["Sütunları farklı genişlikte çizmek","Soldaki sayıları 0'dan başlatmak","Grafiğe başlık yazmak"],"Sütunlar aynı genişlikte olmalı. Yalnız boyları değişir."],
+ ["Verilerin 20, 35, 50 ve 15. Soldaki çizgide sayılar kaçar artarsa bütün sütunlar tam bir çizgide biter?",["5'er","10'ar","20'şer"],"20, 35, 50 ve 15 beşer sayarken karşımıza çıkar. Onar sayarken 35 ve 15 çıkmaz."]],
+ oz:["Önce veriyi çeteleyle toplar, sıklık tablosuna yazarız.","Grafikte başlık, yatay ve dikey çizginin adı mutlaka olmalıdır.","Sütunlar aynı genişlikte olur, sayılar 0'dan başlayıp eşit aralıklarla artar."],
+ kel:[["çetele","Sayarken her nesne için çekilen çizgi"],["sıklık","Bir cevabın kaç kez geçtiği"]],
+ ev:"Pencereden 10 dakika bak. Geçen insan, bisiklet, araba ve kuşları çeteleyle say. Kareli kâğıda sütun grafiğini çiz."},
+
+{id:"m4.11",k:"M.4.4.1.3, M.4.4.1.4",e:"🌳",t:"Veriyi en iyi nasıl gösteririm?",
+ kart:[
+ {v:()=>M2C.l1(),b:"Şekil grafiği",t:"Her simit resmi 10 simidi gösteriyor. Salı günü 6 resim var: 6 × 10 = 60 simit satılmış. Önce alttaki açıklamayı oku, yoksa 60 yerine 6 dersin."},
+ {v:()=>M2C.l2(),b:"Yatay sütun grafiği",t:"Sütunlar yana da yatabilir. Adlar solda, sayılar altta yazar. Uzun adlar buraya rahat sığar. Sıralaması olan verilerde birinciyi ve sonuncuyu bir bakışta görürsün: Duru birinci."},
+ {v:()=>M2C.l3(),b:"Ağaç şeması",t:"2 alt giysi ve 3 tişörtle kaç farklı kıyafet olur? Ağaç şeması bütün eşleşmeleri dallarla gösterir. Uçları say: 6. Hiçbiri unutulmaz, hiçbiri iki kez sayılmaz."},
+ {v:()=>M2C.l4(),b:"Grafikle tasarruf",t:"Sütunlar para birikiminin gününü ve miktarını gösteriyor. Toplam 10 + 0 + 20 + 5 + 15 = 50 lira. Salı günü hiç para atılmamış. Grafik, alışkanlığını görmene ve plan yapmana yardım eder."},
+ {v:()=>svg(zemin("#fff")+`<rect x="14" y="12" width="292" height="34" fill="#ece6fb"/>`+[["",60],["Kız",140],["Erkek",212],["Toplam",274]].map(([t,x])=>yaz(t,x,35,15)).join("")+[["Yürüyerek",7,5,12],["Servisle",6,8,14]].map((r,i)=>r.map((t,j)=>yaz(t,[62,140,212,274][j],72+i*36,j?17:14,j===3?M2K.r:M2K.k)).join("")).join("")+[12,46,82,118].map(y=>M2Y.c(14,y,306,y,"#cfc4e8",2)).join("")+[14,108,176,242,306].map(x=>M2Y.c(x,12,x,118,"#cfc4e8",2)).join("")+yaz("Sınıfta 12 + 14 = 26 öğrenci var.",160,150,16)),b:"İki özellikli tablo",t:"Bu tabloda iki özellik birlikte duruyor: okula geliş yolu ve öğrencinin kız ya da erkek olması. Servisle gelen kızları bulmak için satırla sütunun kesiştiği yere bak: 6."}],
+ et:{tip:"esle",y:"Veriye en uygun gösterimi bul.",d:[["Kişi sayısını tek tek sayarken","Çetele"],["Menüdeki bütün eşleşmeleri bulmak için","Ağaç şeması"],["Sınıfların kitap sayısını karşılaştırırken","Sütun grafiği"],["Ders programını göstermek için","Tablo"]]},
+ et2:{tip:"alistir",y:"Şekil grafiğini oku.",u:["m2sekil"],n:4},
+ q:[["2 çeşit çorba ve 4 çeşit yemekten birer tane seçilecek. Ağaç şemasında kaç uç olur?",["8","6","4"],"Her çorba 4 yemekle eşleşir. 2 × 4 = 8."],
+ {s:"Grafiğe göre Zeynep, Kerem'den kaç santimetre daha uzağa atlamıştır?",c:60,b:"cm",n:"Zeynep 180, Kerem 120. 180 − 120 = 60.",i:"Sayılar altta yazıyor ve 30'ar artıyor.",g:()=>M2C.l2()},
+ ["Hangi soruyla sınıfında veri toplayabilirsin?",["Okula nasıl geliyorsun?","Bir hafta kaç gündür?","5 ile 3'ün toplamı kaçtır?"],"Veri toplama sorusunun herkeste farklı olabilecek cevapları vardır. Ötekilerin tek cevabı var."]],
+ oz:["Veriyi tablo, çetele, şekil grafiği, yatay ya da dikey sütun grafiği ve ağaç şemasıyla gösterebiliriz.","Şekil grafiğinde her resmin kaçı gösterdiğine önce bakarız.","Karşılaştırma için sütun grafiği, bütün eşleşmeleri bulmak için ağaç şeması uygundur."],
+ kel:[["ağaç şeması","Bütün eşleşmeleri dallarla gösteren çizim"],["veri","Araştırırken topladığımız bilgi"]],
+ ev:"Bir hafta boyunca evde harcanan ya da biriktirilen parayı yaz. Tablo mu, sütun grafiği mi daha iyi anlatır? Seç, çiz ve nedenini söyle."},
+// ==================== 5. GEOMETRİ ====================
+{id:"m5.1",k:"M.4.2.1.1, M.4.2.1.2",e:"🔤",t:"Şekillerin de adı var",
+ kart:[
+ {v:()=>M2C.m1(),b:"Üçgeni adlandır",t:"Köşeleri büyük harflerle adlandırırız. Bu, ABC üçgenidir. Köşeleri A, B ve C'dir. Her kenar iki köşenin arasındadır, adını da onlardan alır: AB, BC ve CA kenarları."},
+ {v:()=>M2C.m2(),b:"Kare ve dikdörtgen",t:"Dörtgeni adlandırırken köşeleri sırayla dolaşırız. ABCD karesinin kenarları AB, BC, CD ve DA'dır. KLMN dikdörtgeninin kenarları KL, LM, MN ve NK'dir."},
+ {v:()=>M2C.m3(),b:"Karenin kenarları",t:"Karenin dört kenarı da eşit uzunluktadır. Bir kenarı 4 cm ise hepsi 4 cm'dir. Bir kenarı bilmek yeter, ötekileri ölçmen gerekmez."},
+ {v:()=>M2C.m4(),b:"Dikdörtgenin kenarları",t:"Dikdörtgenin karşılıklı kenarları eşittir. Uzun kenar 8 cm ise karşısındaki de 8 cm olur. Kısa kenar 4 cm ise karşısındaki de 4 cm olur."},
+ {v:()=>M2C.m5(),b:"Harf atlarsan",t:"ABCD karesinde A ile C yan yana değildir. Bu yüzden AC bir kenar değildir. Kenar adı yazarken köşelerin komşu olduğuna bak. AB ile BA ise aynı kenardır."}],
+ et:{tip:"sec",y:"KLMN dikdörtgeninin kenarlarını seç.",d:[["KL",1],["LM",1],["KM",0,"K ile M karşı köşelerdir, komşu değildir."],["MN",1],["LN",0,"L ile N karşı köşelerdir, komşu değildir."],["NK",1]]},
+ et2:{tip:"alistir",y:"Kenar uzunluğunu bul.",u:["m2kenar"],n:5},
+ q:[["DEF üçgeninin kenarları hangileridir?",["DE, EF, FD","D, E, F","DE, EF, DEF"],"Kenar adı iki köşenin harfiyle yazılır. D, E ve F ise köşelerdir."],
+ ["PRST dikdörtgeninde PR kenarı 9 cm'dir. Hangi kenar kesinlikle 9 cm'dir?",["ST","RS","TP"],"PR'nin karşısındaki kenar ST'dir. Karşılıklı kenarlar eşittir."],
+ ["Hangisi hem kare hem dikdörtgen için doğrudur?",["Karşılıklı kenarları eşittir","Dört kenarı da eşittir","Üç köşesi vardır"],"Dört kenarın eşit olması yalnız karede kesindir. İkisinin de dört köşesi vardır."]],
+ oz:["Köşeler büyük harfle, kenarlar iki köşenin harfiyle adlandırılır.","Şeklin adını yazarken köşeleri sırayla dolaşırız.","Karenin dört kenarı eşittir. Dikdörtgenin karşılıklı kenarları eşittir."],
+ kel:[["köşe","İki kenarın birleştiği nokta"],["kenar","Şekli sınırlayan düz çizgi parçası"],["karşılıklı","Karşı karşıya duran"]],
+ ev:"Evde kare ve dikdörtgen eşyalar bulun. Köşelerine harf yazılı kâğıtlar yapıştır, bütün kenarların adını sırayla söyle."},
+
+{id:"m5.2",k:"M.4.2.1.3",e:"🔺",t:"Üç üçgen, üç ad",
+ kart:[
+ {v:()=>M2C.n1(),b:"Kenarlarını ölç",t:"Üçgenleri kenar uzunluklarına göre üçe ayırırız: eşkenar, ikizkenar ve çeşitkenar. Adını bulmak için cetvelle üç kenarı ölç, sonra kaçının eşit olduğuna bak."},
+ {v:()=>M2C.n2(),b:"Eşkenar üçgen",t:"Üç kenarı da eşit olan üçgene eşkenar üçgen denir. Bu üçgenin her kenarı 6 cm. \"Eş\" sözcüğü sana üç kenarın da aynı olduğunu hatırlatsın."},
+ {v:()=>M2C.n3(),b:"İkizkenar üçgen",t:"İki kenarı eşit olan üçgene ikizkenar üçgen denir. İkizler gibi iki eş kenarı vardır. Bu üçgende 7 cm'lik iki kenar eş, 5 cm'lik kenar farklıdır."},
+ {v:()=>M2C.n4(),b:"Çeşitkenar üçgen",t:"Üç kenarının uzunluğu da birbirinden farklı olan üçgene çeşitkenar üçgen denir. Kenarlar çeşit çeşittir: 5 cm, 6 cm ve 7 cm."},
+ {v:()=>M2C.n5(),b:"Duruşuna aldanma",t:"Üçgen yan yatsa da ters dursa da kenarları değişmez. Adını duruşu değil, kenar uzunlukları belirler. Gözüne güvenme, ölç."}],
+ et:{tip:"grupla",y:"Kenar uzunluklarına göre üçgenin adını bul.",g:["Eşkenar","İkizkenar","Çeşitkenar"],d:[["4 cm, 4 cm, 4 cm",0,"Üç kenar da aynı."],["5 cm, 5 cm, 8 cm",1,"5 cm'lik iki kenar var."],["3 cm, 4 cm, 5 cm",2,"Üçü de farklı."],["9 cm, 6 cm, 9 cm",1,"9 cm'lik iki kenar var."],["10 cm, 10 cm, 10 cm",0,"Üç kenar da aynı."],["7 cm, 8 cm, 10 cm",2,"Üçü de farklı."]]},
+ et2:{tip:"doldur",y:"Üçgene bak, adını bul.",d:[[svg(zemin("#fff",130)+M2Y.ucg(120,104,5,5,5,17,["5 cm","5 cm","5 cm"]),320,130)+"Bu bir ___ üçgendir.",["eşkenar","ikizkenar","çeşitkenar"],"Kaç kenar eşit? Hepsini oku."],[svg(zemin("#fff",130)+M2Y.ucg(105,104,8,5,5,14,["8 cm","5 cm","5 cm"],0,"#ffe0a8"),320,130)+"Bu geniş üçgen ___ üçgendir.",["ikizkenar","eşkenar","çeşitkenar"],"5 cm'lik kaç kenar var?"],[svg(zemin("#fff",130)+M2Y.ucg(110,104,7,4,6,16,["7 cm","4 cm","6 cm"],0,"#bfe5cc"),320,130)+"Kenarları 7, 4 ve 6 cm olan üçgen ___ üçgendir.",["çeşitkenar","ikizkenar","eşkenar"],"Eşit olan iki kenar var mı?"]]},
+ q:[["Kenarları 6 cm, 6 cm ve 9 cm olan üçgenin adı nedir?",["İkizkenar üçgen","Eşkenar üçgen","Çeşitkenar üçgen"],"İki kenarı eşit, 6 cm. Üçüncüsü farklı."],
+ {s:"Eşkenar üçgenin iki kenarının toplamı 14 cm'dir. Bir kenarı kaç santimetredir?",c:7,b:"cm",n:"Kenarlar eşit olduğu için 14 ÷ 2 = 7.",i:"Bu iki kenar birbirine eşit."},
+ ["Bir üçgeni ters çevirirsek hangisi değişir?",["Yalnız duruşu","Kenar uzunlukları","Eşit kenar sayısı"],"Çevirmek kenarları uzatmaz ya da kısaltmaz. Üçgenin adı da aynı kalır."]],
+ oz:["Eşkenar üçgenin üç kenarı eşittir.","İkizkenar üçgenin iki kenarı eşittir.","Çeşitkenar üçgenin üç kenarı da farklı uzunluktadır.","Üçgenin duruşu adını değiştirmez."],
+ kel:[["eşkenar","Bütün kenarları eşit"],["ikizkenar","İki kenarı eşit"],["çeşitkenar","Kenarlarının hepsi farklı uzunlukta"]],
+ ev:"Pipetleri ya da çubukları kesip üç tür üçgeni yap. Uçlarını oyun hamuruyla birleştir. Kenarları ölçüp üstüne yaz."},
+
+{id:"m5.3",k:"M.4.2.1.4",e:"📦",t:"Açılan küp",
+ kart:[
+ {v:()=>M2C.o1(),b:"Küpü hatırla",t:"Küpün 6 yüzü, 12 ayrıtı ve 8 köşesi vardır. Yüzlerinin hepsi birbirine eş karedir. Zar ve küp şeker küpe örnektir."},
+ {v:()=>M2C.o2(),b:"Kutuyu açalım",t:"Küp biçimindeki kutuyu kenarlarından kesip yere serersen 6 kareli bir şekil elde edersin. Buna küpün açınımı denir. Yeniden katlayınca yine küp olur."},
+ {v:()=>M2C.o3(),b:"Karşı yüzü bul",t:"Yan yana sıralanan karelerde bir kare atla. 2'nin karşısı 4, 3'ün karşısı 5 olur. Kalan 1 ile 6 da karşı karşıya gelir. Komşu kareler asla karşılıklı olmaz."},
+ {v:()=>M2C.o4(),b:"Her 6 kare küp olmaz",t:"6 kare bir araya gelince her zaman küp olmaz. Altısı bir sırada ise katlayınca bazı yüzler üst üste biner, üstü ve altı açık kalır. Emin değilsen kâğıttan kesip dene."}],
+ et:{tip:"alistir",y:"Karşı yüzü bul.",u:["m2net"],n:5},
+ et2:{tip:"doldur",y:"Katlayınca ne olur?",d:[[svg(zemin("#fff",140)+M2Y.net(M2N.ze,160,70,40),320,140)+"Bu şekil katlanınca küp ___.",["olur","olmaz"],"Dört kare bir sırada, birer kare iki yanda."],[svg(zemin("#fff",110)+M2Y.net(M2N.iki,160,55,40),320,110)+"Bu iki sıralı şekil katlanınca küp ___.",["olmaz","olur"],"Dört kare bir köşede buluşuyor. Orası katlanır mı?"],[svg(zemin("#fff",140)+M2Y.net(M2N.mer,160,70,40),320,140)+"Bu merdiven biçimli şekil katlanınca küp ___.",["olur","olmaz"],"Yüzleri tek tek katladığını düşün. Üst üste binen var mı?"],[svg(zemin("#fff",140)+M2Y.net(M2N.kose,160,70,40),320,140)+"Üstteki iki karesi yan yana olan bu şekil küp ___.",["olmaz","olur"],"Üstteki iki kare de küpün üstünü kapatmaya çalışır."]]},
+ q:[["Bir küpün açınımında kaç kare vardır?",["6","4","12"],"Her kare küpün bir yüzüdür. Küpün 6 yüzü var."],
+ ["Açınımda yan yana duran iki kare için hangisi doğrudur?",["Küpte komşu yüzlerdir","Küpte karşılıklı yüzlerdir","Küpte üst üste binerler"],"Ortak kenarlarından katlanırlar, bu yüzden küpte de komşudurlar."],
+ {s:"Bu açınım küp yapılınca 6 numaralı yüzün karşısına kaç gelir?",c:4,n:"2, 4, 5 ve 6 bir sırada. 6'dan bir kare atlayınca 4'e geliriz.",i:"Aynı sırada bir kare atla.",g:()=>svg(zemin(M2z[1],150)+M2Y.net(M2N.te,160,75,44,[1,2,3,4,5,6]),320,150)}],
+ oz:["Küpün 6 eş yüzü vardır, açınımı 6 kareden oluşur.","Açınımda ortak kenarı olan kareler küpte komşu olur.","6 karenin her dizilişi küp oluşturmaz."],
+ kel:[["açınım","Bir cismin kesilip düz bir yüzeye serilmiş hâli"],["ayrıt","Küpün iki yüzünün birleştiği çizgi"]],
+ ev:"Kareli kartona 6 kareli iki farklı açınım çiz, kes, katla. Küpün 11 farklı açınımı var. Kaç tanesini bulabilirsin?"},
+
+{id:"m5.4",k:"M.4.2.1.5",e:"🧊",t:"Küplerle kur",
+ kart:[
+ {v:()=>M2C.p1(),b:"Eş küpler",t:"Bu çizimlerde eş küpler köşesinden görünür. Bir küpün üstünü, solunu ve sağını aynı anda görürsün. Çizime bakıp aynı yapıyı gerçek küplerle kurabilirsin."},
+ {v:()=>M2C.p2(),b:"Kat kat say",t:"Yapıyı kurarken alttan başla. Alt katta 4 küp yan yana ve arka arkaya duruyor. Üst katta arka köşede 1 küp var. 4 + 1 = 5 küp gerekir."},
+ {v:()=>M2C.p3(),b:"Üstten plan çıkar",t:"Kareli kâğıda yapının üstten planını çiz. Her kareye orada üst üste kaç küp olduğunu yaz. Sonra sayıları topla: 3 + 2 + 2 + 1 = 8 küp."},
+ {v:()=>M2C.p4(),b:"Saklanan küp",t:"Resimde 3 küp görüyorsun ama yapı 4 küpten oluşuyor. Üstteki küp havada duramaz, altında bir küp daha var. Sayarken her yüksek küpün altını düşün."}],
+ et:{tip:"alistir",y:"Yapıdaki küpleri say.",u:["m2kup"],n:5},
+ et2:{tip:"sirala",y:"Çizimdeki yapıyı gerçek küplerle kurma adımlarını sırala.",d:["Çizimi incele, kaç kat olduğunu bul","Alt kattaki küpleri diz","İkinci kattaki küpleri üstüne koy","En üst katı tamamla","Yapını çizimle karşılaştır"]},
+ q:[{s:"Bu yapıyı kurmak için kaç küp gerekir?",c:6,b:"küp",n:"Alt katta 4, üst katta 2 küp var. 4 + 2 = 6.",i:"Alt kat ile üst katı ayrı ayrı say.",g:()=>svg(zemin(M2z[0],160)+M2Y.izo([[2,2],[1,1]],160,86,30),320,160)},
+ ["Bu yapıda sayarken en çok unutulan küp hangisidir?",["Üstteki küpün altındaki","En öndeki küp","En üstteki küp"],"Üstteki küpün altındaki küp arkada kaldığı için görünmez. Ama yapıyı o taşır.",1,0,()=>svg(zemin(M2z[4],150)+M2Y.izo([[2,1],[1,0]],160,72,30),320,150)],
+ ["Üstten planda karelerde 2, 1, 1 ve 3 yazıyor. Yapı kaç küpten oluşur?",["7","4","3"],"Her sayı üst üste duran küpleri anlatır. 2 + 1 + 1 + 3 = 7."]],
+ oz:["Yapıyı kurarken alt kattan başlar, kat kat ilerleriz.","Üstteki bir küpün altında mutlaka küp vardır.","Üstten planda her kareye üst üste kaç küp olduğu yazılır."],
+ kel:[["üstten plan","Yapıya yukarıdan bakınca çizilen şekil"],["eş küp","Aynı büyüklükteki küplerden her biri"]],
+ ev:"8 küp şeker ya da oyun küpüyle bir yapı kur. Büyüğün yalnız üstten planına bakıp aynısını kursun. Sonra yer değiştirin."},
+
+{id:"m5.5",k:"M.4.2.3.1, M.4.2.3.2",e:"📐",t:"Düzlem ve açı",
+ kart:[
+ {v:()=>M2C.r1(),b:"Düzlem nedir?",t:"Masanın üstü, durgun su ve duvar düz yüzeylerdir. Böyle bir yüzeyin her yöne hiç bitmeden uzadığını düşün. İşte buna düzlem denir. Masa, düzlemin yalnız bir parçasını gösterir."},
+ {v:()=>M2C.r2(),b:"Açı nasıl oluşur?",t:"Başlangıç noktası aynı olan iki ışın bir açı oluşturur. Burada ışınlar BA ve BC'dir. İkisinin buluştuğu B noktasına açının köşesi denir. Işınlara açının kolları da deriz."},
+ {v:()=>M2C.r3(),b:"Açının adı ve sembolü",t:"Açıyı üç harfle okuruz: ABC açısı ya da CBA açısı. Köşenin harfi hep ortada durur. Sembolle yazarken köşe harfinin üstüne şapka koyarız. Tek harfle B açısı da diyebiliriz."},
+ {v:()=>M2C.r4(),b:"Şapka kimin?",t:"Bu açının köşesi E'dir. Öyleyse adı DEF ya da FED açısıdır. DFE dersen köşeyi F yapmış olursun, bu başka bir açıdır. Önce köşeyi bul, sonra ortaya yaz."},
+ {v:()=>M2C.r5(),b:"Açılar her yerde",t:"Açık bir kitabın kapakları, saatin akrebiyle yelkovanı, kapı ile duvar arası birer açı modelidir. Köşeyi bul, sonra iki kolu parmağınla izle."}],
+ et:{tip:"grupla",y:"Hangisi düzleme model olur, hangisi olmaz?",g:["Düzlem modeli","Düzlem modeli değil"],d:[["Yazı tahtasının yüzeyi",0,"Düz bir yüzey."],["Futbol topunun yüzeyi",1,"Topun yüzeyi eğridir."],["Durgun gölün yüzeyi",0,"Rüzgâr yoksa dümdüzdür."],["Pencere camı",0,"Düz bir yüzey."],["Buruşuk kâğıt",1,"Yüzeyi düz değil."],["Yumurta kabuğu",1,"Yüzeyi eğridir."]]},
+ et2:{tip:"doldur",y:"Açıya bakıp boşluğu doldur.",d:[[svg(zemin("#fff",150)+M2Y.aci(100,124,60,0,120,"MLK"),320,150)+"Bu açının köşesi ___ noktasıdır.",["L","K","M"],"İki ışının buluştuğu noktayı bul."],[svg(zemin("#fff",150)+M2Y.aci(180,124,115,0,110,"TSR"),320,150)+"Bu açının adı ___ açısıdır.",["RST","SRT","RTS"],"Köşenin harfi ortada olmalı."],[svg(zemin("#fff",150)+M2Y.aci(110,124,45,0,120,"GFE"),320,150)+"Bu açıyı oluşturan ışınlar FE ve ___ ışınlarıdır.",["FG","GE","EG"],"Işın adı başlangıç noktasıyla başlar. Köşe F'dir."]]},
+ q:[["KLM açısının köşesi hangi harftir?",["L","K","M"],"Köşe harfi hep ortadadır."],
+ ["PRS açısı ile aynı açı hangisidir?",["SRP açısı","RPS açısı","PSR açısı"],"Köşe R ortada kalmalı. Kolların harfleri yer değiştirebilir."],
+ ["Düzlem için hangisi doğrudur?",["Her yöne sınırsız uzar","Dört kenarı vardır","Masanın boyu kadardır"],"Masa ya da duvar, düzlemin yalnız bir parçasına modeldir. Düzlemin kenarı yoktur."]],
+ oz:["Düzlem, her yöne sınırsız uzanan düz yüzeydir.","Başlangıç noktası ortak olan iki ışın açı oluşturur. Ortak nokta açının köşesidir.","Açı okunurken köşenin harfi ortada söylenir, sembolde şapka köşe harfinin üstündedir."],
+ kel:[["düzlem","Her yöne sınırsız uzanan düz yüzey"],["ışın","Bir noktadan başlayıp tek yönde sonsuza giden çizgi"],["köşe","Açıda iki ışının buluştuğu nokta"]],
+ ev:"Evde beş açı modeli bul: makas, kapı, kitap... Birini çiz, köşesine ve kollarına harf ver, adını yaz."},
+
+{id:"m5.6",k:"M.4.2.3.3, M.4.2.3.4",e:"🌡️",t:"Açıyı kaçla ölçelim?",
+ kart:[
+ {v:()=>M2C.s1(),b:"Dilimle ölçmek",t:"Ece ile Mert aynı açıyı kâğıt dilimlerle ölçtü. Ece 3, Mert 2 dedi. İkisi de doğru saydı, ama dilimlerinin genişliği farklıydı. Herkesin aynı sonucu bulması için ortak bir birim gerekir."},
+ {v:()=>M2C.s2(60),b:"Derece ve iletki",t:"Açının standart ölçme birimi derecedir, ° ile gösterilir. Ölçme aracı iletkidir. İletkinin ortasını köşeye, 0 çizgisini bir kolun üstüne koy. Uzun çizgiler 10'ar artar: 0, 10, 20... Öteki kol 60'ta: Açı 60°."},
+ {v:()=>M2C.s3(),b:"Dört tür açı",t:"90° olan açı dik açıdır. 90°'den küçük açı dar açıdır. 90°'den büyük, 180°'den küçük açı geniş açıdır. 180° olan açı doğru açıdır, kolları dümdüz bir çizgi yapar."},
+ {v:()=>M2C.s4(),b:"Gönyeyle karşılaştır",t:"Gönyenin dik köşesini açının köşesine koy. Açı gönyeden dar kalıyorsa dar, dışarı taşıyorsa geniş, tam oturuyorsa dik açıdır."},
+ {v:()=>svg(zemin(M2z[4])+M2Y.ilet(160,146,106)+M2Y.aci(160,146,140,0,138)+M2Y.iletY(160,146,106,1)+yaz("❌ 40",38,26,17,M2K.r)+yaz("✅ 140",282,26,17,M2K.y)),b:"Yanlış sayıyı okuma",t:"Çoğu iletkide iki sıra sayı vardır. Sağdaki kolun üstünde 0 yazan sırayı izle, burada dıştaki sıra. 40 değil 140 okunur. Gözünle de kontrol et: Bu açı dikten büyük, 40° olamaz."}],
+ et:{tip:"grupla",y:"Ölçüsüne bak, açının türünü bul.",g:["Dar açı","Dik açı","Geniş açı","Doğru açı"],d:[["35°",0,"90'dan küçük."],["90°",1,"Tam 90 derece."],["125°",2,"90 ile 180 arasında."],["180°",3,"Kolları düz çizgi olur."],["89°",0,"90'dan 1 derece küçük."],["91°",2,"90'dan 1 derece büyük."],["175°",2,"180'e yakın ama ondan küçük."]]},
+ et2:{tip:"alistir",y:"İletkiyi oku.",u:["m2iletki"],n:5},
+ q:[["Aynı açıyı biri 4 kâğıt dilimi, öteki 6 kâğıt dilimi olarak ölçtü. Bunun nedeni nedir?",["Dilimlerin genişliği farklıydı","Açı ölçerken büyüdü","Biri kesinlikle yanlış saydı"],"Dilimler standart değil. Derece kullansalardı aynı sonucu bulurlardı."],
+ {s:"Bu açı kaç derecedir?",c:120,b:"°",n:"Bir kol 0'da, öteki kol 120'de. 120° bir geniş açıdır.",i:"0'dan başlayıp ikinci kola kadar oku.",g:()=>M2C.s2(120)},
+ ["Saat tam 3.00'ü gösterirken akrep ile yelkovan arasında hangi açı oluşur?",["Dik açı","Dar açı","Doğru açı"],"Yelkovan 12'de, akrep 3'tedir. Aradaki açı 90°."]],
+ oz:["Açının standart ölçme birimi derecedir. Açıyı iletkiyle ölçeriz.","Dar açı 90°'den küçük, dik açı 90°'dir.","Geniş açı 90° ile 180° arasındadır, doğru açı 180°'dir."],
+ kel:[["iletki","Açı ölçmeye yarayan araç"],["derece","Açının standart ölçme birimi"],["gönye","Dik açısı olan üçgen biçimli çizim aracı"],["dar açı","90°'den küçük açı"],["geniş açı","90° ile 180° arasındaki açı"]],
+ ev:"Bir kâğıdı iki kez katlayıp dik köşe yap. Onu evdeki açıların köşesine koy. Dar mı, dik mi, geniş mi? Üç örnek bul."},
+
+{id:"m5.7",k:"M.4.2.3.5",e:"🎯",t:"70 derecelik açı çiz",
+ kart:[
+ {v:()=>M2C.t1(),b:"Üç adımda çiz",t:"Önce cetvelle bir ışın çiz. İletkinin ortasını başlangıç noktasına, 0 çizgisini ışının üstüne koy. 70'in hizasına bir nokta koy. İletkiyi kaldır, köşeyle noktayı birleştir."},
+ {v:()=>M2C.t2(),b:"Dönen ışın",t:"Işının başlangıç noktasını tut, ışını döndür. Döndükçe açı büyür: 20°, 50°, 80°, 110°. Açının ölçüsü, bir kolun ötekine göre ne kadar döndüğünü anlatır."},
+ {v:()=>M2C.t3(),b:"Duruş önemli değil",t:"Bu üç açı farklı yönlere bakıyor. Ama iletkiyle ölçersen hepsi 50° çıkar. Açının sağa, sola ya da aşağı bakması ölçüsünü değiştirmez."},
+ {v:()=>M2C.t4(),b:"Kolun boyu yanıltır",t:"\"Kolları uzun olan açı daha büyüktür.\" Bu yanlıştır! İki açı da 45°. Kolları cetvelle uzatsan da aralarındaki açıklık aynı kalır."}],
+ et:{tip:"sirala",y:"120° ölçüsünde açı çizme adımlarını sırala.",d:["Cetvelle bir ışın çiz","İletkinin ortasını ışının başlangıç noktasına koy","0 çizgisini ışının üstüne getir","120'nin hizasına nokta koy","Köşe ile noktayı cetvelle birleştir"]},
+ et2:{tip:"alistir",y:"Işın kaç derece döndü?",u:["m2don","m2iletki"],n:4},
+ q:[["Açı çizerken iletkinin orta noktası nereye konur?",["Açının köşesine","Işının ucuna","Kâğıdın ortasına"],"Işının başlangıç noktası açının köşesi olacak. İletkinin ortası oraya gelir."],
+ ["60°'lik bir açının kollarını iki kat uzatırsak açı kaç derece olur?",["60°","120°","30°"],"Kolların boyu açının ölçüsünü değiştirmez."],
+ {s:"Işın 0 çizgisinden başlayıp önce 40°, sonra aynı yönde 60° daha döndürüldü. Kaç derecelik açı oluştu?",c:100,b:"°",n:"40 + 60 = 100. Bu bir geniş açıdır.",i:"İki dönüşü topla."}],
+ oz:["Açı çizerken iletkinin ortasını köşeye, 0 çizgisini ışının üstüne koyarız.","Açı, bir ışının başlangıç noktası etrafında dönmesiyle oluşur.","Açının duruşu ve kollarının uzunluğu ölçüsünü değiştirmez."],
+ kel:[["ışın","Bir noktadan başlayıp tek yönde sonsuza giden çizgi"],["köşe","İletkinin ortasının konduğu, ışınların buluştuğu nokta"]],
+ ev:"İletkiyle 30°, 90° ve 150° açı çiz. Bir arkadaşın ya da büyüğün ölçsün. En çok birkaç derece fark çıkarsa çok iyi çizdin."},
+
+{id:"m5.8",k:"M.4.2.2.1, M.4.2.2.2",e:"🦋",t:"Aynadaki eş",
+ kart:[
+ {v:()=>M2C.v1(),b:"Ayna simetrisi",t:"Kelebeğin ortasına ayna koysan aynadaki görüntü öteki kanadı tamamlar. Buna ayna simetrisi denir. Şekli iki eş yarıya ayıran çizgi simetri doğrusudur. Bu çizgiden katlayınca yarılar üst üste gelir."},
+ {v:()=>M2C.v2(),b:"Kaç simetri doğrusu?",t:"Bir şeklin birden çok simetri doğrusu olabilir. Karenin 4, dikdörtgenin 2, eşkenar üçgenin 3 simetri doğrusu vardır. Kâğıttan kesip katlayarak dene."},
+ {v:()=>M2C.v3(),b:"Dikdörtgen tuzağı",t:"Dikdörtgeni köşeden köşeye bölen çizgi iki eş üçgen yapar. Ama o çizgiden katlarsan parçalar üst üste gelmez. Sağdaki resimde turuncu parça dışarı taşmış. Yani bu çizgi simetri doğrusu değildir."},
+ {v:()=>M2C.v4(),b:"Simetriğini çiz",t:"Mavi şeklin eşini çizmek için kare say. Köşe, simetri doğrusundan 3 kare solda ise eşi 3 kare sağda olur. Aynı satırda kal. Köşeleri bulunca birleştir."},
+ {v:()=>M2C.v5(),b:"Harflerde simetri",t:"A ve M'nin simetri doğrusu dikeydir. E ve D'nin simetri doğrusu yataydır. F harfinin ise simetri doğrusu yoktur. Adındaki harfleri de incele."}],
+ et:{tip:"alistir",y:"Simetriği hangi sütunda?",u:["m2sim"],n:5},
+ et2:{tip:"doldur",y:"Çizgi simetri doğrusu mu?",d:[[svg(zemin("#fff",130)+M2Y.dort(100,30,120,70,0,[],"#ffe0a8")+M2Y.ayna(160,14,160,116),320,130)+"Dikdörtgenin ortasından geçen dikey çizgi simetri doğrusu ___.",["olur","olmaz"],"Çizgiden katladığını düşün. Yarılar örtüşür mü?"],[svg(zemin("#fff",130)+M2Y.cok([[90,100],[130,30],[240,30],[200,100]],"#ffe0a8")+M2Y.ayna(165,14,165,116),320,130)+"Yana yatık bu dörtgende dikey çizgi simetri doğrusu ___.",["olmaz","olur"],"Sol üst köşe boş, sağ üst köşe dolu. Katlayınca örtüşmez."],[svg(zemin("#fff",130)+M2Y.ucg(125,106,4,4.6,4.6,17,0,0,"#bfe5cc")+M2Y.ayna(159,14,159,118),320,130)+"İkizkenar üçgenin tepesinden inen bu çizgi simetri doğrusu ___.",["olur","olmaz"],"İki eş kenar katlayınca üst üste gelir mi?"]]},
+ q:[["Karenin kaç simetri doğrusu vardır?",["4","2","1"],"Biri dikey, biri yatay, ikisi köşeden köşeye. Toplam 4."],
+ ["Bir nokta simetri doğrusunun 5 birim solunda. Simetriği nerededir?",["5 birim sağında","5 birim solunda","10 birim sağında"],"Nokta ile eşi doğruya aynı uzaklıkta ama ters yandadır."],
+ ["Hangi harfin simetri doğrusu vardır?",["T","G","F"],"T'yi ortasından dikey katlarsan iki yan üst üste gelir."]],
+ oz:["Şekli, katlayınca üst üste gelen iki eş parçaya ayıran doğruya simetri doğrusu denir.","Karenin 4, dikdörtgenin 2, eşkenar üçgenin 3 simetri doğrusu vardır.","Bir nokta ile simetriği, simetri doğrusuna eşit uzaklıktadır."],
+ kel:[["simetri doğrusu","Şekli aynadaki gibi iki eş yarıya ayıran çizgi"],["ayna simetrisi","Bir yarının ötekinin aynadaki görüntüsü gibi olması"]],
+ ev:"Bir kâğıdı ikiye katla, katlı kenardan yarım bir şekil kes. Açınca simetri doğrusunu bul. Sonra kareli kâğıda bir kilim deseni yarat."},
+// ==================== 6. ÖLÇME ====================
+{id:"m6.1",k:"M.4.3.1.1, M.4.3.1.2",e:"🐜",t:"Santimetreden küçüğü",
+ kart:[
+ {v:()=>M2C.w1(),b:"Milimetre",t:"Cetvelde iki santimetrenin arasında 10 küçük aralık vardır. Her biri 1 milimetredir. Milimetreyi \"mm\" diye kısaltırız. 1 cm = 10 mm."},
+ {v:()=>M2C.w2(),b:"Nerede işe yarar?",t:"Çok küçük uzunluklarda milimetre kullanırız: karıncanın boyu, paranın ya da kartonun kalınlığı, vidanın çapı. Yağmurun ne kadar yağdığı da milimetreyle ölçülür. Marangoz ve terzi milimetreye dikkat eder."},
+ {v:()=>M2C.w3(),b:"Birimler arasında",t:"1 cm 10 mm, 1 m 100 cm, 1 km 1000 m'dir. Büyük birimden küçüğe geçerken çarparız: 7 cm = 70 mm. Küçükten büyüğe geçerken böleriz: 300 cm = 3 m."},
+ {v:()=>M2C.w4(),b:"İki birim birlikte",t:"Bu kalem 3 santimetreyi 4 milimetre geçiyor. 3 cm 4 mm yazarız. Milimetreye çevirirken önce 3 cm'yi 30 mm yap, sonra 4 mm ekle: 34 mm."},
+ {v:()=>M2C.w5(),b:"Cetvel nereden başladı?",t:"Kalemin ucu 7'de diye 7 cm deme. Kalem 2 çizgisinden başlıyor. 7 − 2 = 5 cm. Ölçerken nesnenin başını 0 çizgisine koymayı unutma. Cetvelin kenarı her zaman 0 değildir."}],
+ et:{tip:"alistir",y:"Cetveli oku.",u:["m2cetvel"],n:5},
+ et2:{tip:"alistir",y:"Uzunluğu öteki birime çevir.",u:["m2uzun"],n:6},
+ q:[["Hangisini milimetreyle ölçmek en uygundur?",["Bir düğmenin kalınlığını","Sınıfın uzunluğunu","İki köy arasındaki yolu"],"Çok küçük uzunluklarda milimetre kullanırız. Sınıfta metre, yolda kilometre uygundur."],
+ ["6 m 5 cm kaç santimetredir?",["605","65","650"],"6 m = 600 cm. 600 + 5 = 605 cm."],
+ ["Hangisi en uzundur?",["2 m","180 cm","1 m 90 cm"],"2 m = 200 cm. Ötekiler 180 cm ve 190 cm."]],
+ oz:["1 cm 10 mm'dir. Çok küçük uzunlukları milimetreyle ölçeriz.","1 m = 100 cm, 1 km = 1000 m.","Büyük birimden küçüğe geçerken çarpar, küçükten büyüğe geçerken böleriz."],
+ kel:[["milimetre","Santimetrenin 10 eş parçasından biri"],["çap","Yuvarlak bir şeyin ortasından geçen en uzun genişliği"]],
+ ev:"Evde kalınlığı 1 cm'den az olan beş şey bul: para, düğme, kitap kapağı... Milimetreyle ölç, en incesini bul."},
+
+{id:"m6.2",k:"M.4.3.1.3, M.4.3.1.4",e:"📏",t:"Tahmin et, ölç, çöz",
+ kart:[
+ {v:()=>M2C.x1(),b:"Doğru birimi seç",t:"Uğur böceği için milimetre, kalem için santimetre, kapı için metre ve santimetre uygundur. Şehirler arası yolda kilometre kullanılır. Yanlış birim, çok büyük ya da çok küçük sayılar çıkarır."},
+ {v:()=>M2C.x2(),b:"Vücudun yardım eder",t:"Tahmin ederken bildiğin bir uzunlukla karşılaştır. Parmağının eni yaklaşık 1 cm'dir. Karışını ve adımını bir kez cetvelle ölç, sonra her yerde kullan."},
+ {v:()=>M2C.x3(),b:"Tahminini kontrol et",t:"Önce tahminini yaz, sonra ölç. Aradaki farkı bul. Tahminin tam tutması gerekmez. Fark küçüldükçe gözün ölçmeye alışıyor demektir."},
+ {v:()=>M2C.x4(),b:"Birimleri eşitle",t:"4 m kurdeleden 50 cm'lik 3 parça kesildi. Ne kadar kaldı? Metre ile santimetre doğrudan çıkarılmaz. 4 m = 400 cm yaz, 150 cm çıkar. 250 cm, yani 2 m 50 cm kaldı."}],
+ et:{tip:"grupla",y:"Ölçmek için en uygun birim hangisi?",g:["Milimetre","Santimetre","Metre","Kilometre"],d:[["Pirinç tanesinin boyu",0,"Çok küçük bir uzunluk."],["Kitabın eni",1,"Birkaç karıştan kısa."],["Okul bahçesinin boyu",2,"Adımla yürünecek kadar uzun."],["Bir şehirden ötekine yol",3,"Şehirler arası çok uzun bir yol."],["Kartonun kalınlığı",0,"1 cm'den çok daha az."],["Kaşığın boyu",1,"Bir karış kadar."],["Yüzme havuzunun boyu",2,"Adımla yürünecek kadar uzun."]]},
+ et2:{tip:"alistir",y:"Uzunluk problemlerini çöz.",u:["m2uzprob"],n:4},
+ q:[["Bir kapının yüksekliği için en iyi tahmin hangisidir?",["2 m","20 cm","200 mm"],"20 cm bir karış kadardır. 200 mm de 20 cm eder."],
+ {s:"Can masanın boyunu 110 cm tahmin etti. Ölçünce 1 m 24 cm çıktı. Kaç santimetre yanıldı?",c:14,b:"cm",n:"1 m 24 cm = 124 cm. 124 − 110 = 14.",i:"Önce ölçümü santimetreye çevir."},
+ {s:"Her biri 25 cm olan 6 tahta uç uca eklendi. Sonra ucundan 30 cm kesildi. Kaç santimetre kaldı?",c:120,b:"cm",n:"6 × 25 = 150. 150 − 30 = 120.",i:"Önce tahtaların toplam boyunu bul."}],
+ oz:["Ölçeceğimiz şeye uygun birimi seçeriz.","Tahmin ederken karış ya da adım gibi bildiğimiz uzunluklarla karşılaştırırız.","Problemde birimler farklıysa önce aynı birime çeviririz."],
+ kel:[["karış","Elini açınca başparmakla serçe parmağın ucu arası"],["tahmin","Ölçmeden önce yaklaşık değeri söyleme"]],
+ ev:"Karışını, adımını ve kulacını ölç. Bunları kullanarak odanın boyunu tahmin et, sonra metreyle ölçüp farkı bul."},
+
+{id:"m6.3",k:"M.4.3.2.1",e:"🏃",t:"Kenarda bir tur",
+ kart:[
+ {v:()=>M2C.y1(),b:"Çevre nedir?",t:"Şeklin kenarında yürüyüp başladığın yere dönersen bir tur atarsın. Bu turun uzunluğu şeklin çevresidir. Kareli kâğıtta kenardaki birimleri sayarız: 6 + 4 + 6 + 4 = 20 birim."},
+ {v:()=>M2C.y2(),b:"Karenin çevresi",t:"Karenin dört kenarı eşit olduğu için çevresi, bir kenarının 4 katıdır. Bir kenarı 7 cm ise çevresi 28 cm olur. Çevreyi biliyorsan 4'e bölüp kenarı bulursun."},
+ {v:()=>M2C.y3(),b:"Dikdörtgenin çevresi",t:"Bir uzun ve bir kısa kenar yarım tur eder: 9 + 5 = 14 cm. Tam tur bunun 2 katıdır: 28 cm. İstersen dört kenarı tek tek de toplayabilirsin."},
+ {v:()=>M2C.y4(),b:"Eksik kenarı bul",t:"Çevresi 26 cm, uzun kenarı 8 cm olan dikdörtgenin kısa kenarı kaç? Önce yarım turu bul: 26 ÷ 2 = 13. Sonra uzun kenarı çıkar: 13 − 8 = 5 cm."},
+ {v:()=>M2C.y5(),b:"Turu yarıda bırakma",t:"Şekilde yalnız iki kenar yazılı olabilir. 6 + 4 = 10 deyip durursan yarım tur atmış olursun. Karşı kenarları da ekle: 6 + 4 + 6 + 4 = 20 cm."}],
+ et:{tip:"alistir",y:"Çevreyi bul.",u:["m2cevre"],n:5},
+ et2:{tip:"alistir",y:"Çevreden kenarı bul.",u:["m2kenbul"],n:4},
+ q:[["Bir kenarı 9 cm olan karenin çevresi kaç santimetredir?",["36","18","81"],"4 × 9 = 36. Dört kenarı da toplarız."],
+ ["Karenin bir kenarı 2 katına çıkarsa çevresi nasıl değişir?",["2 katına çıkar","4 katına çıkar","2 cm artar"],"Dene: Kenar 3 cm ise çevre 12, kenar 6 cm ise çevre 24. Çevre de 2 katına çıktı."],
+ {s:"Bu dikdörtgenin çevresi kaç santimetredir?",c:42,b:"cm",n:"14 + 7 = 21, 2 × 21 = 42.",i:"Yazılı olmayan iki kenarı da hesaba kat.",g:()=>M2Y.bah(160,80,"14 cm","7 cm","#ffe0a8")}],
+ oz:["Çevre, şeklin kenar uzunluklarının toplamıdır.","Karenin çevresi bir kenarının 4 katıdır. Kenarı bulmak için çevreyi 4'e böleriz.","Dikdörtgenin çevresi, uzun ve kısa kenarın toplamının 2 katıdır."],
+ kel:[["çevre","Şeklin kenarlarının toplam uzunluğu"]],
+ ev:"Kitap, tepsi ya da masa gibi iki dikdörtgen eşyanın çevresini önce iple ölç, sonra kenarlarını toplayarak bul. Sonuçlar yakın mı?"},
+
+{id:"m6.4",k:"M.4.3.2.2, M.4.3.2.3",e:"🧵",t:"Aynı ip, başka şekil",
+ kart:[
+ {v:()=>M2C.z1(),b:"12 birimlik ip",t:"Bir ipin uçlarını bağla. Aynı iple farklı şekiller yapabilirsin. Kenarları 5 ve 1, 4 ve 2, 3 ve 3 birim olan üç dörtgenin de çevresi 12 birimdir. Şekil değişti, ip değişmedi."},
+ {v:()=>M2C.z2(),b:"Girintili şekiller",t:"Noktalı kâğıtta iki nokta arası 1 birimdir. Bu iki girintili şeklin çevresi de 12 birim. Sayarken bir köşeyi işaretle, çizgiyi izle, aynı köşede dur."},
+ {v:()=>M2C.z4(),b:"Bütün kenarları topla",t:"Şekil dikdörtgen değilse kısa yol arama. Bir köşeden başla, her kenarı sırayla topla. Burada 6 kenar var. 5 sayı yazdıysan bir kenarı atlamışsındır."},
+ {v:()=>M2C.z3(),b:"Bahçe problemi",t:"Kenarları 12 m ve 8 m olan bahçeye 2 sıra tel çekilecek, 2 m'lik kapıya tel yok. Çevre 40 m. Kapıyı çıkar: 38 m. İki sıra: 76 m tel gerekir."}],
+ et:{tip:"grupla",y:"Kenarları verilen dikdörtgenin çevresi 20 cm mi?",g:["Çevresi 20 cm","Çevresi 20 cm değil"],d:[["7 cm ve 3 cm",0,"7 + 3 = 10, iki katı 20."],["5 cm ve 5 cm",0,"Dört kenar 5'er cm: 20."],["10 cm ve 2 cm",1,"10 + 2 = 12, iki katı 24."],["9 cm ve 1 cm",0,"9 + 1 = 10, iki katı 20."],["5 cm ve 4 cm",1,"5 + 4 = 9, iki katı 18."],["8 cm ve 2 cm",0,"8 + 2 = 10, iki katı 20."]]},
+ et2:{tip:"alistir",y:"Girintili şeklin çevresini say.",u:["m2lsek"],n:4},
+ q:[["Çevresi 16 birim olan dikdörtgen hangisi olabilir?",["Kenarları 5 ve 3","Kenarları 8 ve 2","Kenarları 4 ve 3"],"5 + 3 = 8, iki katı 16. Ötekilerin çevresi 20 ve 14."],
+ {s:"Kenarları 3 cm, 4 cm ve 5 cm olan üçgenle bir karenin çevresi eşittir. Karenin bir kenarı kaç santimetredir?",c:3,b:"cm",n:"3 + 4 + 5 = 12. 12 ÷ 4 = 3.",i:"Önce üçgenin çevresini bul."},
+ {s:"Bir kenarı 50 m olan kare biçimindeki parkın çevresinde 3 tur koşan kaç metre koşmuş olur?",c:600,b:"m",n:"4 × 50 = 200, 3 × 200 = 600.",i:"Önce bir turun uzunluğunu bul."}],
+ oz:["Farklı şekillerin çevresi aynı olabilir.","Girintili şekillerde bütün kenarları sırayla toplarız.","Çevre problemlerinde kapı, tur sayısı ve sıra sayısı gibi bilgilere dikkat ederiz."],
+ kel:[["noktalı kâğıt","Noktaları eşit aralıklarla dizilmiş çizim kâğıdı"],["girintili","İçeri doğru giren köşesi olan"]],
+ ev:"Bir ipi 40 cm kes ve uçlarını bağla. Masada bu iple farklı şekiller yap. Hepsinin çevresi kaç santimetredir?"},
+
+{id:"m6.5",k:"M.4.3.3.1, M.4.3.3.2",e:"🟦",t:"İçini kaplayan kareler",
+ kart:[
+ {v:()=>M2C.a1(),b:"Alan nedir?",t:"Bir şeklin içini boşluk bırakmadan kaplayan eş karelerin sayısı o şeklin alanıdır. Bu karelerin her birine birimkare denir. Bu şeklin içinde 8 birimkare var."},
+ {v:()=>M2C.a2(),b:"Yaprağın alanı",t:"Kenarı eğik şekillerde önce tam kareleri say: 12. Sonra yarımları eşleştir: 2 yarım, 1 tam eder. 8 yarım 4 tam yapar. Yaprağın alanı 16 birimkaredir."},
+ {v:()=>M2C.a3(),b:"Say, topla, çarp",t:"Tek tek saymak uzun sürer. Bu dikdörtgende 4 satır, her satırda 6 kare var. 6 + 6 + 6 + 6 = 24. Kısa yolu: 4 × 6 = 24 birimkare."},
+ {v:()=>M2C.a4(),b:"Çevre aynı, alan farklı",t:"İki dikdörtgenin de çevresi 14 birim. Birinin içine 6 kare, ötekinin içine 12 kare sığıyor. Çevresi aynı olan şekillerin alanı farklı olabilir."},
+ {v:()=>M2C.a5(),b:"Karıştırma!",t:"Çevre için kenarda yürürsün, birimle söylersin. Alan için içini kaplarsın, birimkareyle söylersin. Bahçeye çit çekmek çevre, çim sermek alan işidir."}],
+ et:{tip:"grupla",y:"Hangi iş çevreyle, hangisi alanla ilgili?",g:["Çevre","Alan"],d:[["Tablonun kenarına çerçeve yapmak",0,"Kenarı dolaşılıyor."],["Yere fayans döşemek",1,"Zeminin içi kaplanıyor."],["Bahçeye çit çekmek",0,"Bahçenin kenarı dolaşılıyor."],["Duvarı boyamak",1,"Duvarın yüzü kaplanıyor."],["Örtünün kenarına dantel dikmek",0,"Örtünün kenarı dolaşılıyor."],["Sahaya çim sermek",1,"Sahanın içi kaplanıyor."]]},
+ et2:{tip:"alistir",y:"Alanı bul.",u:["m2alan","m2alanl"],n:6},
+ q:[["5 satır ve 8 sütundan oluşan dikdörtgenin alanı kaç birimkaredir?",["40","13","26"],"Her satırda 8 kare var. 5 × 8 = 40. 26 ise bu dikdörtgenin çevresidir."],
+ {s:"Boyalı şeklin alanı kaç birimkaredir?",c:14,b:"birimkare",n:"4 × 4 = 16 karelik kareden 2 kare eksik: 14.",i:"Satır satır say.",g:()=>M2Y.kk(M2Y.dik(4,4,2,1).filter(([a,b])=>!(a===5&&b<3)),8,6,24,[],0,160)},
+ ["Alanı 9 birimkare olan karenin bir kenarı kaç birimdir?",["3","9","4"],"3 satır ve 3 sütun: 3 × 3 = 9."]],
+ oz:["Alan, şeklin içini kaplayan birimkarelerin sayısıdır.","Kare ve dikdörtgenin alanını satır sayısı ile sütun sayısını çarparak buluruz.","Çevreleri aynı olan şekillerin alanları farklı olabilir."],
+ kel:[["birimkare","Bir kenarı 1 birim olan kare"],["alan","Bir şeklin içini kaplayan bölge"]],
+ ev:"Kareli kâğıda elini koy ve çevresini çiz. Tam kareleri ve yarım kareleri sayarak elinin alanını bul. Büyüğünün eliyle karşılaştır."},
+
+{id:"m6.6",k:"M.4.3.6.1, M.4.3.6.2",e:"⚖️",t:"Yarım kilo kaç gram?",
+ kart:[
+ {v:()=>M2C.g6(),b:"Terazi dengede",t:"1 kilogram 1000 gramdır. Terazinin bir kefesinde 1 kg, ötekinde iki tane 500 g var ve terazi dengede. Demek ki yarım kilogram 500 gramdır."},
+ {v:()=>M2C.g7(),b:"Yarım ve çeyrek",t:"1000 gramı 4 eş parçaya ayırırsan her parça 250 gram olur. Bu, çeyrek kilogramdır. İki çeyrek yarım kilogram, dört çeyrek 1 kilogram eder. 3 çeyrek ise 750 gramdır."},
+ {v:()=>M2C.g8(),b:"Birlikte kullanmak",t:"Karpuzu 2 kg ve 250 g ağırlıkları dengeledi. Karpuz 2 kg 250 g'dır. Hepsini gramla söylersek 2000 + 250 = 2250 g deriz."},
+ {v:()=>M2C.g9(),b:"Sıfırı unutma",t:"1 kg 50 g, 150 g değildir. 1 kg tek başına 1000 g eder. Üstüne 50 g ekle: 1050 g. Önce çevir, sonra topla."}],
+ et:{tip:"esle",y:"Aynı kütleleri eşleştir.",d:[["Yarım kg","500 g"],["Çeyrek kg","250 g"],["3 çeyrek kg","750 g"],["1 kg 5 g","1005 g"],["1 kg 500 g","1500 g"]]},
+ et2:{tip:"alistir",y:"Kilogram ve gramla çalış.",u:["m2kg"],n:6},
+ q:[["Tarifte çeyrek kilogram un yazıyor. Kaç gram un gerekir?",["250","400","500"],"1000 ÷ 4 = 250."],
+ ["3 kg 75 g kaç gramdır?",["3075","375","3750"],"3000 + 75 = 3075."],
+ {s:"Terazi dengede. Balkabağı kaç gramdır?",c:3500,b:"g",n:"3 kg = 3000 g. 3000 + 500 = 3500.",i:"Kilogramı grama çevir ve topla.",g:()=>svg(zemin(M2z[2])+M2Y.ter((x,y)=>emo("🎃",x,y-22,52),(x,y)=>M2Y.agr(x-22,y,"3 kg",40,40)+M2Y.agr(x+22,y,"500 g",42,28,"#2f8f57")))}],
+ oz:["1 kilogram 1000 gramdır.","Yarım kilogram 500 gram, çeyrek kilogram 250 gramdır.","Kilogram ve gramı birlikte kullanırız: 2 kg 250 g = 2250 g."],
+ kel:[["çeyrek","Dört eş parçadan biri"],["dengede","İki yanı eşit ağırlıkta"]],
+ ev:"Mutfaktaki paketlerin üstünü oku. Yarım ya da çeyrek kilogram olan var mı? Hangi paketler birlikte 1 kg eder?"},
+
+{id:"m6.7",k:"M.4.3.6.3, M.4.3.6.4, M.4.3.6.5",e:"🐘",t:"Filden tuz tanesine",
+ kart:[
+ {v:()=>M2C.q1(),b:"Çok ağır: ton",t:"Kamyon yükü, fil, gemi, kömür ve buğday gibi çok ağır şeyleri tonla ölçeriz. Ton \"t\" ile kısaltılır. 1 ton 1000 kilogramdır. Büyük bir fil yaklaşık 5 t gelir."},
+ {v:()=>M2C.q2(),b:"Çok hafif: miligram",t:"Bir gramı 1000 eş parçaya ayırsan her biri 1 miligram olur. \"mg\" diye kısaltırız. İlaçların, vitaminlerin ve besinlerdeki minerallerin miktarı miligramla yazılır. İlacı yalnız büyüğün verir."},
+ {v:()=>M2C.q3(),b:"Hep 1000",t:"Kütle ölçülerinde her basamak 1000 kattır. Büyükten küçüğe geçerken 1000 ile çarp: 4 t = 4000 kg. Küçükten büyüğe geçerken 1000'e böl: 6000 mg = 6 g."},
+ {v:()=>M2C.q4(),b:"Kamyon problemi",t:"3 t taşıyan kamyona 50 kg'lık 40 çuval yüklendi. Kaç kilogram daha yüklenebilir? Birimleri eşitle: 3000 kg. Yük: 40 × 50 = 2000 kg. Kalan: 1000 kg, yani 1 t."}],
+ et:{tip:"grupla",y:"Hangi birimle ölçmek uygun?",g:["Ton","Kilogram","Gram","Miligram"],d:[["Bir tren vagonunun yükü",0,"Binlerce kilogram eder."],["Bir çocuğun kütlesi",1,"Yaklaşık 30 birim olmalı."],["Bir silgi",2,"1 kg'dan çok daha hafif."],["İlaç hapındaki etken madde",3,"1 gramdan bile az."],["Bir balina",0,"Filden bile ağır."],["Bir dilim ekmek",2,"1 kg'dan çok daha hafif."],["Tuz tanesi",3,"1 gramdan çok daha hafif."]]},
+ et2:{tip:"alistir",y:"Çevir ve çöz.",u:["m2ton"],n:6},
+ q:[["2 t 300 kg kaç kilogramdır?",["2300","2030","500"],"2 t = 2000 kg. 2000 + 300 = 2300."],
+ ["Hangisi en ağırdır?",["1 t","900 kg","5000 g"],"1 t = 1000 kg. 5000 g ise yalnız 5 kg eder."],
+ {s:"Bir vitamin tabletinde 250 mg vitamin var. 4 tablette toplam kaç gram vitamin vardır?",c:1,b:"g",n:"4 × 250 = 1000 mg. 1000 mg = 1 g.",i:"Önce toplam miligramı bul, sonra grama çevir."}],
+ oz:["Çok ağır kütlelerde ton, çok hafif kütlelerde miligram kullanırız.","1 t = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg.","Problem çözerken önce bütün kütleleri aynı birime çeviririz."],
+ kel:[["miligram","Gramın 1000 eş parçasından biri"],["ton","1000 kilogramlık kütle birimi"]],
+ ev:"Bir besin paketinin arkasındaki tabloya büyüğünle bakın. Hangi değerler gram, hangileri miligram? En az bulunan hangisi?"},
+
+{id:"m6.8",k:"M.4.3.7.1, M.4.3.7.2, M.4.3.7.3",e:"💧",t:"Litreden küçük: mililitre",
+ kart:[
+ {v:()=>M2C.u1(),b:"Mililitre nerede?",t:"Az miktardaki sıvıları mililitreyle ölçeriz. Kısaltması mL'dir. Çay kaşığı yaklaşık 5 mL alır. Meyve suyu kutusunda, şampuan şişesinde ve şurup ölçeğinde bu birimi görürsün."},
+ {v:()=>M2C.u2(),b:"1 litre 1000 mililitre",t:"1 L = 1000 mL. Yarım litre 500 mL, çeyrek litre 250 mL'dir. Litreden mililitreye geçerken 1000 ile çarp: 3 L = 3000 mL. Geri dönerken 1000'e böl."},
+ {v:()=>M2C.u3(),b:"Birlikte yazalım",t:"Bir bardak su 200 mL ise 6 bardak 1200 mL eder. İçinden 1000 mL'yi 1 litre olarak ayır. Geriye 200 mL kalır. Yani 6 bardak su 1 L 200 mL'dir."},
+ {v:()=>M2C.u4(),b:"Sık yapılan hata",t:"2 L 50 mL, 250 mL değildir. 2 litre tek başına 2000 mL eder. Üstüne 50 mL ekle: 2050 mL. Cevabın 2000'den küçük çıkarsa yeniden bak."},
+ {v:()=>M2C.u5(),b:"Damla damla tasarruf",t:"Bozuk bir musluk saatte 500 mL su damlatsın. 4 saatte 2000 mL, yani 2 L su boşa gider. Küçük miktarlar birikince büyür. Musluğu kapatmak bu yüzden önemli."}],
+ et:{tip:"grupla",y:"Hangi birimle söylemek uygun?",g:["Litre","Mililitre"],d:[["Damlalıktaki sıvı",1,"Birkaç damla, çok az."],["Bir kova su",0,"Birçok bardak eder."],["Bir kaşık şurup",1,"Bir kaşık çok azdır."],["Akvaryumdaki su",0,"Birçok sürahi eder."],["Bir fincandaki çay",1,"1 litreden çok daha az."],["Arabanın yakıt deposu",0,"Onlarca şişe eder."]]},
+ et2:{tip:"alistir",y:"Litre ve mililitreyi çevir.",u:["m2litre"],n:5},
+ q:[["4 L 20 mL kaç mililitredir?",["4020","420","4200"],"4000 + 20 = 4020."],
+ ["Küçük kutudaki meyve suyu için en uygun miktar hangisidir?",["200 mL","200 L","2 mL"],"200 L bir varil kadardır. 2 mL ise yarım çay kaşığından azdır."],
+ ["2 tane yarım litrelik ve 1 tane çeyrek litrelik şişe toplam ne kadar su alır?",["1 L 250 mL","1 L 500 mL","750 mL"],"500 + 500 + 250 = 1250 mL. Bu da 1 L 250 mL eder."]],
+ oz:["Az miktardaki sıvıları mililitreyle ölçeriz.","1 L = 1000 mL, yarım litre 500 mL, çeyrek litre 250 mL'dir.","Litre ve mililitreyi birlikte kullanırız: 1200 mL = 1 L 200 mL."],
+ kel:[["mililitre","Litrenin 1000 eş parçasından biri"],["çeyrek litre","Litrenin dört eş parçasından biri, 250 mL"]],
+ ev:"Damlayan ya da az açık bir musluğun altına 10 dakika kap koy. Ne kadar su birikti? 1 saatte ne kadar olurdu? O suyla çiçek sula."},
+
+{id:"m6.9",k:"M.4.3.7.4, M.4.3.7.5",e:"🫙",t:"Kapta ne kadar var?",
+ kart:[
+ {v:()=>M2C.o5(),b:"Bardakla tahmin et",t:"Bir su bardağı yaklaşık 200 mL alır. Sürahideki suya bakıp sor: Bu kaç bardak eder? 3 bardak dersen tahminin 600 mL olur. Kabın genişliğine de bak, yalnız yüksekliğine değil."},
+ {v:()=>M2C.o6(),b:"Dereceli kabı oku",t:"Tahminini dereceli kapla kontrol et. Kabı düz yere koy, gözünü suyun hizasına indir. Yazılı çizgiler 200'er artıyor, aradaki kısa çizgi 100 mL ekliyor. Su 600'ü bir çizgi geçmiş: 700 mL."},
+ {v:()=>M2C.o7(),b:"Limonata problemi",t:"2 L su ile 500 mL limon suyunu karıştırdın. 250 mL'lik kaç bardak dolar? 250 mL çeyrek litredir, 4 bardak 1 L eder. 2 L için 8 bardak, 500 mL için 2 bardak: 8 + 2 = 10 bardak."},
+ {v:()=>svg(zemin(M2z[4])+M2Y.kap(34,64,110,76,1000,600,200,400,"#7cc3f0",0)+M2Y.kap(208,14,44,126,700,600,100,300,"#7cc3f0",0)+yaz("600 mL",89,160,15,M2K.r)+yaz("600 mL",230,160,15,M2K.r)+yaz("geniş",89,34,14)+yaz("dar",288,60,14)),b:"Yüksek olan çok mu?",t:"Dar kapta su daha yüksekte görünür. Ama iki kapta da 600 mL su var. Suyun yüksekliği tek başına miktarı söylemez. Emin olmak için ölç."}],
+ et:{tip:"alistir",y:"Dereceli kabı oku.",u:["m2kapoku"],n:5},
+ et2:{tip:"alistir",y:"Sıvı problemlerini çöz.",u:["m2sivi"],n:4},
+ q:[{s:"Kapta kaç mililitre su vardır?",c:350,b:"mL",n:"Yazılı çizgiler 100'er artıyor. 300 ile 400'ün ortasındaki kısa çizgi 350'dir.",i:"Kısa çizgi iki yazılı çizginin tam ortasında.",g:()=>svg(zemin(M2z[0])+M2Y.kap(100,18,100,138,500,350,50,100))},
+ ["Çay bardağının alabileceği su için en iyi tahmin hangisidir?",["100 mL","10 mL","1 L"],"10 mL iki çay kaşığı kadardır. 1 L ise büyük bir şişedir."],
+ {s:"Kerem bugün 1 L 500 mL su içmek istiyor. Bardağı 250 mL alıyor, 4 bardak içti. Kaç bardak daha içmeli?",c:2,b:"bardak",n:"1 L için 4 bardak, 500 mL için 2 bardak gerekir. 4 + 2 = 6, 6 − 4 = 2.",i:"1 litre kaç bardak eder? 500 mL kaç bardak eder?"}],
+ oz:["Tahmin ederken 200 mL'lik bardak gibi bildiğimiz bir ölçüyü kullanırız.","Dereceli kabı okurken çizgilerin kaçar arttığına bakarız.","Problemde önce bütün sıvıları mililitreye ya da litreye çeviririz."],
+ kel:[["dereceli kap","Üstünde ölçü çizgileri olan kap"],["hiza","Aynı yükseklik, aynı çizgi"]],
+ ev:"Üç farklı boş kaba su koy. Kaç mililitre olduğunu tahmin et, ölçü kabıyla kontrol et. En çok hangisinde yanıldın, neden?"}
+];
+const MAT_P2={
+"m4.1":[
+["\"Dokuzda dört\" diye okunan kesir hangisidir?",["4/9","9/4","4 tam 9"],"Bütün 9 eş parçaya ayrılmış, 4 parça alınmış. Payda 9, pay 4.",1],
+{s:"Her elma 2 yarımdan oluşur. 7 yarım elmayı gösteren kesrin paydası 2 ise payı kaçtır?",c:7,n:"7 tane yarım 7/2 diye yazılır. Bu bir bileşik kesirdir.",z:1,i:"Kaç yarım olduğunu yaz.",g:()=>svg(zemin(M2z[1],100)+[0,1,2,3].map(i=>M2Y.da(50+i*73,50,30,2,i<3?2:1,M2K.y)).join(""),320,100)},
+{s:"Sayı doğrusunda kırmızı nokta hangi kesri gösterir? Payda 5 ise payı yaz.",c:8,n:"0'dan başlayarak 8 aralık sayarız. Her aralık 1/5. Nokta 8/5'te, yani 1 tam 3/5'te.",z:2,i:"0'dan noktaya kadar aralıkları say. Her bütün 5 aralık.",g:()=>svg(zemin(M2z[3],80)+M2Y.sd(24,288,50,2,5,[[8,M2K.r]]),320,80)},
+["Hatayı bul: Can, 3 parçaya ayrılmış şeklin 1 parçasını boyadı ve \"1/3 boyadım\" dedi. Can neyi gözden kaçırdı?",["Parçalar eş değil","Pay 3 olmalıydı","Payda 2 olmalıydı","Şeklin tamamı boyalı"],"Kesir yazabilmek için parçaların eş olması gerekir. Bu şeklin parçaları farklı büyüklükte.",2,0,()=>svg(zemin(M2z[4],90)+`<rect x="40" y="20" width="60" height="50" fill="${M2K.t}" stroke="#33264d" stroke-width="2"/><rect x="100" y="20" width="130" height="50" fill="#fff" stroke="#33264d" stroke-width="2"/><rect x="230" y="20" width="50" height="50" fill="#fff" stroke="#33264d" stroke-width="2"/>`,320,90)],
+{y:"Basit kesir, bileşik kesir ve tam sayılı kesir arasındaki farkı birer örnekle açıkla.",c:"3/4 basit kesirdir, payı paydasından küçüktür ve bir bütünden azdır. 7/4 bileşik kesirdir, payı paydasından büyüktür. 1 tam 3/4 tam sayılı kesirdir, içinde bir doğal sayı ve bir basit kesir vardır. 7/4 ile 1 tam 3/4 aynı miktardır.",ol:["Her tür için bir örnek verdim","Pay ile paydayı karşılaştırdım","Hangisinin bütünden az, hangisinin çok olduğunu yazdım"]}],
+"m4.2":[
+["Hangi sıralama küçükten büyüğedir?",["1/16, 1/9, 1/4","1/4, 1/9, 1/16","1/9, 1/4, 1/16"],"Payda büyüdükçe birim kesir küçülür. En küçük 1/16, en büyük 1/4.",1],
+{s:"Bir bütünün 1/14 kadarı bir parçadır. Bütünü tamamlamak için böyle kaç parça gerekir?",c:14,b:"parça",n:"Bütün 14 eş parçaya ayrılmıştır. 14 tane 1/14, 1 bütün eder.",z:1,i:"Payda, bütünün kaç parçaya ayrıldığını söyler."},
+{s:"Birim kesirler arasında 1/7'den büyük, 1/5'ten küçük olan kesrin paydası kaçtır?",c:6,n:"Payda 5'ten büyük, 7'den küçük olmalı. 1/6, 1/7'den büyük ve 1/5'ten küçüktür.",z:2,i:"Paydası 5 ile 7 arasında olan birim kesri düşün."},
+["Ali küçük bir pastanın 1/2 kadarını, Su kocaman bir pastanın 1/4 kadarını yedi. Ali kesinlikle daha çok yedi diyebilir miyiz?",["Hayır, pastaların boyları farklı","Evet, 1/2 her zaman daha çoktur","Hayır, 1/4 her zaman daha çoktur","Evet, çünkü Ali'nin paydası küçük"],"Kesirleri karşılaştırmak için bütünler aynı büyüklükte olmalı. Kocaman pastanın çeyreği daha çok olabilir.",2],
+{y:"Arkadaşın \"1/10, 1/3'ten büyüktür, çünkü 10, 3'ten büyüktür\" diyor. Ona yanlışını nasıl anlatırsın?",c:"Aynı pastayı 3 kişi paylaşırsa dilimler büyük olur. 10 kişi paylaşırsa dilimler küçülür. Payda parça sayısını gösterir. Bu yüzden 1/3, 1/10'dan büyüktür.",ol:["Bir paylaşma örneği verdim","Paydanın parça sayısını gösterdiğini yazdım","Hangi kesrin büyük olduğunu söyledim"]}],
+"m4.3":[
+{s:"18 ağacın 1/3 kadarı ceviz ağacıdır. Kaç ceviz ağacı vardır?",c:6,b:"ağaç",n:"18 ÷ 3 = 6.",z:1,i:"18 ağacı 3 eş gruba ayır.",g:()=>svg(M2C.grup(18,3,1,"🌳",2),320,136)},
+{s:"150 sayısının 2/3 kadarı kaçtır?",c:100,n:"150 ÷ 3 = 50, sonra 50 × 2 = 100.",z:1,i:"Önce 3'e böl, sonra 2 parça al."},
+["Hatayı bul: Eda, 35'in 4/5 kadarını bulmak için 35 ÷ 5 = 7 yazdı ve \"Cevap 7\" dedi. Eda ne yapmalıydı?",["7'yi 4 ile çarpmalıydı","35'i 4'e bölmeliydi","7'ye 4 eklemeliydi","35'ten 5 çıkarmalıydı"],"7 yalnızca bir parçadır. 4 parça istendiği için 7 × 4 = 28 olur.",2],
+{s:"Bir manavda 240 kilogram meyve var. Meyvelerin 3/8 kadarı elma, geri kalanı portakaldır. Kaç kilogram portakal vardır?",c:150,b:"kg",n:"240 ÷ 8 = 30, 30 × 3 = 90 kg elma. 240 − 90 = 150 kg portakal.",z:2,i:"Önce elmaları bul, sonra toplamdan çıkar."},
+{y:"\"36 öğrencinin 2/9 kadarı\" sözlerinin geçtiği bir problem yaz ve çöz.",c:"Örnek: 36 öğrencinin 2/9 kadarı koroya katıldı. Koroda kaç öğrenci var? 36 ÷ 9 = 4 ve 4 × 2 = 8. Koroda 8 öğrenci var.",ol:["Problemimde soru cümlesi var","36'yı 9'a böldüm","Bölümü 2 ile çarpıp 8 buldum"]}],
+"m4.4":[
+["Hangi kutuya büyüktür işareti gelir?",["6/7 ☐ 3/7","2/9 ☐ 7/9","4/5 ☐ 4/5"],"6/7, 3/7'den büyüktür. 2/9 ile 7/9 arasına küçüktür, 4/5 ile 4/5 arasına eşittir işareti gelir.",1],
+{s:"Hangi sayı gelirse kesir tam yarım olur? Payda 16 ise payı yaz.",c:8,n:"16'nın yarısı 8'dir. 8/16 tam yarımdır.",z:1,i:"Paydanın yarısını bul."},
+{s:"5/9 kesrinden büyük, 7/9 kesrinden küçük ve paydası 9 olan kesrin payı kaçtır?",c:6,n:"5 ile 7 arasında 6 vardır. Kesir 6/9.",z:2,i:"Paydalar aynı. Payları sırala."},
+["Üç kardeş aynı boy kurabiye kutularından yedi. Tabloya bak. Hangi sıralama azdan çoğadır?",["Ege, Lara, Naz","Naz, Lara, Ege","Lara, Naz, Ege","Ege, Naz, Lara"],"Paylar 3, 6 ve 8. Ege 3/10, Lara 6/10, Naz 8/10 yemiş.",2,[["Çocuk","Yediği"],["Naz","8/10"],["Ege","3/10"],["Lara","6/10"]]],
+{y:"4/10, 9/10 ve 1/10 kesirlerini 0'a, yarıma ve bütüne yakınlığına göre anlat. Sonra küçükten büyüğe sırala.",c:"1/10, 0'a çok yakındır. 4/10 yarıma yakındır, çünkü yarım 5/10'dur. 9/10 bütüne yakındır. Küçükten büyüğe sıra: 1/10, 4/10, 9/10.",ol:["Yarımın 5/10 olduğunu düşündüm","Üç kesir için de yakın olduğu yeri yazdım","Doğru sıraladım"]}],
+"m4.5":[
+["3/12 + 5/12 + 2/12 işleminin sonucu kaçtır?",["10/12","10/36","8/12"],"3 + 5 + 2 = 10. Payda 12 olarak kalır.",1],
+{s:"9/10 − 6/10 işleminin sonucunda payda 10 ise pay kaçtır?",c:3,n:"9 − 6 = 3. Sonuç 3/10.",z:1,i:"Payları çıkar, paydaya dokunma.",g:()=>svg(zemin("#fff",60)+M2Y.cub(16,12,288,36,10,9,M2K.t),320,60)},
+{s:"2/7 + ☐/7 = 1 bütün. Kutuya hangi sayı gelir?",c:5,n:"1 bütün 7/7'dir. 7 − 2 = 5.",z:2,i:"1 bütünü paydası 7 olan kesirle yaz."},
+["Hatayı bul: Hangi öğrencinin işlemi yanlıştır?",["Kaan","Yaren","Ozan","Melis"],"Kaan paydaları da toplamış. Doğrusu 2/5 + 1/5 = 3/5.",2,[["Öğrenci","İşlem"],["Kaan","2/5 + 1/5 = 3/10"],["Yaren","6/7 − 4/7 = 2/7"],["Ozan","1 − 1/4 = 3/4"],["Melis","4/9 + 5/9 = 1"]]],
+{y:"Kesirleri toplarken payda neden aynı kalır? Pizza ya da çikolata örneğiyle açıkla.",c:"Pizza 8 eş dilimse her dilim 1/8'dir. 2 dilime 3 dilim ekleyince 5 dilim olur. Dilimlerin boyu değişmediği için payda yine 8 kalır. Sonuç 5/8 olur.",ol:["Bir örnek verdim","Parçaların boyunun değişmediğini yazdım","Örneğimin sonucunu kesirle yazdım"]}],
+"m4.6":[
+{s:"Bir kurdelenin 4/9 kadarı pakette, 3/9 kadarı saçta kullanıldı. Toplam kullanılan kesrin paydası 9 ise payı kaçtır?",c:7,n:"4/9 + 3/9 = 7/9.",z:1,i:"İki kullanımı topla."},
+["Bir deponun 8/11 kadarı doluydu. Bahçe sulanınca 5/11 kadarı kaldı. Sulamada deponun kaçta kaçı kullanıldı?",["3/11","13/11","5/11"],"Kullanılan kısmı bulmak için çıkarırız: 8/11 − 5/11 = 3/11.",1],
+{s:"Şeritteki çizime bak. Bütün şerit 72 sayfalık kitabı gösteriyor. Boyasız bölüm okunmadı. Kaç sayfa okunmadı?",c:27,b:"sayfa",n:"Şerit 8 eş parça, 72 ÷ 8 = 9. Boyasız 3 parça var: 3 × 9 = 27.",z:2,i:"Bir parça kaç sayfa? Önce onu bul.",g:()=>svg(zemin("#fff",60)+M2Y.cub(16,12,288,36,8,5,M2K.t),320,60)},
+{s:"Pelin 60 lirasının 2/6 kadarını deftere, 1/6 kadarını kaleme verdi. Kaç lirası kaldı?",c:30,b:"TL",n:"2/6 + 1/6 = 3/6 harcandı. Kalan 6/6 − 3/6 = 3/6. 60 ÷ 6 = 10 ve 10 × 3 = 30.",z:2,i:"Önce harcanan kesri, sonra kalan kesri bul."},
+{y:"7/10 − 4/10 işlemiyle çözülen bir problem yaz. Sonra çöz.",c:"Örnek: Akvaryumun 7/10 kadarı su doluydu. Temizlik için suyun bir bölümü boşaltıldı. Boşaltılan su akvaryumun 4/10 kadarıydı. Akvaryumun kaçta kaçı dolu kaldı? 7/10 − 4/10 = 3/10.",ol:["Bütünün ne olduğunu yazdım","Soru cümlesi yazdım","Sonucu 3/10 buldum"]}],
+"m4.7":[
+{s:"2 saat 25 dakika kaç dakikadır?",c:145,b:"dk.",n:"2 × 60 = 120, 120 + 25 = 145.",z:1,i:"Önce saatleri dakikaya çevir."},
+{s:"35 gün kaç haftadır?",c:5,b:"hafta",n:"35 ÷ 7 = 5.",z:1,i:"1 hafta 7 gündür."},
+["Hatayı bul: Umut \"200 saniye 2 dakikadır\" dedi. Doğrusu hangisidir?",["3 dakika 20 saniye","2 dakika 20 saniye","20 dakika","3 dakika"],"1 dakika 60 saniyedir. 3 × 60 = 180, 20 saniye artar. Umut 100 saniyeyi 1 dakika saymış.",2],
+{s:"Bir bebek tam 1 yıl 5 aylık oldu. Ablası ondan 3 yıl büyük. Ablası kaç aylıktır?",c:53,b:"ay",n:"Bebek 12 + 5 = 17 aylık. 3 yıl 36 aydır. 17 + 36 = 53.",z:2,i:"Yılları aya çevir: 1 yıl 12 aydır."},
+{y:"Artık yıl ne demektir? 365 günlük yıldan farkını ve hangi ayın değiştiğini yaz.",c:"Artık yıl 366 gün süren yıldır. Öteki yıllardan 1 gün uzundur. Bu fazla gün şubat ayına eklenir ve şubat 29 gün çeker. Dört yılda bir gelir, örneğin 2028 artık yıldır.",ol:["366 gün olduğunu yazdım","Şubat ayının 29 gün çektiğini yazdım","Kaç yılda bir geldiğini yazdım"]}],
+"m4.8":[
+{s:"Ders 10.20'de başladı, 11.00'de bitti. Ders kaç dakika sürdü?",c:40,b:"dk.",n:"10.20'den 11.00'e 60 − 20 = 40 dakika vardır.",z:1,i:"11.00'e kaç dakika kalmış?",g:()=>svg(zemin(M2z[3],130)+M2Y.saat(84,65,56,10,20)+M2Y.saat(236,65,56,11,0)+yaz("➜",160,74,26),320,130)},
+["Kek 35 dakika pişecek. Fırına 16.45'te kondu. Kaçta çıkarılmalı?",["17.20","16.80","17.10"],"15 dakika sonra 17.00 olur. Kalan 20 dakika: 17.20.",1],
+{s:"Tabloya bak. Ece saat 17.00'de başlayıp işleri ara vermeden yaptı. Kaç dakika sonra oyuna başladı?",c:75,b:"dk.",n:"30 + 25 + 20 = 75 dakika, yani 1 saat 15 dakika.",z:2,i:"Oyundan önceki işlerin sürelerini topla.",tb:[["Sıra","İş","Süre"],["1","Ödev","30 dk."],["2","Kitap okuma","25 dk."],["3","Oda toplama","20 dk."],["4","Oyun","45 dk."]]},
+["Hatayı bul: Film 13.35'te başlayıp 15.10'da bitti. Bora \"2 saat 35 dakika sürdü\" dedi. Doğrusu hangisidir?",["1 saat 35 dakika","2 saat 15 dakika","1 saat 75 dakika","1 saat 45 dakika"],"14.00'e 25 dakika, 15.00'e 60 dakika, sonra 10 dakika. Toplam 95 dakika, yani 1 saat 35 dakika.",2],
+{y:"Başlangıç saati ve süresi verilen, bitiş saati sorulan bir problem yaz. Sonra çöz.",c:"Örnek: Nil saat 9.50'de bisiklete bindi ve 35 dakika sürdü. Saat kaçta indi? 10 dakika sonra 10.00 olur, 25 dakika daha eklenir. Nil 10.25'te indi.",ol:["Başlangıç saatini ve süreyi yazdım","Bitiş saatini sordum","Bir saatin 60 dakika olduğuna dikkat ettim"]}],
+"m4.9":[
+{s:"Grafiğe göre muz seçen kaç öğrenci vardır?",c:8,b:"öğrenci",n:"Muz sütununun tepesi 8 çizgisindedir.",z:1,i:"Çizgiler 2'şer artıyor.",g:()=>M2G.meyve()},
+["Grafiğe göre en az su harcayan kimdir?",["Ada","Elif","Can"],"En kısa sütun Ada'nındır: 40 litre.",1,0,()=>M2G.su()],
+{s:"Her öğrenci bir meyve seçti. Bu sınıfta kaç öğrenci vardır?",c:28,b:"öğrenci",n:"6 + 8 + 10 + 4 = 28.",z:2,i:"Bütün sütunları oku ve topla.",g:()=>M2G.meyve()},
+["Dört ayda toplam 90 kitap okundu. Mart sütunu silinmiş. Mart ayında kaç kitap okunmuştur?",["20","70","30","15"],"Ocak 15, şubat 25, nisan 30. Toplam 70. 90 − 70 = 20.",2,0,()=>M2G.kitap(2)],
+{y:"Bir okulda her ay okunan kitap sayısı şöyle: ocak 15, şubat 25, mart 20, nisan 30. Mayıs için bir tahmin yap ve nedenini yaz.",c:"Mayısta 30 civarında kitap okunabilir. Sayılar genel olarak artıyor, yalnız martta biraz düşmüş. Ama bu bir tahmindir, kesin değildir.",ol:["Bir sayı ya da aralık yazdım","Önceki aylara dayandım","Bunun kesin olmadığını belirttim"]}],
+"m4.10":[
+{s:"Çetelede kaç tane işaretlenmiştir?",c:17,n:"3 beşli ve 2 tek çizgi: 15 + 2 = 17.",z:1,i:"Önce beşlileri say.",g:()=>svg(zemin(M2z[3],70)+M2Y.ce(17,90,20,30),320,70)},
+["Bir grafikte mutlaka bulunması gereken hangisidir?",["Konuyu söyleyen başlık","Renkli bir çerçeve","Hayvan resimleri"],"Başlık olmazsa grafiğin neyi anlattığını bilemeyiz.",1],
+{s:"25 öğrenciye en sevdiği mevsim soruldu. Herkes bir mevsim seçti. Tabloya bak. Kış kaç öğrencidir?",c:6,b:"öğrenci",n:"9 + 3 + 7 = 19. 25 − 19 = 6.",z:2,i:"Bilinenleri topla, 25'ten çıkar.",tb:[["Mevsim","Sıklık"],["İlkbahar","9"],["Yaz","3"],["Sonbahar","7"],["Kış","?"]]},
+["Hatayı bul: Deniz soldaki çizgiye sırayla 0, 5, 10, 20, 25 yazdı. Yanlış nedir?",["Sayılar eşit artmıyor","Sayılar 0'dan başlamamalı","Sayılar çok küçük","Sayılar yukarıdan aşağıya yazılmalı"],"10'dan sonra 15 gelmeliydi. Aralıklar eşit olmazsa sütunların boyu yanıltır.",2],
+{y:"Sınıfında yapabileceğin bir araştırma için soru yaz. Grafiğinin başlığını ve iki çizginin adını da belirle.",c:"Sorum: Teneffüste en çok hangi oyunu oynuyorsun? Başlık: Teneffüs Oyunlarımız. Alttaki çizgi: Oyunlar. Soldaki çizgi: Öğrenci sayısı.",ol:["Herkesin farklı cevap verebileceği bir soru yazdım","Başlık yazdım","İki çizginin adını yazdım"]}],
+"m4.11":[
+{s:"Şekil grafiğine göre pazartesi günü kaç simit satılmıştır?",c:40,b:"simit",n:"4 resim var: 4 × 10 = 40.",z:1,i:"Her resim 10 simit gösteriyor.",g:()=>M2C.l1()},
+["Üç tür ekmek ve iki tür peynirle yapılabilecek bütün sandviçleri görmek için en uygun gösterim hangisidir?",["Ağaç şeması","Çetele","Şekil grafiği"],"Ağaç şeması bütün eşleşmeleri dallarla gösterir.",1],
+{s:"Grafikteki çocuk 80 liralık bir kitap almak istiyor. Kaç lira daha biriktirmesi gerekir?",c:30,b:"TL",n:"10 + 0 + 20 + 5 + 15 = 50. 80 − 50 = 30.",z:2,i:"Önce kumbaradaki parayı topla.",g:()=>M2C.l4()},
+{s:"Tabloya bak. Bisiklete binen erkekler, bisiklete binen kızlardan kaç fazladır?",c:3,b:"kişi",n:"Bisiklete binen erkek 9, kız 6. 9 − 6 = 3.",z:2,i:"Bisiklet satırındaki iki sayıyı karşılaştır.",tb:[["Etkinlik","Kız","Erkek"],["Bisiklet","6","9"],["Yüzme","8","5"]]},
+{y:"Bir haftada satılan simitler: pazartesi 40, salı 60, çarşamba 30. Bu bilgilerle iki işlemli bir problem yaz ve çöz.",c:"Örnek: Fırıncı pazartesi 40, salı 60, çarşamba 30 simit sattı. Üç günde 150 simit pişirdiğine göre kaç simit kaldı? 40 + 60 + 30 = 130 ve 150 − 130 = 20. 20 simit kaldı.",ol:["Verilen sayıları kullandım","Problemim iki işlemle çözülüyor","Çözümümü yazıp kontrol ettim"]}],
+"m5.1":[
+["Bu üçgenin adı ve köşesi hangisinde doğru verilmiştir?",["KLM üçgeni, köşesi K","KL üçgeni, köşesi M","KLM üçgeni, köşesi KL"],"Üçgenin adı üç köşenin harfiyle yazılır. KL ise bir kenardır.",1,0,()=>svg(zemin(M2z[0],140)+M2Y.ucg(100,112,6,5,5,20,0,"KLM"),320,140)],
+{s:"ABCD karesinde AB kenarı 13 cm'dir. CD kenarı kaç santimetredir?",c:13,b:"cm",n:"Karenin bütün kenarları eşittir. CD kenarı da 13 cm'dir.",z:1,i:"Karenin dört kenarı eşittir."},
+{s:"EFGH dikdörtgeninde EF kenarı 14 cm, FG kenarı EF'den 5 cm kısadır. HE kenarı kaç santimetredir?",c:9,b:"cm",n:"FG = 14 − 5 = 9 cm. HE, FG'nin karşısındadır, o da 9 cm'dir.",z:2,i:"Şekli çiz ve harfleri sırayla yaz. HE'nin karşısında hangi kenar var?"},
+["Hatayı bul: Selin, PRST karesi için dört kenar yazdı. Hangisi kenar değildir?",["PS","PR","RS","TP"],"P ile S karşı köşelerdir. Kenar komşu iki köşenin arasındadır.",2,0,()=>svg(zemin(M2z[1],150)+M2Y.dort(115,30,90,90,"PRST"),320,150)],
+{y:"Kare ile dikdörtgenin kenarları bakımından bir benzerliğini ve bir farkını yaz.",c:"Benzerlik: İkisinin de dört kenarı vardır ve karşılıklı kenarları eşittir. Fark: Karenin dört kenarı da eşittir. Dikdörtgende uzun ve kısa kenarlar farklı olabilir.",ol:["Bir benzerlik yazdım","Bir fark yazdım","Kenarların eşitliğinden söz ettim"]}],
+"m5.2":[
+["Bu üçgen hangi türdendir?",["Çeşitkenar","İkizkenar","Eşkenar"],"Kenarlar 6, 5 ve 4 cm. Üçü de farklı.",1,0,()=>svg(zemin(M2z[2],140)+M2Y.ucg(105,112,6,5,4,19,["6 cm","5 cm","4 cm"],0,"#bfe5cc"),320,140)],
+{s:"Eşkenar üçgenin bir kenarı 12 cm'dir. Üç kenarının toplamı kaç santimetredir?",c:36,b:"cm",n:"12 + 12 + 12 = 36.",z:1,i:"Üç kenarı da eşittir."},
+{s:"İkizkenar üçgenin eş kenarları 8'er cm'dir. Üç kenarının toplamı 21 cm ise üçüncü kenar kaç santimetredir?",c:5,b:"cm",n:"8 + 8 = 16. 21 − 16 = 5.",z:2,i:"Önce eş iki kenarı topla."},
+["Hatayı bul: Umay yan yatmış bir üçgeni ölçtü: 7 cm, 7 cm, 4 cm. \"Yamuk duruyor, çeşitkenardır\" dedi. Doğrusu nedir?",["İkizkenardır, iki kenarı eşit","Eşkenardır, iki kenarı eşit","Çeşitkenardır, yamuk duruyor","Duruşu düzelmeden adı bilinmez"],"Üçgenin adını kenar uzunlukları belirler. İki kenar 7 cm olduğu için ikizkenardır.",2],
+{y:"Elinde 5 cm, 5 cm, 5 cm ve 8 cm uzunluğunda dört çubuk var. Hangi tür üçgenleri yapabilirsin? Nasıl?",c:"5, 5 ve 5 cm'lik çubuklarla eşkenar üçgen yaparım. 5, 5 ve 8 cm'lik çubuklarla ikizkenar üçgen yaparım. Çeşitkenar yapamam, çünkü üç farklı uzunlukta çubuğum yok.",ol:["Eşkenar üçgeni buldum","İkizkenar üçgeni buldum","Kullandığım çubukları yazdım"]}],
+"m5.3":[
+{s:"Küpün her yüzüne bir çıkartma yapıştıracaksın. 3 küp için kaç çıkartma gerekir?",c:18,b:"çıkartma",n:"Bir küpün 6 yüzü var. 3 × 6 = 18.",z:1,i:"Bir küpün kaç yüzü var?"},
+{s:"Bu açınım küp yapılınca 4'ün karşısına kaç gelir?",c:2,n:"2, 3, 4 ve 5 aynı sırada. 4'ten bir kare atlayınca 2'ye geliriz.",z:1,i:"Aynı sırada bir kare atla.",g:()=>svg(zemin(M2z[1],150)+M2Y.net(M2N.ze,160,75,44,[1,2,3,4,5,6]),320,150)},
+["Bu şekil neden küp olmaz?",["Kareler katlanınca üst üste gelir","Kare sayısı eksiktir","Karelerin boyları farklıdır","Karelerin rengi aynıdır"],"6 eş kare var ama iki sıra yan yana. Katlayınca bazı yüzler çakışır, bazı yerler açık kalır.",2,0,()=>svg(zemin(M2z[4],110)+M2Y.net(M2N.iki,160,55,42),320,110)],
+{s:"Bir oyun zarında karşılıklı yüzlerin toplamı hep 7'dir. Açınımda soru işareti olan yere kaç yazılmalıdır?",c:6,n:"Soru işaretli kare, 1'in karşısına gelir. 7 − 1 = 6.",z:2,i:"Önce soru işaretinin hangi yüzün karşısına geldiğini bul. 2, 3, 5 ve 4 aynı sırada.",g:()=>svg(zemin(M2z[1],150)+M2Y.net(M2N.arti,160,75,44,[1,2,3,5,4,"?"]),320,150)},
+{y:"Bir küpün açınımını nasıl elde edersin? Kaç kare görürsün? Kısaca anlat.",c:"Küp biçiminde bir kutuyu ayrıtlarından keserim ve düz bir yere sererim. 6 eş kare görürüm. Her kare küpün bir yüzüdür. Yeniden katlarsam küp oluşur.",ol:["Kesip sermeyi anlattım","6 kare olduğunu yazdım","Yeniden katlanınca küp olduğunu yazdım"]}],
+"m5.4":[
+{s:"Bu yapı kaç küpten oluşur?",c:4,b:"küp",n:"Alt katta 3, üst katta 1 küp var. 3 + 1 = 4.",z:1,i:"Alt katı ve üst katı ayrı say.",g:()=>svg(zemin(M2z[0],160)+M2Y.izo([[2,1,1]],130,76,30),320,160)},
+["Çizimdeki yapıyı anlatan cümle hangisidir?",["Alt katta 4, üst katta 1 küp var","Alt katta 3, üst katta 2 küp var","Alt katta 5, üst katta hiç küp yok"],"Altta 2 sıra ikişer küp, arka köşede bir küp daha üstte.",1,0,()=>svg(zemin(M2z[1],160)+M2Y.izo([[2,1],[1,1]],160,86,30),320,160)],
+{s:"Üstten plana bak. Her kare orada üst üste kaç küp olduğunu gösteriyor. Yapı kaç küpten oluşur?",c:11,b:"küp",n:"3 + 2 + 1 + 3 + 1 + 1 = 11.",z:2,i:"Kareleri değil, içlerindeki sayıları topla.",g:()=>svg(zemin(M2z[2],120)+M2Y.kagit(94,16,3,2,44)+[3,2,1,3,1,1].map((n,i)=>yaz(n,116+i%3*44,46+Math.floor(i/3)*44,22,M2K.r)).join(""),320,120)},
+{s:"Bu yapıya küp ekleyerek 2 sıralı, 2 sütunlu ve 2 katlı büyük bir küp yapacağız. Kaç küp daha gerekir?",c:3,b:"küp",n:"Yapıda 5 küp var. Büyük küp 4 + 4 = 8 küptür. 8 − 5 = 3.",z:2,i:"Büyük küpün iki katı da 4 küptür.",g:()=>svg(zemin(M2z[0],160)+M2Y.izo([[2,1],[1,1]],160,86,30),320,160)},
+{y:"Eş küplerle çizilmiş bir yapıdaki küpleri sayarken nelere dikkat edersin? Bir öneri de ekle.",c:"Alt kattan başlayıp kat kat sayarım. Üstteki küpün altında görünmeyen küp olabileceğini unutmam. Emin olamazsam üstten planını çizerim ya da gerçek küplerle kurarım.",ol:["Kat kat saymayı yazdım","Görünmeyen küplerden söz ettim","Bir öneri ekledim"]}],
+"m5.5":[
+["Açıyı oluşturan ışınların buluştuğu noktaya ne denir?",["Köşe","Kenar","Kol"],"Ortak başlangıç noktası açının köşesidir. Işınlar ise açının kollarıdır.",1],
+["Hangisi düzleme en iyi modeldir?",["Durgun havuzun yüzeyi","Basketbol topu","Çadırın ipi"],"Durgun su düz bir yüzeydir. Topun yüzeyi eğri, ip ise çizgi gibidir.",1],
+["Şekildeki açının adı hangisi olamaz?",["KML","KLM","MLK","L"],"Köşe L'dir, üç harfli adda L ortada olmalı. KML'de ortada M var.",2,0,()=>svg(zemin(M2z[2],150)+M2Y.aci(110,124,65,0,115,"MLK"),320,150)],
+{s:"O noktasından çıkan üç ışın var: OA, OB ve OC. Köşesi O olan ve iki ışının arasında kalan kaç farklı açı görürsün?",c:3,b:"açı",n:"AOB, BOC ve büyük açı AOC. Toplam 3 açı.",z:2,i:"Küçük iki açıyı bulduktan sonra ikisinin birleşimine de bak.",g:()=>svg(zemin(M2z[1],160)+M2Y.aci(110,138,40,0,125,0,M2K.m,0)+M2Y.aci(110,138,80,0,125,0,M2K.m,0)+yaz("O",96,150,18)+yaz("A",250,142,18)+yaz("B",222,62,18)+yaz("C",152,24,18),320,160)},
+{y:"Düzlem ile masa yüzeyi arasındaki farkı açıkla. Bir de başka düzlem modeli yaz.",c:"Masanın yüzeyi bir yerde biter, kenarları vardır. Düzlem ise her yöne sınırsız uzanır. Masa düzlemin yalnız bir parçasına modeldir. Tahta ve pencere camı da düzlem modelidir.",ol:["Masanın sınırı olduğunu yazdım","Düzlemin sınırsız olduğunu yazdım","Başka bir model yazdım"]}],
+"m5.6":[
+{s:"Açı kaç derecedir?",c:80,b:"°",n:"Bir kol 0'da, öteki kol 90'dan bir onluk önce, 80'de.",z:1,i:"0'dan başla, onar onar say.",g:()=>M2C.s2(80)},
+["Hangi ölçü geniş açıya aittir?",["110°","90°","75°"],"Geniş açı 90°'den büyük, 180°'den küçüktür.",1],
+["Hatayı bul: Arda bu açıyı 50° okudu. Arda ne yapmıştır?",["Öteki koldan geriye doğru okumuştur","İletki yerine cetvel kullanmıştır","Açının kollarını kısaltmıştır","İletkinin ortasını köşeye koymamıştır"],"Sağdaki kol 0'da. Oradan sayınca 130° okunur. Arda soldan sayınca 50 bulmuş. Açı dikten büyük, 50° olamaz.",2,0,()=>M2C.s2(130)],
+{s:"Bir doğru açı iki açıya ayrıldı. Biri 65° ise öteki kaç derecedir?",c:115,b:"°",n:"Doğru açı 180°'dir. 180 − 65 = 115.",z:2,i:"Doğru açı kaç derecedir?",g:()=>svg(zemin(M2z[1],150)+M2Y.aci(160,124,65,0,125)+M2Y.aci(160,124,180,0,125,0,M2K.m,0)+yaz("65°",204,104,16,M2K.r)+yaz("?",122,100,22,M2K.r),320,150)},
+{y:"Açıları neden kâğıt dilimleriyle değil de dereceyle ölçüyoruz? Bir örnekle açıkla.",c:"Kâğıt dilimlerinin genişliği herkeste farklı olabilir. Aynı açı bana 3 dilim, arkadaşıma 5 dilim gelebilir. Derece ise her yerde aynıdır. Dereceyle ölçersek herkes aynı sonucu bulur.",ol:["Dilimlerin farklı olabileceğini yazdım","Derecenin herkes için aynı olduğunu yazdım","Bir örnek verdim"]}],
+"m5.7":[
+["90° açı çizmek için iletki dışında hangi araç en uygundur?",["Gönye","Pergel","Metre"],"Gönyenin bir köşesi 90°'dir.",1],
+{s:"Işın 0 çizgisinden 90 çizgisine kadar döndürüldü, sonra 30° daha aynı yönde döndü. Açı kaç derece oldu?",c:120,b:"°",n:"90 + 30 = 120.",z:1,i:"İkinci dönüşü ekle."},
+["Aynı ölçüdeki üç açıdan biri sağa, biri sola, biri aşağı bakıyor. Hangisi doğrudur?",["Üçünün ölçüsü de aynıdır","Sağa bakan daha büyüktür","Aşağı bakan geniş açıdır","Sola bakan ölçülemez"],"Duruş açının ölçüsünü değiştirmez.",2],
+{s:"Kollar 0'da değil. Biri 30 çizgisinde, öteki 100 çizgisinde. Açı kaç derecedir?",c:70,b:"°",n:"100 − 30 = 70.",z:2,i:"İki çizginin arasında kaç derece var?",g:()=>svg(zemin(M2z[0])+M2Y.ilet(160,146,106)+M2Y.aci(160,146,70,30,138)+M2Y.iletY(160,146,106))},
+{y:"Arkadaşına telefonda 40° açı çizmeyi anlatıyorsun. Hangi adımları söylersin?",c:"Önce bir ışın çiz. İletkinin ortasını ışının başladığı noktaya koy. İletkinin 0 çizgisi ışının üstünde olsun. 0'dan başlayıp 40'a kadar say, oraya nokta koy. İletkiyi kaldır, başlangıç noktasıyla bu noktayı birleştir.",ol:["İletkinin ortasını nereye koyacağını yazdım","0 çizgisini anlattım","40'ın hizasına nokta koymayı yazdım","Noktayı köşeyle birleştirdim"]}],
+"m5.8":[
+{s:"Eşkenar üçgenin kaç simetri doğrusu vardır?",c:3,n:"Her köşeden karşı kenarın ortasına bir simetri doğrusu çizilir. Toplam 3.",z:1,i:"Her köşeden bir doğru dene."},
+["Hangi şekilde simetri doğrusu yanlış çizilmiştir?",["Dikdörtgende köşeden köşeye","Karede köşeden köşeye","Dikdörtgende tam ortadan dikey"],"Dikdörtgeni köşeden köşeye katlarsan parçalar üst üste gelmez. Karede ise gelir.",1],
+{s:"Şeklin eşi sağ yana çizilecek. Sağ yanda kaç kare boyanmalıdır?",c:9,b:"kare",n:"Solda 9 kare var. Eşinde de aynı sayıda kare olur.",z:2,i:"Eş parçada kare sayısı değişmez. Mavi kareleri say.",g:()=>M2C.simk([[1,1],[2,1],[3,1],[4,1],[3,2],[4,2],[4,3],[3,4],[4,4]],5,10,6,[0],3,20)},
+["Hatayı bul: Deniz, doğrunun 2 kare solundaki şeklin eşini doğrunun 4 kare sağına çizdi. Deniz neyi unuttu?",["Uzaklıklar eşit olmalı","Şekil ters renkte olmalı","Şekil iki kat büyümeli","Eş, aynı yanda olmalı"],"Eş nokta doğruya aynı uzaklıkta olur: 2 kare solun eşi 2 kare sağdır.",2],
+{y:"Bir çizginin simetri doğrusu olup olmadığını nasıl anlarsın? Bir şekil üzerinde açıkla.",c:"Şekli çizgiden katlarım. İki yarı tam üst üste geliyorsa simetri doğrusudur. Kareyi ortasından ya da köşeden köşeye katlarsam yarılar örtüşür. Dikdörtgeni köşeden köşeye katlarsam örtüşmez.",ol:["Katlama ya da ayna yolunu yazdım","Yarıların örtüşmesi gerektiğini yazdım","Bir şekil örneği verdim"]}],
+"m6.1":[
+{s:"9 cm 3 mm kaç milimetredir?",c:93,b:"mm",n:"9 × 10 = 90, 90 + 3 = 93.",z:1,i:"1 cm 10 mm'dir."},
+["Hangi eşitlik doğrudur?",["5 m = 500 cm","5 m = 50 cm","5 km = 500 m"],"1 m = 100 cm, 5 m = 500 cm. 5 km ise 5000 m'dir.",1],
+{s:"Çivi kaç milimetre uzunluğundadır?",c:45,b:"mm",n:"Çivi 10 mm'den başlıyor, 55 mm'de bitiyor. 55 − 10 = 45.",z:2,i:"Çivi 0'dan başlamıyor.",g:()=>svg(zemin(M2z[0],100)+`<path d="M55 14h5v7H200L212.5 24.500L200 28H60v7h-5z" fill="#9aa0ad" stroke="#33264d" stroke-width="1.5" stroke-linejoin="round"/>`+M2Y.cet(20,40,8,35),320,100)},
+["Hatayı bul: Hangi öğrenci yanlış çevirmiştir?",["Yağmur","Berk","Nisa","Tuna"],"4 km = 4000 m. 4000 + 50 = 4050 m olmalıydı.",2,[["Öğrenci","Çevirme"],["Berk","7 cm 2 mm = 72 mm"],["Yağmur","4 km 50 m = 450 m"],["Nisa","3 m 8 cm = 308 cm"],["Tuna","600 mm = 60 cm"]]],
+{y:"Milimetre neden gereklidir? Günlük hayattan iki örnekle açıkla.",c:"Bazı uzunluklar 1 cm'den azdır ya da çok dikkatli ölçülmelidir. Marangoz tahtayı milimetreyle ölçmezse parçalar tam oturmaz. Yağan yağmur ve paranın kalınlığı da milimetreyle ölçülür.",ol:["Çok küçük uzunluklardan söz ettim","İki örnek yazdım"]}],
+"m6.2":[
+["Yeni açılmış bir kurşun kalemin boyu için en iyi tahmin hangisidir?",["18 cm","18 mm","2 m"],"18 mm iki parmak eninden azdır. 2 m ise bir kapı kadardır.",1],
+{s:"Bir karışın 16 cm olsun. Masa 7 karış geldi. Masanın boyunu kaç santimetre tahmin edersin?",c:112,b:"cm",n:"7 × 16 = 112.",z:1,i:"Karış sayısı ile bir karışı çarp."},
+{s:"3 m 20 cm uzunluğundaki şerit 8 eş parçaya kesildi. Bir parça kaç santimetredir?",c:40,b:"cm",n:"3 m 20 cm = 320 cm. 320 ÷ 8 = 40.",z:2,i:"Önce hepsini santimetreye çevir."},
+{s:"Bir salyangoz her saat 90 cm ilerliyor ve 4 saat yol alıyor. 5 m uzaktaki marula ulaşmasına kaç santimetre kalır?",c:140,b:"cm",n:"4 × 90 = 360 cm. 5 m = 500 cm. 500 − 360 = 140.",z:2,i:"Üç iş var: çarp, çevir, çıkar."},
+{y:"İçinde hem metre hem santimetre geçen bir problem yaz ve çöz.",c:"Örnek: Bir terzinin 2 m kumaşı var. 65 cm'sini kullandı. Kaç santimetre kumaşı kaldı? 2 m = 200 cm. 200 − 65 = 135 cm.",ol:["Metre ve santimetreyi kullandım","Soru cümlesi yazdım","Çözerken birimleri eşitledim"]}],
+"m6.3":[
+{s:"Bir kenarı 15 cm olan karenin çevresi kaç santimetredir?",c:60,b:"cm",n:"4 × 15 = 60.",z:1,i:"Dört kenarı da topla."},
+{s:"Bu dikdörtgenin çevresi kaç birimdir?",c:22,b:"birim",n:"8 + 3 = 11, 2 × 11 = 22.",z:1,i:"Kalın çizgideki birimleri say.",g:()=>M2Y.kk(M2Y.dik(8,3,1,1),10,5,26,[],2,150)},
+{s:"Çevresi 54 cm olan dikdörtgenin kısa kenarı 9 cm'dir. Uzun kenarı kaç santimetredir?",c:18,b:"cm",n:"54 ÷ 2 = 27. 27 − 9 = 18.",z:2,i:"Çevrenin yarısı bir uzun ve bir kısa kenardır."},
+["Hatayı bul: Irmak, çevresi 48 cm olan karenin kenarını 24 cm buldu. Irmak ne yapmış olabilir?",["48'i 4 yerine 2'ye bölmüş","48'i 4 ile çarpmış","48'den 4 çıkarmış","48'i 3'e bölmüş"],"Karenin 4 eş kenarı var. 48 ÷ 4 = 12 cm olmalı.",2],
+{y:"Bir karenin çevresini bilen biri kenarını nasıl bulur? Örnek ver. Aynı yol her dikdörtgende işe yarar mı?",c:"Karenin çevresini 4'e böleriz, çünkü dört kenarı eşittir. Çevresi 20 cm ise kenarı 5 cm'dir. Dikdörtgende bu yol işe yaramaz, çünkü uzun ve kısa kenarı farklı olabilir. Bir kenarını daha bilmemiz gerekir.",ol:["4'e bölmeyi yazdım","Sayılı bir örnek verdim","Dikdörtgen için kararımı ve nedenini yazdım"]}],
+"m6.4":[
+["Çevresi 24 cm olan bir karenin yanına, çevresi aynı olan bir dikdörtgen çizilecek. Hangisi uygundur?",["Kenarları 8 cm ve 4 cm","Kenarları 6 cm ve 4 cm","Kenarları 12 cm ve 12 cm"],"8 + 4 = 12, iki katı 24. Ötekilerin çevresi 20 cm ve 48 cm.",1],
+{s:"Şeklin çevresi kaç birimdir? Bir karenin kenarı 1 birimdir.",c:12,b:"birim",n:"Kalın çizgideki birimler tek tek sayılır: 12.",z:1,i:"Bir köşeyi işaretle, dönene kadar say.",g:()=>M2Y.kk(M2L.art.map(([a,b])=>[a+1,b+1]),5,5,29,[],1,160)},
+{s:"Bir kenarı 6 cm olan iki eş kare yan yana yapıştırıldı. Oluşan dikdörtgenin çevresi kaç santimetredir?",c:36,b:"cm",n:"Yeni şeklin kenarları 12 cm ve 6 cm. 2 × 18 = 36. Yapışan kenarlar içeride kalır, sayılmaz.",z:2,i:"Yapışan kenarlar artık dışarıda değil.",g:()=>svg(zemin("#fff",120)+M2Y.dort(90,24,70,70,0,["6 cm"])+M2Y.dort(160,24,70,70,0,["6 cm"],"#ffe0a8"),320,120)},
+{s:"Kenarları 15 m ve 10 m olan bahçenin çevresine 5 metrede bir fidan dikilecek. Köşelere de birer fidan gelecek. Kaç fidan gerekir?",c:10,b:"fidan",n:"Çevre 2 × 25 = 50 m. 50 ÷ 5 = 10. Tur kapandığı için ilk fidan ile son fidan aynıdır.",z:2,i:"Önce çevreyi bul, sonra 5'e böl.",g:()=>M2Y.bah(165,96,"15 m","10 m")},
+{y:"Çevre uzunluğuyla çözülen bir problem kur. İçinde bir bahçe, çerçeve ya da koşu yolu olsun. Sonra çöz.",c:"Örnek: Kenarları 30 cm ve 20 cm olan bir resme tahta çerçeve yapılacak. Kaç santimetre tahta gerekir? 30 + 20 = 50 ve 2 × 50 = 100. 100 cm, yani 1 m tahta gerekir.",ol:["Kenar uzunluklarını yazdım","Problemim çevreyi soruyor","Dört kenarı da hesaba kattım"]}],
+"m6.5":[
+{s:"Bu karenin alanı kaç birimkaredir?",c:25,b:"birimkare",n:"5 satır, 5 sütun: 5 × 5 = 25.",z:1,i:"Satır sayısı ile sütun sayısını çarp.",g:()=>M2Y.kk(M2Y.dik(5,5,1,1),7,7,22,[],1,166,"#ffe0a8",M2K.t)},
+["Bir şeklin alanı neyi anlatır?",["İçini kaplayan birimkare sayısını","Kenarlarının toplam uzunluğunu","Köşelerinin ve kenarlarının sayısını"],"Kenarların toplamı ise çevredir.",1],
+{s:"Kenarları 9 ve 4 birim olan dikdörtgenin içinden 3 birimkarelik bir bölüm kesilip çıkarıldı. Kalan alan kaç birimkaredir?",c:33,b:"birimkare",n:"9 × 4 = 36. 36 − 3 = 33.",z:2,i:"Önce bütün dikdörtgenin alanını bul."},
+["Mavi ve turuncu şekle bak. Hangisi doğrudur?",["Çevreleri aynı, alanları farklı","Çevreleri farklı, alanları aynı","Çevreleri ve alanları aynı","Çevreleri ve alanları farklı"],"İkisinin de çevresi 12 birim. Mavinin alanı 8, turuncunun alanı 9 birimkare.",2,0,()=>svg(zemin("#fff",130)+M2Y.kagit(17,10,11,4,26)+M2Y.sekil(17,10,26,M2Y.dik(4,2,1,1))+M2Y.sekil(17,10,26,M2Y.dik(3,3,7,0),"#ffe0a8",M2K.t),320,130)],
+{y:"12 birimkarelik üç farklı dikdörtgen tasarla. Kenarlarını yaz ve hangisinin çevresinin en kısa olduğunu bul.",c:"1 ile 12, 2 ile 6, 3 ile 4 birim. Çevreleri 26, 16 ve 14 birimdir. Çevresi en kısa olan 3 ile 4 birimlik dikdörtgendir.",ol:["Çarpımı 12 olan üç kenar çifti yazdım","Çevreleri hesapladım","En kısa çevreyi buldum"]}],
+"m6.6":[
+{s:"Yarım kilogram peynirle çeyrek kilogram zeytin toplam kaç gramdır?",c:750,b:"g",n:"500 + 250 = 750.",z:1,i:"Yarım kilogram 500 g, çeyrek kilogram 250 g."},
+{s:"Kaç tane çeyrek kilogram 2 kilogram eder?",c:8,b:"tane",n:"1 kg'da 4 çeyrek var. 2 × 4 = 8.",z:1,i:"1 kilogramda kaç çeyrek var?"},
+{s:"Terazi dengede. Sol kefede bir paket un ve 250 g ağırlık, sağ kefede 2 kg var. Un paketi kaç gramdır?",c:1750,b:"g",n:"2 kg = 2000 g. 2000 − 250 = 1750.",z:2,i:"Sağ kefeyi grama çevir, 250 g'ı çıkar.",g:()=>svg(zemin(M2z[1])+M2Y.ter((x,y)=>`<rect x="${x-34}" y="${y-44}" width="34" height="44" rx="4" fill="#fff" stroke="#6b6780" stroke-width="2"/>${yaz("un",x-17,y-17,15)}`+M2Y.agr(x+22,y,"250 g",42,28,"#2f8f57"),(x,y)=>M2Y.agr(x,y,"2 kg",50,42)))},
+["Tabloya bak. Hangi iki meyve birlikte tam 1 kg eder?",["Armut ve kivi","Elma ve kivi","Elma ve erik","Armut ve erik"],"Armut 600 g, kivi 400 g. 600 + 400 = 1000 g = 1 kg.",2,[["Meyve","Kütle"],["Elma","750 g"],["Armut","600 g"],["Kivi","400 g"],["Erik","350 g"]]],
+{y:"3 kg 40 g ile 3400 g eşit midir? Nasıl anladığını yaz.",c:"Eşit değildir. 3 kg 3000 gramdır. 40 g ekleyince 3040 g olur. 3400 g ise 3 kg 400 g demektir. 3400 g daha ağırdır.",ol:["3 kg'ı 3000 g'a çevirdim","3040 g buldum","Hangisinin ağır olduğunu yazdım"]}],
+"m6.7":[
+{s:"7 t kaç kilogramdır?",c:7000,b:"kg",n:"7 × 1000 = 7000.",z:1,i:"1 t 1000 kg'dır."},
+["Hangisinin kütlesi miligramla ölçülür?",["Tek bir susam tanesi","Bir karpuz","Dolu bir kamyon"],"Susam tanesi 1 gramdan çok daha hafiftir.",1],
+{s:"Bir fil günde 150 kg ot yiyor. Bakıcısı 1 ton ot aldı. 6 gün sonra kaç kilogram ot kalır?",c:100,b:"kg",n:"6 × 150 = 900 kg. 1 t = 1000 kg. 1000 − 900 = 100.",z:2,i:"Önce 6 günde yenen otu bul."},
+["Hatayı bul: Kaya, 2 g 30 mg'ı 230 mg diye çevirdi. Doğrusu hangisidir?",["2030 mg","2300 mg","20 030 mg","32 mg"],"2 g = 2000 mg. 2000 + 30 = 2030 mg.",2],
+{y:"Ton ve kilogramın birlikte geçtiği bir problem kur ve çöz.",c:"Örnek: Bir depoda 2 t patates vardı. 750 kg patates satıldı. Depoda kaç kilogram patates kaldı? 2 t = 2000 kg. 2000 − 750 = 1250 kg.",ol:["Ton ve kilogramı kullandım","Soru cümlesi yazdım","Tonu kilograma çevirip çözdüm"]}],
+"m6.8":[
+{s:"Yarım litre süt kaç mililitredir?",c:500,b:"mL",n:"1000 ÷ 2 = 500.",z:1,i:"1 litre 1000 mL'dir."},
+["2300 mL nasıl söylenir?",["2 L 300 mL","23 L","2 L 30 mL"],"2000 mL 2 litredir. Geriye 300 mL kalır.",1],
+{s:"200 mL'lik 8 bardak su, 1 litreden kaç mililitre fazladır?",c:600,b:"mL",n:"8 × 200 = 1600 mL. 1600 − 1000 = 600.",z:2,i:"Önce 8 bardağın toplamını bul."},
+["Hangi sıralama azdan çoğadır?",["900 mL, 1 L 50 mL, 1500 mL","1 L 50 mL, 900 mL, 1500 mL","900 mL, 1500 mL, 1 L 50 mL","1500 mL, 1 L 50 mL, 900 mL"],"1 L 50 mL = 1050 mL. Sıra: 900, 1050, 1500.",2],
+{y:"Evde su tasarrufu için bir öneri yaz. Önerinle ne kadar su kazanabileceğini litre ya da mililitreyle tahmin et.",c:"Dişimi fırçalarken musluğu kapatırım. Her seferinde yaklaşık 5 L su kazanırım. Günde iki kez fırçalarsam 10 L su boşa akmaz.",ol:["Bir öneri yazdım","Litre ya da mililitre kullandım","Miktarın tahmin olduğunu düşündüm"]}],
+"m6.9":[
+{s:"Dereceli kapta kaç mililitre su vardır?",c:500,b:"mL",n:"Su, 400 ile 600'ün ortasındaki kısa çizgide: 500 mL.",z:1,i:"Yazılı çizgiler 200'er artıyor.",g:()=>svg(zemin(M2z[0])+M2Y.kap(100,18,100,138,1000,500,100,200))},
+["Bir kova suyun miktarı için en iyi tahmin hangisidir?",["10 L","10 mL","1000 L"],"10 mL iki çay kaşığı kadardır. 1000 L ise büyük bir su deposunu doldurur.",1],
+{s:"5 litrelik bidondan 750 mL'lik 4 şişe dolduruldu. Bidonda kaç mililitre su kaldı?",c:2000,b:"mL",n:"4 × 750 = 3000 mL. 5 L = 5000 mL. 5000 − 3000 = 2000.",z:2,i:"Birimleri eşitle: 5 L kaç mL?"},
+["Lale dar ve uzun bardaktaki suyun daha çok olduğunu söyledi. Ölçünce geniş kaptaki su da 400 mL çıktı. Lale neye aldandı?",["Suyun yüksekliğine","Suyun rengine","Kabın ağırlığına","Ölçü kabının çizgilerine"],"Dar kapta aynı miktar su daha yüksekte durur. Miktarı ölçerek anlarız.",2],
+{y:"Litre ve mililitrenin birlikte geçtiği, en az iki işlemli bir problem kur ve çöz.",c:"Örnek: Bir şişede 1 L 500 mL meyve suyu var. 200 mL'lik 5 bardak dolduruldu. Şişede kaç mililitre kaldı? 5 × 200 = 1000. 1500 − 1000 = 500 mL.",ol:["Litre ve mililitreyi kullandım","Problemim iki işlem gerektiriyor","Birimleri eşitleyip çözdüm"]}]
+};
