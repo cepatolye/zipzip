@@ -294,6 +294,10 @@ function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal
 function hdr(title,color){return `<div class="top"><h1 style="color:${color}">${title}</h1><span class="pill" id="starpill">⭐ ${S.stars}</span><button class="iconbtn" data-set>⚙️</button></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings()});
 // ---------- EV ----------
+const LINK="https://cepatolye.github.io/zipzip/";
+async function paylas(){SFX.tap();const text="Zıp Zıp Çarpım: 4. sınıf için oyunla çarpım tablosu ve ders tekrarı. Ücretsiz, reklamsız. Bağlantıyı aç, tarayıcı menüsünden \"Ana ekrana ekle\" de.";
+ if(navigator.share){try{await navigator.share({title:"Zıp Zıp Çarpım",text,url:LINK});return}catch(e){if(e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(text+"\n"+LINK);toast("Bağlantı kopyalandı 📋",2200)}catch(e){prompt("Bağlantıyı kopyala:",LINK)}}
 function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(p=>fact(...p).lvl>=1).length;
  const msgs=[`Merhaba${S.name?" "+esc(S.name):""}! Bugün ne yapalım?`,`Kurabiyeler fırında, müşteriler kapıda!`,`Bahçene yeni çiçekler dikmeye ne dersin?`,`Albümünde ${55-got} çıkartma seni bekliyor.`,`Ritmik saymayla ısınalım mı? Zıp zıp!`];
  v.append(h(`<div>${hdr("Zıp Zıp Çarpım","#a77bf0")}
@@ -306,7 +310,9 @@ function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(
   ${SOSVAR?`<button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#1a8a95,#5a3fb0)" data-go="sosyal"><span class="e">📚</span><b>Dersler</b><small>${Object.keys(DRS).length>2?`${Object.keys(DRS).length} ders · ${TUM().filter(d=>bitti(d.id)).length} / ${TUM().length} durak tamam`:Object.keys(DRS).map(k=>`${DRS[k].ad} ${nDers(k)}/${DRS[k].D.length}`).join(" · ")}</small></button>`:""}
  </div>
  <div class="card"><div class="row" style="justify-content:space-between;font-weight:900"><span>Bugün çözdüğün</span><span>${S.solvedToday} soru</span></div><div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,S.solvedToday*5)}%"></i></div>
- <div class="muted" style="margin-top:8px;font-weight:700;font-size:14px">Şu an çalıştığın tablolar: ${["1, 2, 5, 10","3, 4","6, 9","7, 8"].slice(0,st+1).join(" · ")}</div></div></div>`));
+ <div class="muted" style="margin-top:8px;font-weight:700;font-size:14px">Şu an çalıştığın tablolar: ${["1, 2, 5, 10","3, 4","6, 9","7, 8"].slice(0,st+1).join(" · ")}</div></div>
+ <button class="btn ghost wide" id="pay" style="margin-top:12px;font-size:17px">📤 Uygulamayı paylaş</button></div>`));
+ $("#pay",v).onclick=paylas;
  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{SFX.tap();go(b.dataset.go)})}
 // ---------- SAYMA ----------
 let sayN=2,sayDir="f",sayMode="zipla";

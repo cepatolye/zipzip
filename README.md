@@ -24,3 +24,7 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.0
 - 4. sınıf dersleri tamam: Matematik (52 durak), Türkçe (30), İngilizce (24), Din Kültürü (23), İnsan Hakları (21), Trafik Güvenliği (15). Toplam 8 ders, 229 durak.
+
+
+## v5.1 (23 Aralık 2026)
+- Ana sayfaya "Uygulamayı paylaş" düğmesi eklendi.
