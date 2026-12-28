@@ -1,4 +1,4 @@
-# Zıp Zıp Çarpım
+# Zıp Zıp 4. Sınıf
 
 3. sınıf çocukları için ritmik sayma ve çarpım tablosunu oyunla öğreten, internetsiz çalışan telefon uygulaması.
 

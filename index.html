@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Zıp Zıp Çarpım</title><meta name="claude:search" content="Çocuklar için ritmik sayma ve çarpım tablosu oyunu. Tavşanla yüzlük tabloda zıplama, balon patlatma, tatlı dükkânında tepsi siparişi hazırlama, çıkartma albümü ve çiçek bahçesi var. Pastel renkli, sevimli hayvan karakterli bir eğitim uygulaması."><meta name="theme-color" content="#f4eefe"><meta name="description" content="Ritmik sayma ve çarpım tablosunu oyunla öğreten, internetsiz çalışan çocuk uygulaması.">
+<title>Zıp Zıp 4. Sınıf</title><meta name="claude:search" content="Çocuklar için ritmik sayma ve çarpım tablosu oyunu. Tavşanla yüzlük tabloda zıplama, balon patlatma, tatlı dükkânında tepsi siparişi hazırlama, çıkartma albümü ve çiçek bahçesi var. Pastel renkli, sevimli hayvan karakterli bir eğitim uygulaması."><meta name="theme-color" content="#f4eefe"><meta name="description" content="Ritmik sayma ve çarpım tablosunu oyunla öğreten, internetsiz çalışan çocuk uygulaması.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>:root{--bg1:#fff4f7;--bg2:#f4f0ff;--ink:#4a3a63;--soft:#8a7fa3;--pink:#ff7aa2;--blue:#6fa8ff;--green:#5cc28a;--yellow:#ffc24b;--purple:#a77bf0;--orange:#ff9f5a;--card:#ffffff;--line:#eee8f7;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -305,7 +305,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.9.5";
+let cur="home";const SURUM="5.9.6";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
@@ -314,8 +314,8 @@ function hdr(title,color){return `<div class="top">${sekmeBasi()?`<button class=
 document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings();if(e.target.closest("[data-ev]")){SFX.tap();go("home")}});
 // ---------- EV ----------
 const LINK="https://cepatolye.github.io/zipzip/";
-async function paylas(){SFX.tap();const text="Zıp Zıp Çarpım: 4. sınıf için oyunla çarpım tablosu ve ders tekrarı. Ücretsiz, reklamsız. Bağlantıyı aç, tarayıcı menüsünden \"Ana ekrana ekle\" de.";
- if(navigator.share){try{await navigator.share({title:"Zıp Zıp Çarpım",text,url:LINK});return}catch(e){if(e.name==="AbortError")return}}
+async function paylas(){SFX.tap();const text="Zıp Zıp 4. Sınıf: oyunla çarpım tablosu, bölme ve 8 dersin tekrarı. Ücretsiz, reklamsız. Bağlantıyı aç, tarayıcı menüsünden \"Ana ekrana ekle\" de.";
+ if(navigator.share){try{await navigator.share({title:"Zıp Zıp 4. Sınıf",text,url:LINK});return}catch(e){if(e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(text+"\n"+LINK);toast("Bağlantı kopyalandı 📋",2200)}catch(e){prompt("Bağlantıyı kopyala:",LINK)}}
 function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(p=>fact(...p).lvl>=1).length;
  const msgs=[`Merhaba${S.name?" "+esc(S.name):""}! Bugün ne yapalım?`,`Kurabiyeler fırında, müşteriler kapıda!`,`Bahçene yeni çiçekler dikmeye ne dersin?`,`Albümünde ${55-got} çıkartma seni bekliyor.`,`Ritmik saymayla ısınalım mı? Zıp zıp!`];
