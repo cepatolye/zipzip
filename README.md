@@ -66,3 +66,6 @@ Bölmede son sıfırın bölüme geçişi okla ve hareketle gösterilir; "bölü
 
 ## v5.9.3
 Kalan sorularının pratik yolu: kalansız bölünen yuvarlak parça atılır, yalnız artan bölünür.
+
+## v5.9.4
+Ritmik saymada geri sayarken cevaplar artık boyalı değil; bilinen sayıda tavşan, yanlışta 🙈 kalır. Sondaki "kaç sayıyı ilk denemede bildin" özeti eklendi, ekler düzeltildi.

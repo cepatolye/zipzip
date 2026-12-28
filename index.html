@@ -53,7 +53,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .g100 button.hit{background:var(--purple);color:#fff;animation:pop .35s}
 .g100 button.hint{background:#fff4d6;color:#c58a00}
 .g100 button.no{animation:shake .4s;background:#ffe3ea}
-.bunny{position:absolute;font-size:24px;transition:left .45s cubic-bezier(.3,1.6,.5,1),top .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:3;transform:translate(-50%,-80%);filter:drop-shadow(0 2px 2px #0003)}
+.g100 [data-iz]:after{content:attr(data-iz);position:absolute;top:-5px;right:-4px;font-size:13px;line-height:1;z-index:2}.g100 button.yok{background:#ffe3ea;color:#d02c2c}.g100 button.yok:after{content:"🙈";position:absolute;top:-6px;right:-5px;font-size:16px;line-height:1;z-index:2}
+.bunny{position:absolute;font-size:22px;transition:left .45s cubic-bezier(.3,1.6,.5,1),top .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:3;transform:translate(-50%,-80%);filter:drop-shadow(0 2px 2px #0003)}
 .bunny.hop{animation:hop .45s}
 @keyframes hop{50%{transform:translate(-50%,-150%) scale(1.15)}}
 .seg{display:flex;background:#f3effb;border-radius:16px;padding:4px;gap:4px}
@@ -304,7 +305,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.9.3";
+let cur="home";const SURUM="5.9.4";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
@@ -344,31 +345,32 @@ function say(v){v.append(h(`<div>${hdr("Ritmik Sayma","#8f6de8")}
  $("#mode",v).querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.m===sayMode);b.onclick=()=>{sayMode=b.dataset.m;go("say")}});
  $("#dir",v).querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.d===sayDir);b.onclick=()=>{sayDir=b.dataset.d;go("say")}});
  if(sayMode==="balon"){$("#dirbox",v).style.display="none";balloons($("#game",v))}else zipla($("#game",v))}
+const dan=n=>m1ek(n,[["","den","den","ten","ten","ten","dan","den","den","dan"],["","dan","den","dan","tan","den","tan","ten","den","dan"],"dan","den"]);
 function zipla(g){const n=sayN,fwd=sayDir==="f";const max=Math.floor(100/n)*n;const seq=[];if(fwd)for(let x=n;x<=max;x+=n)seq.push(x);else for(let x=max-n;x>=0;x-=n)seq.push(x);
- let pos=fwd?0:max,step=0,miss=false,lock=false;
+ let pos=fwd?0:max,step=0,bil=0,miss=false,lock=false;
  g.append(h(`<div class="card"><div class="muted center" style="font-weight:800" id="ask"></div><div class="g100" id="g"></div>
  <div class="choices" id="ch"></div><div id="hb"></div></div>`));
  g.append(h(`<div class="card"><div style="font-weight:900;color:#8f6de8">Çarpmaya köprü</div><div class="bridge" id="br"></div><div class="center" style="font-weight:900;font-size:19px" id="bt"></div></div>`));
  const grid=$("#g",g);const cells={};
  for(let i=1;i<=100;i++){const b=h(`<button>${i}</button>`);cells[i]=b;b.onclick=()=>answer(i,b);grid.appendChild(b)}
  const bun=h(`<div class="bunny">${S.avatar}</div>`);grid.appendChild(bun);
- if(!fwd){for(let x=n;x<=max;x+=n)cells[x].classList.add("hit")}
- function place(x){requestAnimationFrame(()=>{if(x===0){bun.style.left="-6px";bun.style.top=(cells[1].offsetTop+cells[1].offsetHeight*0.9)+"px";return}const c=cells[x];bun.style.left=(c.offsetLeft+c.offsetWidth/2)+"px";bun.style.top=(c.offsetTop+c.offsetHeight*0.12)+"px"})}
+ if(!fwd)cells[max].classList.add("hit");
+ function place(x){requestAnimationFrame(()=>{if(x===0){bun.style.left="-6px";bun.style.top=(cells[1].offsetTop+cells[1].offsetHeight*0.9)+"px";return}const c=cells[x];bun.style.left=(c.offsetLeft+c.offsetWidth*.86)+"px";bun.style.top=(c.offsetTop+c.offsetHeight*.3)+"px"})}
  place(pos);
  function bridge(){const k=fwd?step:(max-pos)/n;const br=$("#br",g);br.innerHTML="";const cnt=fwd?step:pos/n;
   for(let i=0;i<Math.min(cnt,10);i++)br.appendChild(h(`<span class="chip" style="background:${COLS[i%10]};animation-delay:${i*0.03}s">${n}</span>`));
-  $("#bt",g).innerHTML=cnt?`${cnt} tane ${n} = <span style="color:#8f6de8">${cnt} × ${n} = ${cnt*n}</span><div class="muted" style="font-size:15px">${SAYI[cnt]||cnt} tane ${SAYI[n]}</div>`:`<span class="muted">0'dan başlıyoruz</span>`}
- function ask(){const nx=seq[step];$("#ask",g).innerHTML=fwd?`${S.avatar} ${cap(ACC[n])} zıplıyor: <b>${pos}</b>'dan sonra hangi sayı?`.replace("0'dan","0'dan"):`${S.avatar} ${cap(ACC[n])} geri: <b>${pos}</b>'dan önce hangi sayı?`;
+  $("#bt",g).innerHTML=cnt?`${cnt} tane ${n} = <span style="color:#8f6de8">${cnt} × ${n} = ${cnt*n}</span><div class="muted" style="font-size:15px">${SAYI[cnt]||cnt} tane ${SAYI[n]}</div>`:`<span class="muted">${fwd?"0'dan başlıyoruz":"0'a geldik!"}</span>`}
+ function ask(){const nx=seq[step];$("#ask",g).innerHTML=fwd?`${S.avatar} ${cap(ACC[n])} zıplıyor: <b>${dan(pos)}</b> sonra hangi sayı?`:`${S.avatar} ${cap(ACC[n])} geri: <b>${dan(pos)}</b> önce hangi sayı?`;
   numPad($("#ch",g),answer);
   bridge();miss=false;lock=false;$("#hb",g).innerHTML=""}
- function answer(x,btn){if(lock)return;const nx=seq[step];if(x===nx){lock=true;SFX.hop();btn.classList.add("ok");pos=nx;step++;if(fwd){if(cells[nx])cells[nx].classList.add("hit")}else{if(cells[nx+n])cells[nx+n].classList.remove("hit")}
+ function answer(x,btn){if(lock)return;const nx=seq[step];if(x===nx){lock=true;SFX.hop();btn.classList.add("ok");pos=nx;step++;clearTimeout(bun._z);bun.textContent=S.avatar;if(cells[nx]){cells[nx].classList.add("hit");cells[nx].dataset.iz=miss?"🙈":S.avatar}if(!miss)bil++;
    bun.classList.remove("hop");void bun.offsetWidth;bun.classList.add("hop");place(pos);if(!miss)S.solvedToday++;
    if(step>=seq.length){setTimeout(done,450)}else setTimeout(ask,380)}
-  else{SFX.no();btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),450);miss=true;
+  else{SFX.no();btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),450);miss=true;const yc=cells[x];if(yc&&!yc.dataset.iz){yc.classList.add("yok");setTimeout(()=>yc.classList.remove("yok"),1500)}bun.textContent="🙈";clearTimeout(bun._z);bun._z=setTimeout(()=>bun.textContent=S.avatar,1500);
    const t=fwd?`${pos} + ${n} = ? Tavşanla ${n} kare ileri say.`:`${pos} − ${n} = ? ${n} kare geri say.`;$("#hb",g).innerHTML=`<div class="hintbox">💡 ${t}</div>`;
    const s=fwd?1:-1;for(let i=1;i<=n;i++){const c=cells[pos+s*i];if(c){setTimeout(()=>c.classList.add("hint"),i*90);setTimeout(()=>c.classList.remove("hint"),1600+i*90)}}}}
  function done(){bridge();SFX.win();confetti();const d=S.sayma[n]||{};const first=!d[sayDir];d[sayDir]=1;S.sayma[n]=d;save();addStars(first?5:2,$("#bt",g));
-  $("#ask",g).innerHTML=`<b style="color:#3fb26d">${fwd?"100'e kadar":"0'a kadar"} ${ACC[n]} saydın! 🎉</b>`;$("#ch",g).innerHTML="";
+  $("#ask",g).innerHTML=`<b style="color:#3fb26d">${fwd?"100'e kadar":"0'a kadar"} ${ACC[n]} saydın! 🎉</b><br>${S.avatar} ${bil} sayıyı ilk denemede bildin.${bil<seq.length?` 🙈 ${seq.length-bil} sayıya bir daha bak.`:""}`;$("#ch",g).innerHTML="";
   const b=h(`<button class="btn green wide" style="margin-top:10px">${fwd?"Şimdi geri sayalım ⬅":"Sıradaki sayı ➜"}</button>`);b.onclick=()=>{if(fwd)sayDir="b";else{sayDir="f";sayN=sayN>=10?2:sayN+1}go("say")};$("#ch",g).replaceWith(b)}
  ask()}
 function balloons(g){const n=sayN;let popped=0,goal=8,alive=true;
