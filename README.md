@@ -51,3 +51,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 - 229 durağın hepsinde konuşan, hareketli baloncuk: ⚡ Pratik yol, ✋ Dikkat!, 😊 Aklında kalsın (baloncuk.js). Ders notlarına da eklendi.
 - Bölme, çarpma, toplama ve çıkarma sorularında "⚡ Pratik yol" düğmesi: yol, sorudaki sayılarla çizilir. Cevaptan sonra ayrı satırda da yazar.
 - Bölme durağına "Pratik yollar" kartı eklendi.
+
+## v5.7 (28 Aralık 2026)
+- Yeni oyun: 🐿️ Bölme Ormanı (orman.js). Kestaneleri sincaplara paylaştır: Kolay, Kalanlı, Çuvallı (onluk bozma) seviyeleri. Ana sayfada ve Matematik spor salonunda.

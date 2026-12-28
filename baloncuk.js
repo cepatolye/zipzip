@@ -229,7 +229,7 @@ const BALON={
 "h6.1":[["d", "Karıştırma! Mülteci tehlikeden kaçıp sığınandır. Haymatlos hiçbir ülkenin yurttaşı olmayandır."]],
 "h6.2":[["p", "Vergiyle çalışıyorsa kamu kurumu, gönüllüler kurduysa sivil toplum kuruluşu."]],
 "h6.3":[["g", "Sınıfında düzelmesini istediğin bir şey mi var? Önerini yaz, temsilcine ver."]]};
-const BLT={p:["⚡","Pratik yol"],d:["✋","Dikkat!"],g:["😊","Aklında kalsın"]};
+const BLT={p:["⚡","Pratik yol"],d:["✋","Dikkat!"],g:["😊","Aklında kalsın"],i:["💡","İpucu"]};
 // maskot konuşur; Din dersinde maskot yerine sakin bir yıldız durur
-const balon=(t,m,k)=>`<div class="bln b${t}${k==="din"?" sk":""}"><div class="bmk" aria-hidden="true">${k==="din"?"🌟":S.avatar}<i>${BLT[t][0]}</i></div><div class="bkt"><b>${BLT[t][1]}</b>${k==="mat"?satirla(m):`<span class="cml">${m}</span>`}</div></div>`;
+const balon=(t,m,k)=>`<div class="bln b${t}${k==="din"?" sk":""}"><div class="bmk" aria-hidden="true">${k==="din"?"🌟":S.avatar}<i>${BLT[t][0]}</i></div><div class="bkt"><b>${BLT[t][1]}</b>${k==="mat"?satirla(m,1):`<span class="cml">${m}</span>`}</div></div>`;
 const balonlar=(id,k)=>(BALON[id]||[]).map(([t,m])=>balon(t,m,k)).join("");
