@@ -210,7 +210,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+
 const DEF={name:"",avatar:"🐰",stars:0,sound:true,mola:true,facts:{},sayma:{},garden:[],decor:[],orders:0,treats:1,solvedToday:0,day:"",firstRun:true};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"));
 if(S.day!==today()){S.day=today();S.solvedToday=0}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>window.tsr?0:localStorage.setItem(KEY,JSON.stringify(S));
 const $=(s,r=document)=>r.querySelector(s);
 const h=(html)=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -304,10 +304,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.7";
+let cur="home";const SURUM="5.8";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
-function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,sosyal:SOSVAR&&sosyal})[id](v)}
+function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
 const sekmeBasi=()=>cur!=="home"&&(cur!=="sosyal"||sosM.m==="dersler");
 function hdr(title,color){return `<div class="top">${sekmeBasi()?`<button class="iconbtn" data-ev aria-label="Geri" style="font-size:26px;font-weight:900">‹</button>`:""}<h1 style="color:${color}">${title}</h1><span class="pill" id="starpill">⭐ ${S.stars}</span><button class="iconbtn" data-set>⚙️</button></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings();if(e.target.closest("[data-ev]")){SFX.tap();go("home")}});
@@ -454,7 +454,7 @@ function plantUI(gp){const t=task;
 const AVS=["🐰","🐱","🐼","🦊","🐶","🦄","🐨","🐧"];
 function settings(first){let av=S.avatar;const o=h(`<div class="ov"><div class="card" style="text-align:left;max-height:90vh;overflow:auto">
  <h2 style="margin:0 0 6px;text-align:center">${first?"Hoş geldin! 👋":"Ayarlar"}</h2>
- <div style="font-weight:800;margin-top:8px">Adın ne? <span class="muted">(istersen boş bırak)</span></div><input type="text" id="nm" maxlength="16" value="${esc(S.name)}" placeholder="Adın">
+ <div style="font-weight:800;margin-top:8px">Adın ne? <span class="muted">(istersen boş bırak)</span></div><input type="text" id="nm" maxlength="32" autocomplete="off" value="${esc(S.name)}" placeholder="Adın">
  <div style="font-weight:800;margin-top:12px">Zıp zıp arkadaşını seç</div><div class="avatars" id="avs"></div>
  ${first?"":`<div style="margin-top:12px"><div class="switch">🔊 Sesler <button class="btn ${S.sound?"green":"ghost"}" id="snd" style="padding:8px 14px;font-size:15px">${S.sound?"Açık":"Kapalı"}</button></div>
  <div class="switch">☕ 15 dakikada mola hatırlat <button class="btn ${S.mola?"green":"ghost"}" id="mol" style="padding:8px 14px;font-size:15px">${S.mola?"Açık":"Kapalı"}</button></div></div>
@@ -465,7 +465,7 @@ function settings(first){let av=S.avatar;const o=h(`<div class="ov"><div class="
  const tg=(id,k)=>{const b=o.querySelector(id);if(!b)return;b.onclick=()=>{S[k]=!S[k];b.textContent=S[k]?"Açık":"Kapalı";b.className="btn "+(S[k]?"green":"ghost");b.style.cssText="padding:8px 14px;font-size:15px";save()}};tg("#snd","sound");tg("#mol","mola");
  const yn=o.querySelector("#yen");if(yn)yn.onclick=()=>{yn.textContent="Yenileniyor...";yenile()};
  const rst=o.querySelector("#rst");if(rst){let n=0,t0=0;rst.onclick=()=>{if(n&&Date.now()-t0<1000)return;t0=Date.now();n++;if(n===1){rst.textContent="Emin misin? Tüm çıkartmalar, bahçe ve ders damgaları silinir. Tekrar bas.";rst.style.background="#ffe3ea"}else{localStorage.removeItem(KEY);location.reload()}}}
- o.querySelector("#sv").onclick=()=>{S.name=o.querySelector("#nm").value.trim().slice(0,16);S.avatar=av;S.firstRun=false;save();o.remove();if(cur!=="sosyal"||!["ders","lab","pek","test","tekrar"].includes(sosM.m))go(cur)};
+ o.querySelector("#sv").onclick=async()=>{const yad=o.querySelector("#nm").value;if(window.tasarimci&&!window.tsr&&await tasarimci(yad)){o.remove();return}S.name=o.querySelector("#nm").value.trim().slice(0,16);S.avatar=av;S.firstRun=false;save();o.remove();if(cur!=="sosyal"||!["ders","lab","pek","test","tekrar"].includes(sosM.m))go(cur)};
  document.body.appendChild(o)}
 function parentReport(){const rows=[];for(let n=1;n<=10;n++){let s=0;for(let m=1;m<=10;m++)s+=fact(n,m).lvl;rows.push(`${n}'ler: ${"●".repeat(Math.round(s/10))}${"○".repeat(3-Math.round(s/10))}`)}
  const hard=allPairs().map(p=>[p,fact(...p).miss]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0].join("×"));
@@ -473,7 +473,7 @@ function parentReport(){const rows=[];for(let n=1;n<=10;n++){let s=0;for(let m=1
 // ---------- başlat ----------
 nav();go("home");if(S.firstRun)settings(true);
 // yeni sürüm inince: çocuk ana sayfadaysa hemen, değilse ana sayfaya dönünce yenilenir
-let yeniSurum=false;const yeniBak=()=>{if(yeniSurum&&cur==="home"&&!document.querySelector(".ov")){yeniSurum=false;save();location.reload()}};
+let yeniSurum=false;const yeniBak=()=>{if(yeniSurum&&!window.tsr&&cur==="home"&&!document.querySelector(".ov")){yeniSurum=false;save();location.reload()}};
 if("serviceWorker" in navigator&&location.protocol==="https:"){const vardi=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(vardi){yeniSurum=true;yeniBak()}})}
-</script><script src="baloncuk.js"></script><script src="orman.js"></script><script src="geri.js"></script><script src="karalama.js"></script></body></html>
+</script><script src="baloncuk.js"></script><script src="orman.js"></script><script src="geri.js"></script><script src="karalama.js"></script><script src="tasarim.js"></script></body></html>

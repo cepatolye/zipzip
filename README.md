@@ -54,3 +54,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.7 (28 Aralık 2026)
 - Yeni oyun: 🐿️ Bölme Ormanı (orman.js). Kestaneleri sincaplara paylaştır: Kolay, Kalanlı, Çuvallı (onluk bozma) seviyeleri. Ana sayfada ve Matematik spor salonunda.
+
+## v5.8 (28 Aralık 2026)
+- Tasarımcı ekranı (tasarim.js): bütün sayfaların listesi, arama, ileri geri gezme, sayfaya not alma. Açıkken ilerleme kaydedilmez.
