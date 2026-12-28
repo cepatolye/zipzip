@@ -63,3 +63,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.9.2
 Bölmede son sıfırın bölüme geçişi okla ve hareketle gösterilir; "bölüm" ve "kalan" yazıları artık üst üste binmez.
+
+## v5.9.3
+Kalan sorularının pratik yolu: kalansız bölünen yuvarlak parça atılır, yalnız artan bölünür.
