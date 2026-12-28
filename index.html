@@ -183,6 +183,13 @@ body.soruda .nav{display:none}.ses{background:#ffffffb0;border-radius:10px;paddi
 .don{transform-box:fill-box;transform-origin:center}@keyframes don{from{opacity:0;transform:scale(1.9)}}
 .ozl{display:flex;gap:8px;margin-top:8px}.ozl button{flex:1;min-height:44px;border-radius:13px;background:#efe7ff;color:#5a3fb0;font-weight:900;font-size:16px}.ozl button:disabled{opacity:.35}#cz{margin-top:10px}.coz{min-height:86px;margin:8px 0 0}.ozl button.on{background:#7a3fc0;color:#fff}
 @keyframes okc{from{stroke-dashoffset:100}}@keyframes oku{from{opacity:0}}@keyframes ine{from{transform:translateY(var(--dy))}}@keyframes ine2{from{transform:translate(var(--dx),var(--dy))}}
+.bel{animation:bel .45s ease-out backwards!important;animation-delay:var(--g,0s)!important;transform-box:fill-box;transform-origin:center}@keyframes bel{from{opacity:0;transform:scale(.6)}}
+.prt{background:#fff3cf;border:2px solid #f3d489;color:#6b4300;border-radius:14px;padding:9px 12px;margin:8px 0 10px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.prt div{margin-top:3px}
+.bln{display:flex;align-items:flex-end;gap:12px;margin-top:16px}.bmk{position:relative;font-size:46px;line-height:1;flex:none;width:54px;text-align:center;animation:hop .55s .3s 3 ease-in-out!important}.bmk i{position:absolute;right:-9px;top:-13px;font-style:normal;font-size:25px;animation:el .5s .5s 4 ease-in-out!important;transform-origin:50% 90%}
+.bkt{position:relative;flex:1;min-width:0;border-radius:18px;padding:10px 13px;font-weight:700;font-size:16.5px;line-height:1.45;background:#fff3cf;color:#5b3a00;box-shadow:inset 0 0 0 2px #f3d489;animation:bkt .45s .15s cubic-bezier(.3,1.6,.5,1) backwards!important;transform-origin:0 100%}.bkt:before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-right-color:#f3d489;border-left:0}.bkt>b{display:block;font-size:18px;font-weight:900}.bkt .isl{background:#ffffffb8}
+.bd .bkt{background:#ffe3e0;color:#7a1f17;box-shadow:inset 0 0 0 2px #f5aea6}.bd .bkt:before{border-right-color:#f5aea6}.bd .bmk i{font-size:32px;animation-name:dur!important}.bg .bkt{background:#dff5e6;color:#1d5434;box-shadow:inset 0 0 0 2px #a5dcb8}.bg .bkt:before{border-right-color:#a5dcb8}
+.sk .bmk,.sk .bmk i{animation:none!important}
+@keyframes hop{50%{transform:translateY(-11px)}}@keyframes el{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}@keyframes dur{50%{transform:scale(1.45)}}@keyframes bkt{from{opacity:0;transform:scale(.5)}}
 .adn{display:flex;gap:4px;margin:2px 0 10px}.adn i{flex:1;height:6px;border-radius:6px;background:#eee8f7}.adn i.on{background:var(--c)}
 .isd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}.isd i{font-style:normal;text-align:center;font-weight:900;font-size:16px;padding:6px 0;border-radius:12px;background:#f3effb;color:#a79dbd}.isd i.on{background:#7a3fc0;color:#fff}
 .tus{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}.tus button{min-height:48px;border-radius:14px;background:#f3effb;font-size:22px;font-weight:900}.tus button:active{background:#dccffa}.tus .tm{background:#5cc28a;color:#143d26;font-size:17px}.ynt{display:inline-block;min-width:54px;border-bottom:4px solid #8f6de8;color:#5a3fb0}
@@ -297,7 +304,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.5";
+let cur="home";const SURUM="5.6";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,sosyal:SOSVAR&&sosyal})[id](v)}
@@ -468,4 +475,4 @@ nav();go("home");if(S.firstRun)settings(true);
 let yeniSurum=false;const yeniBak=()=>{if(yeniSurum&&cur==="home"&&!document.querySelector(".ov")){yeniSurum=false;save();location.reload()}};
 if("serviceWorker" in navigator&&location.protocol==="https:"){const vardi=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(vardi){yeniSurum=true;yeniBak()}})}
-</script><script src="geri.js"></script><script src="karalama.js"></script></body></html>
+</script><script src="baloncuk.js"></script><script src="geri.js"></script><script src="karalama.js"></script></body></html>

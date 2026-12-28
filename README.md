@@ -46,3 +46,8 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.5 (28 Aralık 2026)
 - Spor salonundaki ve duraklardaki bütün bölme sorularına "Çözümü izle" (kendi oynayan, oklu çözüm) ve "Birlikte çöz" eklendi.
+
+## v5.6 (28 Aralık 2026)
+- 229 durağın hepsinde konuşan, hareketli baloncuk: ⚡ Pratik yol, ✋ Dikkat!, 😊 Aklında kalsın (baloncuk.js). Ders notlarına da eklendi.
+- Bölme, çarpma, toplama ve çıkarma sorularında "⚡ Pratik yol" düğmesi: yol, sorudaki sayılarla çizilir. Cevaptan sonra ayrı satırda da yazar.
+- Bölme durağına "Pratik yollar" kartı eklendi.
