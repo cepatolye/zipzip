@@ -28,3 +28,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.1 (23 Aralık 2026)
 - Ana sayfaya "Uygulamayı paylaş" düğmesi eklendi.
+
+## v5.2 (28 Aralık 2026)
+- Karalama kâğıdı: ders, dükkân, sayma, albüm ve bahçe ekranlarında sağ alttaki kalem düğmesiyle açılır. Kareli kâğıt, 3 renk, silgi, geri al, temizle, büyüt. Çizilenler kaydedilmez.
