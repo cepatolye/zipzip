@@ -37,3 +37,9 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 - Yeni etkinlik "Adım adım birlikte bölelim": çocuk her adımın cevabını kendisi yazar, yanlışta nedenini görür.
 - Matematik anlatımlarında her cümle ayrı satırda, işlemler renkli ve satır sonunda bölünmüyor.
 - Karalama düğmesi derslerde üst satıra taşındı.
+
+## v5.4 (28 Aralık 2026)
+- Bölme hareketleri pil tasarrufunda da oynuyor, yavaşlatıldı. "Tekrar göster" ve "Baştan izle" düğmeleri.
+- Telefonun geri tuşu bir önceki ekrana dönüyor (geri.js), sekmelerin üstünde ‹ düğmesi var.
+- Ayarlar'da "Uygulamayı yenile" ve sürüm numarası. Yeni sürüm inince uygulama ana sayfada kendini yeniler.
+- Problemler: bölme, iki basamaklı bölme, kalanı yorumlama, iki adımlı ve çarpma problemleri; sayıları her seferinde değişir.

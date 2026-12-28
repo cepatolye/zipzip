@@ -98,7 +98,7 @@ const m1isler=(a,b)=>{const A=String(a),L=[];let i=0,p=0,Q="";while(i<A.length&&
 const m1ok=(d,x,y,aci,c)=>`<path class="okc" pathLength="100" d="${d}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/><path class="oku" d="M-10 -8L2 0L-10 8Z" fill="${c}" transform="translate(${x} ${y}) rotate(${aci})"/>`;
 const m1an=(c,ic,st="")=>`<g class="${c}" style="${st}">${ic}</g>`;
 // ilk n iş yapılmış hâli. soru: sıradaki yere "?" koyar
-const m1adim=(a,b,n,soru)=>{const L=m1isler(a,b),A=String(a),w=25,s=30,h=32,x=44,X=i=>x+(i-1)*w,tur=L.filter(o=>o.t==="carp").length,H=62+tur*(h*2+4)+4,ql=String(Math.floor(a/b)).length,bx=X(A.length)+w*.95,qx=bx+10+w/2;let o=zemin("#eef3ff",H)+m1k(8,6,304,H-12,"#fff",12),y=44,kt=0;const yan=(i,k,Y,c="#ffe89a")=>m1k(X(i)-(k-1)*w-w/2,Y-s*.86,k*w,s*1.1,c,6),S=(v,i,Y,c="#33264d")=>m1s(v,X(i),Y,{w,s,c}),U=n-1,l=L[U]||{};let z="",g="",ok="";const qy=44+h*1.12,ya=(u,c,ic,st)=>u&&!soru?m1an(c,ic,st):ic;
+const m1adim=(a,b,n,soru)=>{const L=m1isler(a,b),A=String(a),w=25,s=30,h=32,x=44,X=i=>x+(i-1)*w,tur=L.filter(o=>o.t==="carp").length,H=62+tur*(h*2+4)+4,ql=String(Math.floor(a/b)).length,bx=X(A.length)+w*.95,qx=bx+10+w/2;let o=zemin("#eef3ff",H)+m1k(8,6,304,H-12,"#fff",12),y=44,kt=0;const yan=(i,k,Y,c="#ffe89a")=>m1k(X(i)-(k-1)*w-w/2,Y-s*.86,k*w,s*1.1,c,6),S=(v,i,Y,c="#33264d")=>m1s(v,X(i),Y,{w,s,c}),U=n-1,l=L[U]||{};let z="",g="",ok="";const qy=44+h*1.12,ya=(u,c,ic,st)=>u?m1an(soru&&c==="don"?"don hz":c,ic,st):ic;
  g+=S(a,A.length,y)+m1c(bx,14,bx,y+h*1.35)+m1c(bx,y+11,bx+Math.max(ql,String(b).length)*w+22,y+11)+m1s(b,qx+(String(b).length-1)*w,y,{w,s,c:"#7a3fc0"});
  L.slice(0,n).forEach((e,j)=>{const u=j===U,k=String(e.p).length;
   if(e.t==="basla"&&u)z+=yan(e.i,e.i,y);
@@ -112,7 +112,7 @@ const m1adim=(a,b,n,soru)=>{const L=m1isler(a,b),A=String(a),w=25,s=30,h=32,x=44
 const M1D=["bol","carp","cikar","indir"],M1DA=["Böl","Çarp","Çıkar","İndir"],m1dort=t=>`<div class="isd">${M1D.map((k,i)=>`<i class="${k===t?"on":""}">${M1DA[i]}</i>`).join("")}</div>`;
 const m1bs=(a,b)=>m1isler(a,b).map((e,i)=>[()=>m1adim(a,b,i+1)+m1dort(e.t),e.m]);
 // ceviz paylaştırma: n ceviz, k çocuk, her birine v
-const m1cv=(n,k,v,{kal,alt="",vur}={})=>{const w=304/k,kl=n-k*v,nk=(x,y,c,st)=>`<circle ${st?`class="uc" style="${st}"`:""} cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`;let o=zemin("#eef3ff",230);for(let i=0;i<k;i++){const X=8+i*w;o+=m1k(X+3,8,w-6,112,"#fff",12)+yaz("🧒",X+w/2,38,24)+(v?Array.from({length:v},(_,j)=>nk(X+w/2+(j%2?10:-10)*(j===v-1&&v%2?0:1),60+Math.floor(j/2)*20,"#8a5a2b",kal?"":`--dx:${(160-X-w/2).toFixed(0)}px;--dy:${95-Math.floor(j/2)*20}px;animation-delay:${((j*k+i)*.09).toFixed(2)}s`)).join(""):yaz("?",X+w/2,88,28,"#b9acd8","middle",900))}
+const m1cv=(n,k,v,{kal,alt="",vur}={})=>{const w=304/k,kl=n-k*v,nk=(x,y,c,st)=>`<circle ${st?`class="uc" style="${st}"`:""} cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`;let o=zemin("#eef3ff",230);for(let i=0;i<k;i++){const X=8+i*w;o+=m1k(X+3,8,w-6,112,"#fff",12)+yaz("🧒",X+w/2,38,24)+(v?Array.from({length:v},(_,j)=>nk(X+w/2+(j%2?10:-10)*(j===v-1&&v%2?0:1),60+Math.floor(j/2)*20,"#8a5a2b",kal?"":`--dx:${(160-X-w/2).toFixed(0)}px;--dy:${95-Math.floor(j/2)*20}px;--g:${((j*k+i)*.13).toFixed(2)}s`)).join(""):yaz("?",X+w/2,88,28,"#b9acd8","middle",900))}
  if(kl){const s=Math.min(12,kl),R=Math.ceil(kl/s);if(kal)o+=m1k(160-s*11-14,130,s*22+28,R*20+16,"#ffd5d5",12);o+=Array.from({length:kl},(_,j)=>nk(160-(Math.min(s,kl-Math.floor(j/s)*s)-1)*11+(j%s)*22,148+Math.floor(j/s)*20,kal?"#d02c2c":"#8a5a2b")).join("")}
  const s=Math.min(12,kl);if(kal&&kl)o+=m1ok(`M${160-s*11-52} 148H${160-s*11-23}`,160-s*11-19,148,0,"#d02c2c")+yaz("kalan",160-s*11-58,154,17,"#d02c2c","end",900);return svg(o+yaz(alt,160,214,19,vur||"#33264d","middle",900),320,230)};
 // çocuğun kendi yaptığı bölme: d:[[bölünen,bölen],...]
@@ -125,6 +125,34 @@ ETK.bolme=(k,e,son,ip)=>{let i=0,n,yan=0,ok=0,top=0,L;const bos=()=>{const p=k.p
     ip(s.t==="bol"?(v*b>s.p?`${v} × ${b} = ${v*b}. ${s.p} sayısını geçti, daha küçük dene.`:c?`${v} × ${b} = ${v*b}. ${b} bir kez daha sığar, daha büyük dene.`:"Hiç yoksa 0 yazılır."):s.t==="carp"?`${m1i(b)} ${s.q} kez topla.`:`${s.c} sayısından ${s.p} sayısına kadar say.`)}
    $(".ynt",k).innerHTML=y||"&nbsp;"}};
  const ac=()=>{L=m1isler(...e.d[i]);n=0;yan=0;ciz()};ac()};
+// ---------- problemler ----------
+const M1AD=["Defne","Yusuf","Nehir","Azra","Baran","Elif","Ömer","Zeynep"],m1lik=n=>m1ek(n,[["","lik","lik","lük","lük","lik","lık","lik","lik","luk"],["","luk","lik","luk","lık","lik","lık","lik","lik","lık"],"lık","lük"]);
+// verilenler ve soru kartı: L [[emoji, yazı]...], s soru
+M1G.olay=(L,s)=>{const H=30+(L.length+1)*42;return svg(zemin("#e9f6ee",H)+L.map(([e,t],i)=>m1k(10,10+i*42,300,36,"#fff",11)+emo(e,32,28+i*42,22)+yaz(t,56,34+i*42,t.length>27?15:17,"#33264d","start",900)).join("")+m1k(10,14+L.length*42,300,38,"#fff0b8",11)+emo("❓",32,33+L.length*42,20)+yaz(s,56,39+L.length*42,s.length>27?15:17,"#7a3fc0","start",900),320,H)};
+const m1P=(s,L,soru,c,b,n,i)=>({s,g:()=>M1G.olay(L,soru),c,b,n,i});
+Object.assign(URET,{
+ m1pb:()=>m1p([
+  ()=>{const b=m1r(3,9),c=m1r(12,40),a=b*c;return m1P(`Fırıncı ${a} simidi ${b} tepsiye eşit dizdi. Bir tepside kaç simit var?`,[["🥯",`${a} simit`],["🍽️",`${b} tepsi, hepsi eşit`]],"Bir tepside kaç simit?",c,"simit",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`${a} simit ${b} tepsiye paylaştırılıyor. Paylaştırınca hangi işlem yapılır?`)},
+  ()=>{const b=m1r(4,9),c=m1r(14,45),a=b*c,k=m1p(M1AD);return m1P(`${k}, ${a} sayfalık kitabı ${b} günde bitirecek. Her gün eşit sayıda sayfa okuyacak. Günde kaç sayfa okumalı?`,[["📖",`${a} sayfa`],["📅",`${b} gün, her gün eşit`]],"Günde kaç sayfa?",c,"sayfa",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`${a} sayfayı ${b} güne eşit paylaştır.`)},
+  ()=>{const b=m1r(2,8),c=m1r(60,90),a=b*c;return m1P(`Otobüs ${a} kilometre yolu ${b} saatte gitti. Her saat eşit yol aldı. Bir saatte kaç kilometre gitti?`,[["🚌",`${a} kilometre yol`],["⏰",`${b} saat, her saat eşit`]],"Bir saatte kaç km?",c,"km",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`Yolu saat sayısına böl.`)},
+  ()=>{const b=m1r(3,8),c=m1r(105,240),a=b*c;return m1P(`${a} kilogram elma ${b} kamyonete eşit yüklendi. Bir kamyonette kaç kilogram elma var?`,[["🍎",`${a} kilogram elma`],["🚚",`${b} kamyonet, hepsi eşit`]],"Bir kamyonette kaç kg?",c,"kg",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`En soldan başla: böl, çarp, çıkar, indir.`)}])(),
+ m1pb2:()=>m1p([
+  ()=>{const b=m1p([12,15,20,24,30]),c=m1r(11,38),a=b*c;return m1P(`Çiftçi ${a} yumurtayı ${m1lik(b)} kolilere yerleştiriyor. Kaç koli dolar?`,[["🥚",`${a} yumurta`],["📦",`Bir kolide ${b} yumurta`]],"Kaç koli dolar?",c,"koli",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`${a} içinde kaç tane ${b} var? Önce ${b} sayısının katlarını yaz.`)},
+  ()=>{const b=m1r(12,25),c=m1r(11,30),a=b*c;return m1P(`Okul bahçesine ${a} fidan dikildi. Her sırada ${b} fidan var. Kaç sıra oldu?`,[["🌳",`${a} fidan`],["📏",`Her sırada ${b} fidan`]],"Kaç sıra?",c,"sıra",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`${a} içinde kaç tane ${b} var?`)},
+  ()=>{const b=m1r(14,32),c=m1r(12,28),a=b*c;return m1P(`Kütüphanedeki ${a} kitap ${b} rafa eşit dizildi. Bir rafta kaç kitap var?`,[["📚",`${a} kitap`],["🗄️",`${b} raf, hepsi eşit`]],"Bir rafta kaç kitap?",c,"kitap",`${a} ÷ ${b} = ${c}. Kontrol: ${c} × ${b} = ${a}.`,`Kitapları raflara paylaştır.`)}])(),
+ m1pk:()=>{const b=m1r(4,9),c=m1r(11,30),k=m1r(1,b-1),a=b*c+k,z=`${a} ÷ ${b} işleminde bölüm ${c}, kalan ${k}.`;return m1p([
+  ()=>m1P(`${a} öğrenci ${b} kişilik minibüslerle geziye gidecek. Hepsi gitsin diye en az kaç minibüs gerekir?`,[["🧒",`${a} öğrenci`],["🚐",`Bir minibüs ${b} kişilik`]],"En az kaç minibüs?",c+1,"minibüs",`${z} Kalan ${k} öğrenci için bir minibüs daha gerekir: ${c} + 1 = ${c+1}.`,"Kalan öğrenciler yolda kalmasın. Onlara da minibüs lazım."),
+  ()=>m1P(`${a} boncukla kolye yapılıyor. Her kolyeye ${b} boncuk takılıyor. Kaç tam kolye olur?`,[["📿",`${a} boncuk`],["🧵",`Bir kolyede ${b} boncuk`]],"Kaç tam kolye?",c,"kolye",`${z} Kalan ${k} boncuk yeni bir kolyeye yetmez. Cevap ${c}.`,"Artan boncukla tam kolye olmaz."),
+  ()=>m1P(`${a} ceviz ${b} çocuğa eşit paylaştırıldı. Kaç ceviz arttı?`,[["🌰",`${a} ceviz`],["🧒",`${b} çocuk`]],"Kaç ceviz arttı?",k,"ceviz",`${z} Artan ceviz ${k} tane.`,"Bölümü değil, artanı soruyor.")])()},
+ m1pi:()=>m1p([
+  ()=>{const f=m1r(12,45),m=m1r(3,8);let n=m1r(4,12);if(n===m)n++;return m1P(`${m} defter ${m*f} TL. Aynı defterden ${n} tane kaç TL eder?`,[["📒",`${m} defter ${m*f} TL`],["🛒",`${n} defter alacağız`]],`${n} defter kaç TL?`,f*n,"TL",`Önce 1 defter: ${m*f} ÷ ${m} = ${f}. Sonra ${n} defter: ${f} × ${n} = ${f*n}.`,"İki adım var. Önce bir defterin fiyatını bul.")},
+  ()=>{const s=m1p([4,5,6,8]),d=m1r(12,30),k=m1p([10,12,20,24]);let t=s*d;while(t%k)t+=s;const n=t/k;return m1P(`Okula ${n} kutu kalem geldi. Her kutuda ${k} kalem var. Kalemler ${s} sınıfa eşit dağıtıldı. Bir sınıf kaç kalem aldı?`,[["✏️",`${n} kutu, her kutuda ${k} kalem`],["🏫",`${s} sınıf, hepsi eşit`]],"Bir sınıf kaç kalem aldı?",t/s,"kalem",`Önce hepsi: ${n} × ${k} = ${t}. Sonra paylaştır: ${t} ÷ ${s} = ${t/s}.`,"İki adım var. Önce toplam kaç kalem olduğunu bul.")},
+  ()=>{const b=m1r(3,6),c=m1r(25,90),h=m1r(4,18)*10,a=b*c+h,k=m1p(M1AD);return m1P(`${k} kumbarasında ${a} TL biriktirdi. ${h} TL ile kitap aldı. Kalan parayı ${b} haftaya eşit bölecek. Haftada kaç TL harcayabilir?`,[["🐷",`${a} TL birikti`],["📕",`${h} TL kitaba gitti`],["📅",`${b} hafta, hepsi eşit`]],"Haftada kaç TL?",c,"TL",`Önce kalan para: ${a} − ${h} = ${a-h}. Sonra böl: ${a-h} ÷ ${b} = ${c}.`,"Önce kitabın parasını çıkar, sonra haftalara böl.")}])(),
+ m1pc:()=>m1p([
+  ()=>{const a=m1r(12,28),b=m1r(14,32);return m1P(`Sinemada ${a} sıra var. Her sırada ${b} koltuk var. Toplam kaç koltuk var?`,[["🎬",`${a} sıra`],["💺",`Her sırada ${b} koltuk`]],"Toplam kaç koltuk?",a*b,"koltuk",`${a} × ${b} = ${a*b}.`,`${b} sayısından ${a} tane var. Kısa yolu hangi işlem?`)},
+  ()=>{const a=m1r(15,45),b=m1r(12,30),k=m1p(M1AD);return m1P(`${k} her gün ${a} sayfa okuyor. ${b} günde kaç sayfa okur?`,[["📖",`Günde ${a} sayfa`],["📅",`${b} gün`]],"Toplam kaç sayfa?",a*b,"sayfa",`${a} × ${b} = ${a*b}.`,"Her gün aynı sayı tekrarlanıyor.")},
+  ()=>{const a=m1r(105,240),b=m1r(11,24);return m1P(`Bir kamyon bir seferde ${a} koli taşıyor. ${b} seferde kaç koli taşır?`,[["🚚",`Bir seferde ${a} koli`],["🔁",`${b} sefer`]],"Toplam kaç koli?",a*b,"koli",`${a} × ${b} = ${a*b}.`,`Önce ${b%10||b} ile, sonra ${b-b%10} ile çarp, topla.`)}])()
+});
 // ---------- sayının okunuşu ----------
 const m1bir=["","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz"],m1on=["","on","yirmi","otuz","kırk","elli","altmış","yetmiş","seksen","doksan"];
 const m1uc=n=>[n>99?(n>199?m1bir[Math.floor(n/100)]+" ":"")+"yüz":"",m1on[Math.floor(n/10)%10],m1bir[n%10]].filter(Boolean).join(" ");
@@ -433,7 +461,7 @@ const MAT_D1=m1fmt([
  {v:()=>M1G.defter([["Bölüm × bölen","5 × 4 = 20"],["Kalanı ekle","20 + 3 = 23","#237a46"],["Bölünen","23 ✓","#237a46"]],{b:"23 ÷ 4 işlemini kontrol et"}),b:"Doğru mu yaptım?",t:"Önce bölüm ile böleni çarp. Sonra kalanı ekle. Bölüneni bulduysan işlem doğrudur."},
  {s:[...m1bs(824,4),[()=>M1G.panel([["Yanlış",(x,w)=>M1G.bol(824,4,x+34,52,{bolum:26})],["Doğru",(x,w)=>M1G.bol(824,4,x+34,52)]],160),"0'ı unutan 26 bulur. Kontrol edelim: 26 × 4 = 104. 824 çıkmadı, demek ki yanlış."]],b:"Bölümde sıfır: 824 ÷ 4"},
  {s:[[()=>svg(zemin("#eef3ff",130)+m1k(8,6,304,118,"#fff",12)+m1k(80,34,34,46,"#c9f0d6",8)+m1s(6354,200,70,{w:34,s:38})+yaz("÷ 3",246,70,34,"#7a3fc0","middle",900)+yaz("Bölüm 4 basamaklı",160,108,19,"#237a46","middle",900),320,130),"İşlemden önce ilk rakama bak. 6'da 3 var. Bölüm 4 basamaklı olur."],[()=>svg(zemin("#eef3ff",130)+m1k(8,6,304,118,"#fff",12)+m1k(80,34,68,46,"#ffe89a",8)+m1s(2354,200,70,{w:34,s:38})+yaz("÷ 3",246,70,34,"#7a3fc0","middle",900)+yaz("Bölüm 3 basamaklı",160,108,19,"#237a46","middle",900),320,130),"2'de 3 yok. 23'ü birlikte alırız. Bölüm bir basamak eksilir, 3 basamaklı olur."]],b:"Bölüm kaç basamaklı?"}],
- et3:{tip:"alistir",y:"Kâğıda yaz ve böl.",u:["m1bol","m1kalan"],n:4},
+ et3:{tip:"alistir",y:"Karalama kâğıdını aç, böl.",u:["m1bol","m1pb","m1kalan","m1pb"],n:4},
  et:{tip:"bolme",y:"Adım adım birlikte bölelim.",d:[[84,6],[745,3]]},
  et2:{tip:"grupla",y:"İşlem yapmadan söyle: Bölüm kaç basamaklı?",g:["2 basamak","3 basamak","4 basamak"],d:[["456 ÷ 8",0,"4, 8'den küçük. İlk iki rakamı al."],["936 ÷ 4",1],["5215 ÷ 7",1,"5, 7'den küçük."],["7236 ÷ 6",2],["325 ÷ 5",0],["9018 ÷ 9",2,"9, 9'dan küçük değil."]]},
  q:[{s:"738 ÷ 6 işleminin bölümü kaçtır?",c:123,n:"738 ÷ 6 = 123. Kontrol: 123 × 6 = 738.",i:"7'de 6 bir kez var, 1 kalır. 3'ü indir."},
@@ -452,7 +480,7 @@ const MAT_D1=m1fmt([
  {v:()=>M1G.panel([["Kalan çok büyük",(x,w)=>M1G.bolHam(x+34,52,"450","18","24",[["36",1],["90",2],["72",2],["18",2]])],["Doğrusu",(x,w)=>M1G.bol(450,18,x+34,52)]],160),b:"Kalan 18 olabilir mi?",t:"Soldaki işlemde bölen 18, kalan da 18. Demek ki 18 bir kez daha sığar. 90'da 18 dört değil, beş kez var. Doğrusu: bölüm 25, kalan 0."}],
  et:{tip:"bolme",y:"Adım adım birlikte bölelim.",d:[[672,21],[465,15]]},
  et2:{tip:"grupla",y:"İşlem yapmadan bölümün basamak sayısını bul.",g:["1 basamaklı","2 basamaklı"],d:[["288 ÷ 32",0,"28, 32'den küçük."],["384 ÷ 16",1,"38, 16'dan büyük."],["175 ÷ 25",0,"17, 25'ten küçük."],["924 ÷ 42",1],["510 ÷ 51",1,"51'de 51 bir kez var."],["602 ÷ 86",0]]},
- et3:{tip:"alistir",y:"Kâğıda yaz ve böl.",u:["m1bol2"],n:3},
+ et3:{tip:"alistir",y:"Karalama kâğıdını aç, böl.",u:["m1bol2","m1pb2"],n:4},
  q:[{s:"672 ÷ 21 işleminin bölümü kaçtır?",c:32,n:"67'de 21 üç kez var: 63, 4 kalır. 42'de 21 iki kez var. 32 × 21 = 672.",i:"67'nin içinde 21 kaç kez var? 21 × 3 = 63."},
  ["195 ÷ 15 işleminde bölüm kaç basamaklıdır?",["2","1","3"],"19, 15'ten büyük. Bölüm iki basamaklı: 13."],
  ["500 ÷ 32 işleminde bölüm ve kalan hangisidir?",["Bölüm 15, kalan 20","Bölüm 14, kalan 52","Bölüm 16, kalan 12"],"32 × 15 = 480, 500 − 480 = 20. Kalan 52 olamaz, çünkü 32'den büyük."]],
@@ -498,6 +526,7 @@ const MAT_D1=m1fmt([
  {v:()=>M1G.defter([["Alınan kalemler","15 × 24 = 360"],["Ayrılan yedek","360 − 40 = 320"],["Sınıf başına","320 ÷ 16 = 20","#237a46"]],{b:"Üç işlemli problem"}),b:"Önce çarp, sonra böl",t:"Okula 24'lük 15 kutu kalem geldi. 40 kalem yedek ayrıldı. Kalanlar 16 sınıfa eşit dağıtıldı. Her sınıf kaç kalem aldı? Her adım bir sonrakine sayı hazırlar. Cevap 20."}],
  et:{tip:"grupla",y:"Cevap hangisi olur?",g:["Bölüm","Kalan","Bölüm + 1"],d:[["50 kişi, 4 kişilik masalar. Herkes oturacak. Kaç masa gerekir?",2,"Açıkta kalan 2 kişiye de masa gerekir."],["50 kurdele, bir pakete 4 tane. Kaç dolu paket olur?",0],["50 elma 4 kişiye eşit bölündü. Kaç elma arttı?",1],["75 litre su, 10 litrelik kaplar. Hepsini taşımak için kaç kap gerekir?",2],["75 cm ip, 10 cm'lik parçalar. Kaç tam parça çıkar?",0],["75 boncuk 10'arlı dizildi. Dizilemeyen kaç boncuk var?",1]]},
  et2:{tip:"kur",y:"Bölme gerektiren bir problem kur.",s:[["Ne paylaştırılsın?",["🌰 Ceviz","📘 Kitap","🎨 Boya kalemi"]],["Kaç paket var? (Her pakette 48 tane)",["3","5","10"]],["Kaç kişiye ya da yere?",["6","12","16"]]],son:(i,t)=>{const a=+t[1],b=+t[2],n=["ceviz","kitap","boya kalemi"][i[0]];return `<b>Problemin:</b> Her birinde 48 ${n} olan ${a} paket var. Bunlar ${b} gruba eşit dağıtılıyor. Her gruba kaç ${n} düşer?<br><b>Çözümü:</b> ${a} × 48 = ${a*48}, ${a*48} ÷ ${b} = ${a*48/b}.`}},
+ et3:{tip:"alistir",y:"Problemi çöz. Soruyu iki kez oku.",u:["m1pk","m1pi"],n:4},
  q:[{s:"Bir çiftçi 864 yumurtayı 24'lük kolilere yerleştiriyor. Kaç koli dolar?",c:36,b:"koli",n:"864 ÷ 24 = 36. Kontrol: 36 × 24 = 864.",i:"86'da 24 kaç kez var? 24 × 3 = 72."},
  ["95 öğrenci 9 kişilik minibüslerle geziye gidecek. En az kaç minibüs gerekir?",["11","10","5"],"95 ÷ 9 işleminde bölüm 10, kalan 5. Kalan 5 öğrenci için bir minibüs daha gerekir."],
  ["4 kitabın toplam fiyatı 340 TL. Aynı kitaptan 7 tane kaç TL eder?",["595 TL","2380 TL","347 TL"],"340 ÷ 4 = 85, 85 × 7 = 595."]],
@@ -691,6 +720,9 @@ DRS.mat={ad:"Matematik",e:"🧮",r:"#8a3a12",U:MAT_UNITE,D:[...MAT_D1,...(typeof
  ["m3.1","alistir","💪","Büyük çarpma",m1a("Üç basamaklıyı iki basamaklıyla çarp.",["m1carp"])],
  ["m3.3","alistir","🚀","Kısa yoldan çarpma",m1a("Sıfırları ve kısa yolları kullan.",["m1kisa"])],
  ["m3.6","alistir","➗","Bölme",m1a("Kâğıda yaz ve böl.",["m1bol","m1bol2"])],
+ ["m3.10","alistir","🧩","Bölme problemi",m1a("Problemi oku, karala, çöz.",["m1pb","m1pb2","m1pk"])],
+ ["m3.1","alistir","🎬","Çarpma problemi",m1a("Problemi oku, karala, çöz.",["m1pc"])],
+ ["m3.10","alistir","🪜","İki adımlı problem",m1a("Önce ne bulmalı? Adım adım çöz.",["m1pi"])],
  ["m3.6","alistir","🍬","Kalanlı bölme",m1a("Böl ve kalanı bul.",["m1kalan"])],
  ["m1.6","alistir","🧩","Örüntü",m1a("Kuralı bul, eksik sayıyı yaz.",["m1oru"])],
  ["m1.4","alistir","🎯","Yuvarlama",m1a("En yakın onluğa ya da yüzlüğe yuvarla.",["m1yuv"])]]};
