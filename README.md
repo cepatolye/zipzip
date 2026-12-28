@@ -31,3 +31,9 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.2 (28 Aralık 2026)
 - Karalama kâğıdı: ders, dükkân, sayma, albüm ve bahçe ekranlarında sağ alttaki kalem düğmesiyle açılır. Kareli kâğıt, 3 renk, silgi, geri al, temizle, büyüt. Çizilenler kaydedilmez.
+
+## v5.3 (28 Aralık 2026)
+- Bölme durakları baştan yazıldı: her dokunuşta tek adım, oklar ve hareketle (böl, çarp, çıkar, indir). Kalan kavramı ceviz paylaştırma animasyonuyla anlatılıyor.
+- Yeni etkinlik "Adım adım birlikte bölelim": çocuk her adımın cevabını kendisi yazar, yanlışta nedenini görür.
+- Matematik anlatımlarında her cümle ayrı satırda, işlemler renkli ve satır sonunda bölünmüyor.
+- Karalama düğmesi derslerde üst satıra taşındı.

@@ -2,7 +2,8 @@
 (function(){
 const st=document.createElement("style");
 st.textContent=`
-.krBtn{position:fixed;right:max(12px,calc(50% - 248px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;background:#ffc24b;font-size:27px;box-shadow:0 5px 0 #e0a02f,0 8px 18px #a07cd044;display:none;place-items:center}
+.krBtn{position:fixed;right:max(12px,calc(50% - 248px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;background:#ffc24b;font-size:27px;box-shadow:0 5px 0 #e0a02f,0 8px 18px #a07cd044;display:none;place-items:center;grid-auto-flow:column;gap:5px}
+.krBtn.sat{position:static;width:auto;height:40px;border-radius:14px;padding:0 13px;font-size:16px;font-weight:900;box-shadow:0 3px 0 #e0a02f}.krBtn.sat:after{content:" Karala"}#g:has(.krBtn){display:flex;justify-content:space-between;align-items:center}
 .krBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #e0a02f}
 .kr{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:52%;z-index:45;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 26px #3b2a5a33;display:none;flex-direction:column;overflow:hidden}
 .kr.ac{display:flex}.kr.buyuk{height:88%}
@@ -13,7 +14,7 @@ st.textContent=`
 .krU button:disabled{opacity:.35}
 .krK{flex:1;position:relative;min-height:0;background-color:#fff;background-image:linear-gradient(#d3e2f8 1px,transparent 1px),linear-gradient(90deg,#d3e2f8 1px,transparent 1px);background-size:28px 28px}
 .krK canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-body.krVar #app{padding-bottom:166px}body.soruda .krBtn{bottom:calc(16px + env(safe-area-inset-bottom))}body.soruda #app{padding-bottom:92px}
+body.krVar #app{padding-bottom:166px}body.soruda #app{padding-bottom:92px}
 body.krAcik #app,body.krAcik.soruda #app{padding-bottom:calc(52vh + 20px)}body.krAcik .nav{visibility:hidden}`;
 document.head.append(st);
 const btn=document.createElement("button");btn.className="krBtn";btn.type="button";btn.textContent="✏️";btn.setAttribute("aria-label","Karalama kâğıdını aç");
@@ -27,7 +28,7 @@ function parca(s,i){const n=s.n,a=n[i-1],b=n[i];x.globalCompositeOperation=s.r==
 function hepsi(){x.clearRect(0,0,cv.width,cv.height);ciz.forEach(s=>s.n.forEach((_,i)=>parca(s,i)));dugme()}
 function boyut(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);x.setTransform(d,0,0,d,0,0);hepsi()}
 function dugme(){$('[data-i=geri]').disabled=$('[data-i=temiz]').disabled=!ciz.length;p.querySelectorAll("[data-r]").forEach(b=>{const s=b.dataset.r===renk;b.classList.toggle("sec",s);b.setAttribute("aria-pressed",s)})}
-function goster(){const a=p.classList.contains("ac");btn.style.display=!a&&ekran!=="home"?"grid":"none";document.body.classList.toggle("krAcik",a);document.body.classList.toggle("krVar",ekran!=="home")}
+function goster(){const g=document.body.classList.contains("soruda")&&document.querySelector("#view #g");btn.classList.toggle("sat",!!g);if(btn.parentElement!==(g||document.body))(g||document.body).append(btn);const a=p.classList.contains("ac");btn.style.display=!a&&ekran!=="home"?"grid":"none";document.body.classList.toggle("krAcik",a);document.body.classList.toggle("krVar",ekran!=="home")}
 function ac(){p.classList.add("ac");goster();boyut()}
 function kapat(){if(renk==="sil"){renk="#4a3a63";dugme()}p.classList.remove("ac","buyuk");su=id=null;goster()}
 const yer=e=>{const r=cv.getBoundingClientRect();return[+(e.clientX-r.left).toFixed(1),+(e.clientY-r.top).toFixed(1)]};
