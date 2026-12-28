@@ -57,3 +57,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 
 ## v5.8 (28 Aralık 2026)
 - Tasarımcı ekranı (tasarim.js): bütün sayfaların listesi, arama, ileri geri gezme, sayfaya not alma. Açıkken ilerleme kaydedilmez.
+
+## v5.9 (28 Aralık 2026)
+- Matematikteki pratik yollar adım adım yazıldı: her satırda tek işlem.
