@@ -304,7 +304,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.9";
+let cur="home";const SURUM="5.9.1";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
