@@ -43,3 +43,6 @@ Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
 - Telefonun geri tuşu bir önceki ekrana dönüyor (geri.js), sekmelerin üstünde ‹ düğmesi var.
 - Ayarlar'da "Uygulamayı yenile" ve sürüm numarası. Yeni sürüm inince uygulama ana sayfada kendini yeniler.
 - Problemler: bölme, iki basamaklı bölme, kalanı yorumlama, iki adımlı ve çarpma problemleri; sayıları her seferinde değişir.
+
+## v5.5 (28 Aralık 2026)
+- Spor salonundaki ve duraklardaki bütün bölme sorularına "Çözümü izle" (kendi oynayan, oklu çözüm) ve "Birlikte çöz" eklendi.
