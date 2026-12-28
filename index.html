@@ -305,7 +305,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.9.6";
+let cur="home";const SURUM="5.9.7";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
@@ -319,7 +319,7 @@ async function paylas(){SFX.tap();const text="Zıp Zıp 4. Sınıf: oyunla çarp
  try{await navigator.clipboard.writeText(text+"\n"+LINK);toast("Bağlantı kopyalandı 📋",2200)}catch(e){prompt("Bağlantıyı kopyala:",LINK)}}
 function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(p=>fact(...p).lvl>=1).length;
  const msgs=[`Merhaba${S.name?" "+esc(S.name):""}! Bugün ne yapalım?`,`Kurabiyeler fırında, müşteriler kapıda!`,`Bahçene yeni çiçekler dikmeye ne dersin?`,`Albümünde ${55-got} çıkartma seni bekliyor.`,`Ritmik saymayla ısınalım mı? Zıp zıp!`];
- v.append(h(`<div>${hdr("Zıp Zıp Menü","#a77bf0")}
+ v.append(h(`<div>${hdr("Zıp Zıp","#a77bf0")}
  <div class="card hero"><div class="mascot">${S.avatar}</div><div class="bubble">${pick(msgs)}</div></div>
  <div class="tiles">
   <button class="tile" style="background:linear-gradient(135deg,#b48cf5,#8f6de8)" data-go="say"><span class="e">🐰</span><b>Sayma</b><small>Zıpla, say, balon patlat</small></button>
