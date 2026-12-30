@@ -305,10 +305,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.9.7";
+let cur="home";const SURUM="5.10.0";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
-function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
+function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,hasat:window.hasat,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
 const sekmeBasi=()=>cur!=="home"&&(cur!=="sosyal"||sosM.m==="dersler");
 function hdr(title,color){return `<div class="top">${sekmeBasi()?`<button class="iconbtn" data-ev aria-label="Geri" style="font-size:26px;font-weight:900">‹</button>`:""}<h1 style="color:${color}">${title}</h1><span class="pill" id="starpill">⭐ ${S.stars}</span><button class="iconbtn" data-set>⚙️</button></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-set]"))settings();if(e.target.closest("[data-ev]")){SFX.tap();go("home")}});
@@ -326,7 +326,8 @@ function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(
   <button class="tile" style="background:linear-gradient(135deg,#ff8db0,#ff6a96)" data-go="shop"><span class="e">🧁</span><b>Dükkân</b><small>Siparişleri hazırla</small></button>
   <button class="tile" style="background:linear-gradient(135deg,#7f8cff,#5d6be8)" data-go="album"><span class="e">📒</span><b>Albüm</b><small>${got} / 55 çıkartma</small></button>
   <button class="tile" style="background:linear-gradient(135deg,#5ccf8a,#36ad6a)" data-go="garden"><span class="e">🌷</span><b>Bahçe</b><small>${S.garden.length} tarh çiçek</small></button>
-  <button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#c98a45,#2f7d4f)" data-go="orman"><span class="e">🐿️</span><b>Bölme Ormanı</b><small>${S.orman&&S.orman.am?`Ambarda ${S.orman.am} kestane`:"Yeni oyun! Kestaneleri paylaştır"}</small></button>
+  <button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#e8604c,#c2413a)" data-go="hasat"><span class="e">🍎</span><b>Hasat Ormanı</b><small>${S.hasat&&S.hasat.am?`Ambarda ${S.hasat.am} elma`:"Yeni çarpma oyunu! Elmaları topla"}</small></button>
+  <button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#c98a45,#2f7d4f)" data-go="orman"><span class="e">🐿️</span><b>Bölme Ormanı</b><small>${S.orman&&S.orman.am?`Ambarda ${S.orman.am} kestane`:"Kestaneleri paylaştır"}</small></button>
   ${SOSVAR?`<button class="tile" style="grid-column:1/-1;min-height:92px;background:linear-gradient(135deg,#1a8a95,#5a3fb0)" data-go="sosyal"><span class="e">📚</span><b>Dersler</b><small>${Object.keys(DRS).length>2?`${Object.keys(DRS).length} ders · ${TUM().filter(d=>bitti(d.id)).length} / ${TUM().length} durak tamam`:Object.keys(DRS).map(k=>`${DRS[k].ad} ${nDers(k)}/${DRS[k].D.length}`).join(" · ")}</small></button>`:""}
  </div>
  <div class="card"><div class="row" style="justify-content:space-between;font-weight:900"><span>Bugün çözdüğün</span><span>${S.solvedToday} soru</span></div><div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,S.solvedToday*5)}%"></i></div>
@@ -478,4 +479,4 @@ nav();go("home");if(S.firstRun)settings(true);
 let yeniSurum=false;const yeniBak=()=>{if(yeniSurum&&!window.tsr&&cur==="home"&&!document.querySelector(".ov")){yeniSurum=false;save();location.reload()}};
 if("serviceWorker" in navigator&&location.protocol==="https:"){const vardi=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(vardi){yeniSurum=true;yeniBak()}})}
-</script><script src="baloncuk.js"></script><script src="orman.js"></script><script src="geri.js"></script><script src="karalama.js"></script><script src="tasarim.js"></script></body></html>
+</script><script src="baloncuk.js"></script><script src="orman.js"></script><script src="hasat.js"></script><script src="geri.js"></script><script src="karalama.js"></script><script src="tasarim.js"></script></body></html>

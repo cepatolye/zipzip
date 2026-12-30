@@ -15,6 +15,7 @@ const duz=t=>{const i=document.createElement("i");i.innerHTML=t;return i.textCon
 function liste(){if(P)return P;P=[];const ek=(kod,ad,git,x)=>P.push({kod,ad,git,...x});
  [["ev","🏠 Ana sayfa","home"],["sayma","🐰 Sayma","say"],["dukkan","🧁 Dükkân","shop"],["album","📒 Albüm","album"],["bahce","🌷 Bahçe","garden"]].forEach(([k,a,g])=>ek(k,a,()=>go(g),{o:1}));
  ["Kolay","Kalanlı","Çuvallı"].forEach((a,i)=>ek("orman"+(i+1),"🐿️ Orman: "+a,()=>{S.orman={sv:i,am:0,b:[0,0,0]};ormanAc();document.querySelector("#or .btn").click()},{o:1}));
+ ["Açık","Sisli","Çitli"].forEach((a,i)=>ek("hasat"+(i+1),"🍎 Hasat: "+a,()=>{S.hasat={sv:i,am:0,b:[0,0,0]};hasatAc();document.querySelector("#hs .btn").click()},{o:1}));
  ek("dersler","📚 Dersler",()=>sosGit({m:"dersler"}),{o:1});ek("rapor","📊 Nasıl gidiyor?",()=>sosGit({m:"rapor"}),{o:1});
  for(const k of dersSira()){const D=DRS[k];ek(k,D.ad+" ana sayfa",()=>sosGit({m:"ana",k}),{k,kt:"ana",y:"Ana"});
   (D.lab||[]).forEach((l,i)=>ek(`${k}-salon${i+1}`,`${D.ad}: ${l[3]}`,()=>sosGit({m:"lab",i,k}),{k,kt:"lab",y:l[2]+" "+l[3]}));

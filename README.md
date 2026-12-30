@@ -69,3 +69,6 @@ Kalan sorularının pratik yolu: kalansız bölünen yuvarlak parça atılır, y
 
 ## v5.9.4
 Ritmik saymada geri sayarken cevaplar artık boyalı değil; bilinen sayıda tavşan, yanlışta 🙈 kalır. Sondaki "kaç sayıyı ilk denemede bildin" özeti eklendi, ekler düzeltildi.
+
+## v5.10
+- Yeni oyun: 🍎 Hasat Ormanı (hasat.js). "a ağaç, her ağaçta b elma": çocuk toplamı yazar, o kadar yerlik kasa gelir; fazla/eksik söylediğini elmalardan görür. Seviyeler: Açık, Sisli, Çitli (zor çarpımı ikiye bölme). Her dört hasatta bir aynı elmalar sincaplara bölünür. Takıldığı çarpımlar daha sık gelir, Albüm çıkartmaları ilerler. Ana sayfada ve Matematik spor salonunda.
