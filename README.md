@@ -72,3 +72,7 @@ Ritmik saymada geri sayarken cevaplar artık boyalı değil; bilinen sayıda tav
 
 ## v5.10
 - Yeni oyun: 🍎 Hasat Ormanı (hasat.js). "a ağaç, her ağaçta b elma": çocuk toplamı yazar, o kadar yerlik kasa gelir; fazla/eksik söylediğini elmalardan görür. Seviyeler: Açık, Sisli, Çitli (zor çarpımı ikiye bölme). Her dört hasatta bir aynı elmalar sincaplara bölünür. Takıldığı çarpımlar daha sık gelir, Albüm çıkartmaları ilerler. Ana sayfada ve Matematik spor salonunda.
+
+## v5.11 (30 Aralık 2026)
+- Ders sorularından sonra "Bu soruda hata mı var?" düğmesi (bildir.js). Bildirimler ana sayfada birikir, uygulama adı ve sürümüyle e-posta olarak gider.
+- Yeni sürüm inerken aynı adresteki diğer uygulamaların (Beşgen, Sıra Bende) çevrimdışı kayıtları artık silinmiyor.

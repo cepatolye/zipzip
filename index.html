@@ -204,7 +204,8 @@ body.soruda .nav{display:none}.ses{background:#ffffffb0;border-radius:10px;paddi
 .pkb{display:block;margin:-2px 12px 0;width:calc(100% - 24px);background:#e6f7ec;color:#1f5c39;border-radius:0 0 18px 18px;padding:11px 14px;font-weight:900;font-size:15px;text-align:left;min-height:44px}.tst{margin-top:16px}
 .cvp{border-bottom:1px solid var(--line);padding:9px 0;font-weight:700;line-height:1.4}.cvp summary{cursor:pointer}.cvp p{margin:6px 0 2px;font-weight:600;overflow-wrap:anywhere}
 @media print{.nav,.top,.geri,#fx,#yz{display:none!important}body{background:#fff}#app{max-width:none;padding:0}.card{box-shadow:none}section{break-inside:avoid}}
-</style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script src="sosyal-harita.js"></script><script src="sosyal-icerik.js"></script><script src="sosyal.js"></script><script src="fen-icerik.js"></script><script src="fen.js"></script><script src="soru-sosyal.js"></script><script src="soru-fen.js"></script><script src="pekis.js"></script><script src="turkce.js"></script><script src="mat-2.js"></script><script src="mat-1.js"></script><script src="ingilizce.js"></script><script src="din.js"></script><script src="trafik.js"></script><script src="insan.js"></script><script>"use strict";
+.htk{margin-top:8px;text-align:center}.htb{background:none;color:#6a5f85;font-weight:800;font-size:15px;min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:3px}.hts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+</style></head><body><div id="app"><div id="view"></div></div><nav class="nav" id="nav"></nav><canvas id="fx"></canvas><script src="sosyal-harita.js"></script><script src="sosyal-icerik.js"></script><script src="sosyal.js"></script><script src="fen-icerik.js"></script><script src="fen.js"></script><script src="soru-sosyal.js"></script><script src="soru-fen.js"></script><script src="pekis.js"></script><script src="bildir.js"></script><script src="turkce.js"></script><script src="mat-2.js"></script><script src="mat-1.js"></script><script src="ingilizce.js"></script><script src="din.js"></script><script src="trafik.js"></script><script src="insan.js"></script><script>"use strict";
 // ---------- durum ----------
 const KEY="zipzip.v1";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -305,7 +306,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const TABS=[["home","🏠","Ev","#a77bf0"],["say","🐰","Sayma","#a77bf0"],["shop","🧁","Dükkân","#ff7aa2"],["album","📒","Albüm","#6f7cf0"],["garden","🌷","Bahçe","#3fb26d"],["sosyal","📚","Dersler","#4a3a63"]];
 const SOSVAR=typeof DRS!=="undefined"&&typeof DERS!=="undefined"&&typeof HRT!=="undefined"&&typeof sosyal==="function"; // dosyalardan biri inmediyse bölüm gizlenir, oyunun kalanı çalışır
 if(!SOSVAR)TABS.pop();
-let cur="home";const SURUM="5.10.0";
+let cur="home";const SURUM="5.11.0";
 async function yenile(){save();try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(o=>setTimeout(o,4000))])}catch(e){}location.reload()}
 function nav(){const n=$("#nav");n.innerHTML="";for(const [id,e,t,c] of TABS){const b=h(`<button class="${id===cur?"on":""}" style="--navc:${c}"><span>${e}</span>${t}</button>`);b.onclick=()=>{SFX.tap();if(id==="sosyal"&&cur===id)sosM={m:"dersler"};go(id)};n.appendChild(b)}}
 function go(id){document.body.classList.remove("soruda");if(SOSVAR&&id!=="sosyal")sus();cur=id;nav();const v=$("#view");v.innerHTML="";scrollTo(0,0);({home,say,shop,album,garden,orman:window.orman,hasat:window.hasat,tasarim:window.tasarim,sosyal:SOSVAR&&sosyal})[id](v)}
@@ -332,8 +333,8 @@ function home(v){const st=stage();const pairs=allPairs();const got=pairs.filter(
  </div>
  <div class="card"><div class="row" style="justify-content:space-between;font-weight:900"><span>Bugün çözdüğün</span><span>${S.solvedToday} soru</span></div><div class="prog" style="margin-top:8px"><i style="width:${Math.min(100,S.solvedToday*5)}%"></i></div>
  <div class="muted" style="margin-top:8px;font-weight:700;font-size:14px">Şu an çalıştığın tablolar: ${["1, 2, 5, 10","3, 4","6, 9","7, 8"].slice(0,st+1).join(" · ")}</div></div>
- <button class="btn ghost wide" id="pay" style="margin-top:12px;font-size:17px">📤 Uygulamayı paylaş</button></div>`));
- $("#pay",v).onclick=paylas;
+ <button class="btn ghost wide" id="pay" style="margin-top:12px;font-size:17px">📤 Uygulamayı paylaş</button>${SOSVAR&&(S.ht||[]).length?`<button class="btn ghost wide" id="hat" style="margin-top:10px;font-size:16px">🐞 ${S.ht.length} hata bildirildi, gönder</button>`:""}</div>`));
+ $("#pay",v).onclick=paylas;if($("#hat",v))$("#hat",v).onclick=()=>{SFX.tap();htAc()};
  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{SFX.tap();go(b.dataset.go)})}
 // ---------- SAYMA ----------
 let sayN=2,sayDir="f",sayMode="zipla";
@@ -472,7 +473,7 @@ function settings(first){let av=S.avatar;const o=h(`<div class="ov"><div class="
  document.body.appendChild(o)}
 function parentReport(){const rows=[];for(let n=1;n<=10;n++){let s=0;for(let m=1;m<=10;m++)s+=fact(n,m).lvl;rows.push(`${n}'ler: ${"●".repeat(Math.round(s/10))}${"○".repeat(3-Math.round(s/10))}`)}
  const hard=allPairs().map(p=>[p,fact(...p).miss]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0].join("×"));
- return `Tablolar (●●● = parlak):<br>${rows.join("<br>")}<br><br>En çok zorlandıkları: ${hard.length?hard.join(", "):"henüz yok"}<br>Ritmik sayma: ${Object.keys(S.sayma).length?Object.entries(S.sayma).map(([n,d])=>n+(d.f?"↑":"")+(d.b?"↓":"")).join(" "):"henüz yok"}<br>${SOSVAR?`${Object.keys(DRS).map(k=>`${DRS[k].ad}: ${nDers(k)} / ${DRS[k].D.length} durak<br>`).join("")}`:""}Uygulama internetsiz çalışır, hiçbir bilgi telefondan çıkmaz.`}
+ return `Tablolar (●●● = parlak):<br>${rows.join("<br>")}<br><br>En çok zorlandıkları: ${hard.length?hard.join(", "):"henüz yok"}<br>Ritmik sayma: ${Object.keys(S.sayma).length?Object.entries(S.sayma).map(([n,d])=>n+(d.f?"↑":"")+(d.b?"↓":"")).join(" "):"henüz yok"}<br>${SOSVAR?`${Object.keys(DRS).map(k=>`${DRS[k].ad}: ${nDers(k)} / ${DRS[k].D.length} durak<br>`).join("")}`:""}Uygulama internetsiz çalışır, siz göndermedikçe hiçbir bilgi telefondan çıkmaz.`}
 // ---------- başlat ----------
 nav();go("home");if(S.firstRun)settings(true);
 // yeni sürüm inince: çocuk ana sayfadaysa hemen, değilse ana sayfaya dönünce yenilenir
