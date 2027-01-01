@@ -112,7 +112,7 @@ const ub=id=>parseInt(id.replace(/^\D+/,""))-1;
 const AK=()=>DRS[sosM.k]||DRS.sos;
 const uniteD=u=>AK().D.filter(d=>ub(d.id)===u);
 let sosM={m:"dersler"};
-const sosGit=o=>{if(!o.k&&o.m!=="dersler")o.k=sosM.k||"sos";sosM=o;sus();go("sosyal")};
+const sosGit=o=>{if(!o.k&&o.m!=="dersler")o.k=sosM.k||"sos";sosM=o;sus();const y={ders:"Ders",pek:"Pekiştirme"}[o.m],d_=y&&TUM().find(d=>d.id===o.id);if(d_)SAYAC.yaz(o.m+"/"+o.id,y+": "+d_.t);else if(o.m==="test")SAYAC.yaz("test/"+o.k+(o.u+1),"Ünite testi: "+DRS[o.k].ad+" "+(o.u+1));else if(o.m==="tekrar"||o.m==="lab")SAYAC.yaz(o.m,o.m==="lab"?"Deney laboratuvarı":"Tekrar");go("sosyal")};
 // MEB 2026-2027 taslak çerçeve plana göre yaklaşık takvim (okuldan okula değişebilir)
 function okulUnitesi(d=new Date()){const x=(d.getMonth()+1)*100+d.getDate();if(x>=914)return x<1010?0:x<1109?1:2;if(x<104)return 2;if(x<222)return 3;if(x<412)return 4;if(x<517)return 5;if(x<=618)return 6;return -1}
 // ---------- sesli okuma ----------
@@ -179,7 +179,7 @@ function sosDers(v){const DERS=AK().D,d=DERS.find(x=>x.id===sosM.id),u=ub(d.id),
  if(a<T){soruKart(k,d.q[a-K-E],`Soru ${a-K-E+1} / ${Q}`,ilk=>{if(ilk)sosM.ok++;ileri()});return}
  // bitiş
  const y=sosM.ok>=3?3:sosM.ok===2?2:1,once=bitti(d.id);
- if(!sosM.son){sosM.son=1;sos().d[d.id]={y:Math.max(y,once?once.y:0),g:today()};S.stars+=once?1:y+1;save();SFX.win();confetti();setTimeout(()=>addStars(0,k),300)}
+ if(!sosM.son){sosM.son=1;SAYAC.yaz("bitti/"+d.id,"Ders bitti: "+d.t);sos().d[d.id]={y:Math.max(y,once?once.y:0),g:today()};S.stars+=once?1:y+1;save();SFX.win();confetti();setTimeout(()=>addStars(0,k),300)}
  const hepsi=uniteD(u).every(x=>bitti(x.id)),sn=DERS[DERS.indexOf(d)+1];
  k.append(h(`<div class="card center"><div class="damga">${d.e}<span>${d.id.replace(/^\D+/,"")}</span></div><h2>Damgayı aldın!</h2><div style="font-size:30px" aria-label="${y} yıldız">${"⭐".repeat(y)}</div>${hepsi?`<div class="oldu">🏅 ${U.ad} ünitesi tamam!</div>`:""}</div>`));
  k.append(h(`<div class="card defter"><b>📒 Aklında kalsın</b><ul>${d.oz.map(x=>`<li>${x}</li>`).join("")}</ul><b>📖 Yeni sözcükler</b><ul>${d.kel.map(([x,y,z])=>`<li><b>${z||x}:</b> ${y}</li>`).join("")}</ul></div>`));

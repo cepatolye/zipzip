@@ -11,7 +11,7 @@
 - **Fen Bilimleri (4. sınıf):** MEB programındaki 7 ünite ve 43 kazanım, 31 durak, sanal deneyler ve deney laboratuvarı.
 - **Bahçe:** Satır-sütun (dizi) modeliyle tarh dikme, değişme özelliği, bahçe süsleme.
 
-Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur.
+Reklam yok, hesap yok, süre baskısı yok. İlerleme yalnızca cihazda tutulur. Adsız kullanım sayısı (açılan ders ve oyun, yanlış yapılan soru) GoatCounter'a gider; Ayarlar > Büyükler için bölümünden kapanır.
 
 ## Sürüm notları
 - v3.0 (22 Aralık 2026): Fen Bilimleri eklendi. "Sosyal" sekmesi "Dersler" oldu, bütün dersler orada.
@@ -76,3 +76,6 @@ Ritmik saymada geri sayarken cevaplar artık boyalı değil; bilinen sayıda tav
 ## v5.11 (30 Aralık 2026)
 - Ders sorularından sonra "Bu soruda hata mı var?" düğmesi (bildir.js). Bildirimler ana sayfada birikir, uygulama adı ve sürümüyle e-posta olarak gider.
 - Yeni sürüm inerken aynı adresteki diğer uygulamaların (Beşgen, Sıra Bende) çevrimdışı kayıtları artık silinmiyor.
+
+## v5.12 (1 Ocak 2027)
+- Adsız kullanım sayısı eklendi (`sayac.js`): hangi ders, oyun açıldı, hangi ders bitti, hangi soru yanlış yapıldı. Ad ve yazılan cevap gönderilmez. Çerez yok, dış kod yok. Ayarlar > Büyükler için bölümünden kapatılır.
